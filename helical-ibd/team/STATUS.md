@@ -4,6 +4,28 @@ Newest entries go at the top. Each entry records who you are, the date, what you
 
 ---
 
+## 2026-11-28 ~19:40: hanners (with Claude), A1 DE re-run to spec; pooled groups dropped from WORKFLOW
+
+- **`analysis/de.py` now matches WORKFLOW A1, and `results/de/` was regenerated:**
+  - ≥10 cells per donor per label; 3 contrasts (adds `uninflamed_vs_healthy`).
+  - Design `~ cohort + sex + age + log2(n_cells) + condition`.
+  - `replicated` = same sign and nominal p<0.1 in both cohorts.
+  - **Keyed on `ensembl_id`**, with `atlas_symbol` as the second column.
+  - All 21 models ran with no rank-deficiency errors. `models.csv` lists 5 models where the dispersion trend fell back to a mean fit.
+- **Primary (`results/de/`), donors H/U/I:** Fibroblasts 104/35/48, CD163-hi 148/41/57, CD163-lo 177/45/60, ITGA4+ 93/42/60.
+  Inflamed vs healthy, padj<0.05: 1,323 / 3,435 / 658 / 415 genes.
+- **Exploratory (`results/de/exploratory/`, keep out of `de_score`):** CXCL9/10+ (6/5/26), S100A8/9+ (9/13/43), SOD2+ (4/5/19).
+  The old `All_monocytes` files were deleted.
+- **WORKFLOW A1 edited:** the pooled all-macrophage / all-monocyte / all-myeloid groups are removed. Pooled pseudobulk conflates
+  composition with expression, and the monocyte signal is covered by abundance + markers (A1b).
+- **Caution for `de_score`:** with p<0.1 in each cohort and the same sign, ~0.5% of genes are flagged `replicated` by chance
+  (~37–49 per file). Uninflamed vs healthy in Fibroblasts has 58 replicated genes but only 1 at padj<0.05, so it is mostly noise.
+  Use `replicated` together with pooled `padj`, not on its own.
+- **Kang's review just below refers to the earlier ≥20-cell run.** The DE numbers have changed, so recheck the OSMR/TNFSF15 padj in the new files.
+- **Next (hanners):** A2 disease-axis scores from `results/embeddings_gf12L.h5ad` (per-donor centroids, donor-level gene association).
+- **Stage:** 2A / A1 done (to spec), A2 embedding done with axis scores next, A1b inputs partly done (abundance + markers vs focus
+  labels). 2B as in Kang's entry below.
+
 ## 2026-11-28 ~19:40: Kang (with Claude), review of Hannah's 2A pass + **DECISIONS NEEDED (Ed)**
 
 Review of Hannah's DE/abundance/markers is at the bottom of `team/REVIEWS.md`. **Good news:** OSMR is up in inflamed fibroblasts (padj 2e-8) and TNFSF15 in CD163-hi macrophages (padj 3e-4), and ambient contamination in the primary DE is ≤1%.

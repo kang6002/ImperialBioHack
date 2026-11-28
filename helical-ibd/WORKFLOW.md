@@ -64,7 +64,7 @@ Two evidence streams run **in parallel** and merge into one gene × evidence mat
 | Monocytes SOD2+ | 162 / 208 / 2,051 | **3** / 4 / 11 | 4 / 7 / 25 |
 
 (H = Healthy, U = CD_uninflamed, I = CD_inflamed.) The cell types that expand most in disease have almost no healthy donors at
-≥20 cells. That is why A1 uses pooled groups as the main analysis, and why expansion is scored separately in A1b.
+≥20 cells. That is why A1 uses a ≥10-cell threshold and runs per-label DE only, and why expansion is scored separately in A1b.
 
 ---
 
@@ -81,17 +81,21 @@ Two evidence streams run **in parallel** and merge into one gene × evidence mat
 ## Step 2A. Your data (sequential)
 
 ### A1. Pseudobulk differential expression · pydeseq2 · free
-- Sum raw counts per `individual_id` × group. **Minimum 10 cells per donor per group.** 20 removes almost every healthy donor
-  from the expanding myeloid types (see the table above).
-- **Main groups:** Fibroblasts; all macrophages (4 labels pooled); all monocytes (2 labels pooled); all myeloid cells (6 labels).
-  **Secondary:** per-label tests only for CD163-hi, CD163-lo and ITGA4+ macrophages, which have enough donors. Skip per-label DE
-  vs Healthy for CXCL9/10+ macrophages and SOD2+ monocytes, or use inflamed vs uninflamed for them.
-- DESeq2 design: `~ cohort + sex + age + condition` on **all donors**, for full power.
+- Script: `analysis/de.py`. Sum raw counts per `individual_id` × label. **Minimum 10 cells per donor per label.** 20 removes
+  almost every healthy donor from the expanding myeloid types (see the table above).
+- **Groups (per label, no pooling):** Fibroblasts, Macrophages CD163-hi, CD163-lo and ITGA4+ → `results/de/`. The 3 low-power
+  labels (CXCL9/10+ macrophages, S100A8/9+ and SOD2+ monocytes) → `results/de/exploratory/`, `analysis_tier=exploratory`;
+  these are kept out of `de_score`.
+- **No pooled groups** (all macrophages / monocytes / myeloid): pooled pseudobulk conflates cell-type composition with
+  expression change, and the monocyte signal is already covered by the abundance and marker analysis (A1b).
+- DESeq2 design: `~ cohort + sex + age + log2(n_cells) + condition` on **all donors**, for full power. `n_cells` = the donor's
+  cell count for that label (log2, centred), adjusting for pseudobulk depth.
 - Contrasts: `CD_inflamed vs Healthy` (main), `CD_inflamed vs CD_uninflamed`, `CD_uninflamed vs Healthy` (early changes).
 - **Replication = direction agreement**, not significance in both cohorts. Refit within each cohort, and flag `replicated` when
   the log2FC sign matches and nominal p < 0.1 in each. Significance in both cohorts separately is too strict at 29–35 inflamed
   donors per cohort and drops real targets.
-- Output: `results/de/de_<group>_<contrast>.csv` (ensembl_id, log2FC, padj, log2FC per cohort, replicated, n_donors)
+- Output: `results/de/de_<label>_<contrast>.csv` (ensembl_id, atlas_symbol, log2FC, padj, log2FC/p/padj per cohort,
+  replicated, n_donors per condition per model, label); `results/de/models.csv` has donors, genes tested and status per model.
 
 ### A1b. Expansion-marker score · scanpy · free
 - The strongest signal here is a change in cell numbers (S100A8/9+ monocytes ~67× per donor, CXCL9/10+ macrophages ~20×,

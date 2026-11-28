@@ -1,19 +1,23 @@
 """Pseudobulk DESeq2 (pydeseq2) for the focus labels, in two tiers.
 
-  primary      the 4 well-powered labels                       -> results/de/
-  exploratory  the 3 low-power labels + pooled "All monocytes"  -> results/de/exploratory/
-               (S100A8/9+ and SOD2+ summed per donor, so the >=20-cell threshold is applied to the sum)
+  primary      the 4 well-powered labels  -> results/de/
+  exploratory  the 3 low-power labels     -> results/de/exploratory/
+
+Groups are single labels only. Pooled groups (all macrophages / monocytes / myeloid) are deliberately not run:
+pooled pseudobulk conflates cell-type composition with expression change (see WORKFLOW A1).
 
 Exploratory results are underpowered (few Healthy/uninflamed donors) and carry analysis_tier="exploratory".
 They must NOT feed the primary DE column of the gene x evidence matrix (Step 3): read only results/de/*.csv for that.
 
-Per group:
-  * pseudobulk = sum of raw counts per individual_id, keeping donors with >= MIN_CELLS cells of that group
-  * primary model: all donors pooled, design ~ sex + age_num + cohort + condition
-  * cohort models: Discovery and Replication separately, design ~ sex + age_num + condition
+Per label:
+  * pseudobulk = sum of raw counts per individual_id, keeping donors with >= MIN_CELLS cells of that label
+  * primary model: all donors pooled, design ~ cohort + sex + age_num + log_n_cells + condition
+    (log_n_cells = log2 of the donor's cell count for that label, centred: adjusts for pseudobulk depth/precision)
+  * cohort models: Discovery and Replication separately, same design without cohort
     (cohort is constant within a cohort, so the term is removed by construction, and that is logged)
-  * contrasts: CD_inflamed vs Healthy, CD_inflamed vs CD_uninflamed
-  * replicated = padj < 0.05 in both cohort models with the same log2FC sign
+  * contrasts: CD_inflamed vs Healthy, CD_inflamed vs CD_uninflamed, CD_uninflamed vs Healthy
+  * replicated = same log2FC sign and nominal p < 0.1 in both cohort models
+  * genes are keyed on Ensembl ID (var['gene_ids']); the atlas symbol is kept as a second column
 
 Any design that is rank-deficient, or has no residual degrees of freedom, is reported as an error
 and that model is skipped. Terms are never dropped silently.
@@ -54,15 +58,18 @@ TIERS = {
         "Macrophages CCL3/4+ CXCL9/10+": ["Macrophages CCL3/4+ CXCL9/10+"],
         "Monocytes S100A8/9+": ["Monocytes S100A8/9+"],
         "Monocytes SOD2+": ["Monocytes SOD2+"],
-        "All monocytes": ["Monocytes S100A8/9+", "Monocytes SOD2+"],
     },
 }
 TIER_SUBDIR = {"primary": "", "exploratory": "exploratory"}
 CONDITIONS = ["Healthy", "CD_uninflamed", "CD_inflamed"]
 CONTRASTS = {"inflamed_vs_healthy": ("CD_inflamed", "Healthy"),
-             "inflamed_vs_uninflamed": ("CD_inflamed", "CD_uninflamed")}
-MIN_CELLS = 20
+             "inflamed_vs_uninflamed": ("CD_inflamed", "CD_uninflamed"),
+             "uninflamed_vs_healthy": ("CD_uninflamed", "Healthy")}
+MIN_CELLS = 10
 MIN_COUNT, ALPHA = 10, 0.05
+REPL_P = 0.1  # nominal p threshold in each cohort for `replicated`
+DESIGN_POOLED = "~ cohort + sex + age_num + log_n_cells + condition"
+DESIGN_COHORT = "~ sex + age_num + log_n_cells + condition"
 N_CPUS = os.cpu_count()
 
 # --- technical genes removed before any modelling ---------------------------------------------
@@ -95,7 +102,7 @@ def pseudobulk(adata, labels: list[str]) -> tuple[pd.DataFrame, pd.DataFrame]:
     codes = pd.Categorical(d, categories=keep).codes
     ind = sp.csr_matrix((np.ones(len(idx)), (codes, np.arange(len(idx)))), shape=(len(keep), len(idx)))
     counts = np.asarray((ind @ adata.X[idx]).todense()).astype(np.int64)
-    counts = pd.DataFrame(counts, index=keep, columns=adata.var_names)
+    counts = pd.DataFrame(counts, index=keep, columns=adata.var["gene_ids"].astype(str).values)
 
     meta = (adata.obs.loc[adata.obs["individual_id"].astype(str).isin(keep),
                           ["individual_id", "sex", "age_binned_10", "cohort", "condition"]]
@@ -104,6 +111,8 @@ def pseudobulk(adata, labels: list[str]) -> tuple[pd.DataFrame, pd.DataFrame]:
     # age_binned_10 holds decade bins (20, 30, ..., 70); used as a numeric covariate in decades, centred.
     meta["age_num"] = meta["age_binned_10"].astype(float) / 10.0
     meta["age_num"] -= meta["age_num"].mean()
+    meta["log_n_cells"] = np.log2(meta["n_cells"].astype(float))
+    meta["log_n_cells"] -= meta["log_n_cells"].mean()
     meta["condition"] = pd.Categorical(meta["condition"], categories=CONDITIONS)
     meta["sex"] = pd.Categorical(meta["sex"])
     meta["cohort"] = pd.Categorical(meta["cohort"])
@@ -176,6 +185,7 @@ def fit(counts: pd.DataFrame, meta: pd.DataFrame, design: str, name: str, log: l
 
 
 def run_tier(adata, tier: str, out: Path):
+    symbol = dict(zip(adata.var["gene_ids"].astype(str), adata.var_names))
     out.mkdir(parents=True, exist_ok=True)
     log: list[dict] = []
     print(f"\n######## tier: {tier} -> {out}")
@@ -188,13 +198,14 @@ def run_tier(adata, tier: str, out: Path):
         for coh in ["Discovery", "Replication"]:
             n_models[coh.lower()] = (meta.loc[meta["cohort"] == coh, "condition"]
                                      .value_counts().reindex(CONDITIONS, fill_value=0))
-        pooled = fit(counts, meta, "~ sex + age_num + cohort + condition", f"{label} | pooled", log)
+        pooled = fit(counts, meta, DESIGN_POOLED, f"{label} | pooled", log)
         by_cohort = {}
         for coh in ["Discovery", "Replication"]:
             m = meta["cohort"] == coh
             sub_meta = meta[m].copy()
-            sub_meta["age_num"] -= sub_meta["age_num"].mean()
-            by_cohort[coh] = fit(counts[m], sub_meta, "~ sex + age_num + condition", f"{label} | {coh}", log)
+            for c in ["age_num", "log_n_cells"]:
+                sub_meta[c] -= sub_meta[c].mean()
+            by_cohort[coh] = fit(counts[m], sub_meta, DESIGN_COHORT, f"{label} | {coh}", log)
 
         for cname in CONTRASTS:
             if cname not in pooled:
@@ -202,19 +213,14 @@ def run_tier(adata, tier: str, out: Path):
                 continue
             df = pooled[cname][["baseMean", "log2FoldChange", "lfcSE", "pvalue", "padj"]].copy()
             df.columns = ["baseMean", "log2FC", "lfcSE", "pvalue", "padj"]
+            df.insert(0, "atlas_symbol", df.index.map(symbol))
             for coh in ["Discovery", "Replication"]:
                 r = by_cohort[coh].get(cname)
                 k = coh.lower()
-                if r is None:
-                    df[f"log2FC_{k}"] = np.nan
-                    df[f"padj_{k}"] = np.nan
-                else:
-                    df[f"log2FC_{k}"] = r["log2FoldChange"].reindex(df.index)
-                    df[f"padj_{k}"] = r["padj"].reindex(df.index)
-            sig_d = df["padj_discovery"] < ALPHA
-            sig_r = df["padj_replication"] < ALPHA
+                for src, dst in [("log2FoldChange", "log2FC"), ("pvalue", "pvalue"), ("padj", "padj")]:
+                    df[f"{dst}_{k}"] = np.nan if r is None else r[src].reindex(df.index)
             same = np.sign(df["log2FC_discovery"]) == np.sign(df["log2FC_replication"])
-            df["replicated"] = sig_d & sig_r & same
+            df["replicated"] = (df["pvalue_discovery"] < REPL_P) & (df["pvalue_replication"] < REPL_P) & same
             case, ref = CONTRASTS[cname]
             for model, n_by in n_models.items():
                 suffix = "" if model == "pooled" else f"_{model}"
@@ -222,7 +228,7 @@ def run_tier(adata, tier: str, out: Path):
                     df[f"n_donors_{c}{suffix}"] = int(n_by[c])
             df["label"], df["cells_pooled"], df["contrast"] = label, " + ".join(members), cname
             df["analysis_tier"] = tier
-            df = df.sort_values(["padj", "pvalue"]).rename_axis("gene")
+            df = df.sort_values(["padj", "pvalue"]).rename_axis("ensembl_id")
             f = out / f"de_{slug(label)}_{cname}.csv"
             df.to_csv(f)
             print(f"  wrote {f}: {(df.padj < ALPHA).sum()} padj<0.05 pooled, {df.replicated.sum()} replicated")

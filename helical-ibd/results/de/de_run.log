@@ -3,63 +3,63 @@ removed 152 technical genes (MT-, RPL/RPS, stress, sex) before modelling
 ######## tier: primary -> results/de
 
 == Fibroblasts
-  Fibroblasts | pooled                          donors 114 (H 59, U 22, I 33)  genes 8831  ok 
-  Fibroblasts | Discovery                       donors  59 (H 30, U 14, I 15)  genes 7849  ok 
-  Fibroblasts | Replication                     donors  55 (H 29, U 8, I 18)  genes 10306  ok 
-  wrote results/de/de_Fibroblasts_inflamed_vs_healthy.csv: 1412 padj<0.05 pooled, 95 replicated
-  wrote results/de/de_Fibroblasts_inflamed_vs_uninflamed.csv: 389 padj<0.05 pooled, 1 replicated
+  Fibroblasts | pooled                          donors 187 (H 104, U 35, I 48)  genes 7342  ok 
+  Fibroblasts | Discovery                       donors  93 (H 50, U 21, I 22)  genes 6626  ok 
+  Fibroblasts | Replication                     donors  94 (H 54, U 14, I 26)  genes 8478  ok 
+  wrote results/de/de_Fibroblasts_inflamed_vs_healthy.csv: 1323 padj<0.05 pooled, 820 replicated
+  wrote results/de/de_Fibroblasts_inflamed_vs_uninflamed.csv: 409 padj<0.05 pooled, 361 replicated
+  wrote results/de/de_Fibroblasts_uninflamed_vs_healthy.csv: 1 padj<0.05 pooled, 58 replicated
 
 == Macrophages CD163-hi
-  Macrophages CD163-hi | pooled                 donors 170 (H 88, U 36, I 46)  genes 9925  ok 
-  Macrophages CD163-hi | Discovery              donors  85 (H 44, U 23, I 18)  genes 9887  ok 
-  Macrophages CD163-hi | Replication            donors  85 (H 44, U 13, I 28)  genes 10630  ok 
-  wrote results/de/de_Macrophages_CD163_hi_inflamed_vs_healthy.csv: 2977 padj<0.05 pooled, 675 replicated
-  wrote results/de/de_Macrophages_CD163_hi_inflamed_vs_uninflamed.csv: 531 padj<0.05 pooled, 4 replicated
+  Macrophages CD163-hi | pooled                 donors 246 (H 148, U 41, I 57)  genes 9717  ok 
+  Macrophages CD163-hi | Discovery              donors 123 (H 72, U 26, I 25)  genes 9298  ok 
+  Macrophages CD163-hi | Replication            donors 123 (H 76, U 15, I 32)  genes 10432  ok 
+  wrote results/de/de_Macrophages_CD163_hi_inflamed_vs_healthy.csv: 3435 padj<0.05 pooled, 2245 replicated
+  wrote results/de/de_Macrophages_CD163_hi_inflamed_vs_uninflamed.csv: 576 padj<0.05 pooled, 517 replicated
+  wrote results/de/de_Macrophages_CD163_hi_uninflamed_vs_healthy.csv: 195 padj<0.05 pooled, 304 replicated
 
 == Macrophages CD163-lo
-  Macrophages CD163-lo | pooled                 donors 224 (H 129, U 40, I 55)  genes 3233  ok 
-  Macrophages CD163-lo | Discovery              donors 113 (H 65, U 24, I 24)  genes 2854  ok 
-  Macrophages CD163-lo | Replication            donors 111 (H 64, U 16, I 31)  genes 3781  ok 
-  wrote results/de/de_Macrophages_CD163_lo_inflamed_vs_healthy.csv: 454 padj<0.05 pooled, 55 replicated
-  wrote results/de/de_Macrophages_CD163_lo_inflamed_vs_uninflamed.csv: 27 padj<0.05 pooled, 0 replicated
+  Macrophages CD163-lo | pooled                 donors 282 (H 177, U 45, I 60)  genes 3047  ok 
+  Macrophages CD163-lo | Discovery              donors 142 (H 90, U 27, I 25)  genes 2775  ok 
+  Macrophages CD163-lo | Replication            donors 140 (H 87, U 18, I 35)  genes 3581  ok 
+  wrote results/de/de_Macrophages_CD163_lo_inflamed_vs_healthy.csv: 658 padj<0.05 pooled, 406 replicated
+  wrote results/de/de_Macrophages_CD163_lo_inflamed_vs_uninflamed.csv: 60 padj<0.05 pooled, 100 replicated
+  wrote results/de/de_Macrophages_CD163_lo_uninflamed_vs_healthy.csv: 27 padj<0.05 pooled, 71 replicated
 
 == Macrophages ITGA4+
-  Macrophages ITGA4+ | pooled                   donors 124 (H 38, U 31, I 55)  genes 10403  ok 
-  Macrophages ITGA4+ | Discovery                donors  61 (H 21, U 17, I 23)  genes 9911  ok 
-  Macrophages ITGA4+ | Replication              donors  63 (H 17, U 14, I 32)  genes 10817  ok 
-  wrote results/de/de_Macrophages_ITGA4_inflamed_vs_healthy.csv: 1249 padj<0.05 pooled, 45 replicated
-  wrote results/de/de_Macrophages_ITGA4_inflamed_vs_uninflamed.csv: 730 padj<0.05 pooled, 3 replicated
+  Macrophages ITGA4+ | pooled                   donors 195 (H 93, U 42, I 60)  genes 9707  ok 
+  Macrophages ITGA4+ | Discovery                donors  95 (H 43, U 26, I 26)  genes 8874  ok 
+  Macrophages ITGA4+ | Replication              donors 100 (H 50, U 16, I 34)  genes 10599  ok 
+  wrote results/de/de_Macrophages_ITGA4_inflamed_vs_healthy.csv: 415 padj<0.05 pooled, 446 replicated
+  wrote results/de/de_Macrophages_ITGA4_inflamed_vs_uninflamed.csv: 35 padj<0.05 pooled, 249 replicated
+  wrote results/de/de_Macrophages_ITGA4_uninflamed_vs_healthy.csv: 331 padj<0.05 pooled, 454 replicated
 
 wrote results/de/models.csv
 
 ######## tier: exploratory -> results/de/exploratory
 
 == Macrophages CCL3/4+ CXCL9/10+
-  Macrophages CCL3/4+ CXCL9/10+ | pooled        donors  18 (H 3, U 3, I 12)  genes 9469  ok 
-  Macrophages CCL3/4+ CXCL9/10+ | Discovery     donors   6 (H 2, U 1, I 3)  genes 12221  ok 
-  Macrophages CCL3/4+ CXCL9/10+ | Replication   donors  12 (H 1, U 2, I 9)  genes 11152  ok 
-  wrote results/de/exploratory/de_Macrophages_CCL3_4_CXCL9_10_inflamed_vs_healthy.csv: 18 padj<0.05 pooled, 0 replicated
-  wrote results/de/exploratory/de_Macrophages_CCL3_4_CXCL9_10_inflamed_vs_uninflamed.csv: 2 padj<0.05 pooled, 0 replicated
+  Macrophages CCL3/4+ CXCL9/10+ | pooled        donors  37 (H 6, U 5, I 26)  genes 7216  ok 
+  Macrophages CCL3/4+ CXCL9/10+ | Discovery     donors  17 (H 2, U 3, I 12)  genes 9377  ok 
+  Macrophages CCL3/4+ CXCL9/10+ | Replication   donors  20 (H 4, U 2, I 14)  genes 7881  ok 
+  wrote results/de/exploratory/de_Macrophages_CCL3_4_CXCL9_10_inflamed_vs_healthy.csv: 89 padj<0.05 pooled, 177 replicated
+  wrote results/de/exploratory/de_Macrophages_CCL3_4_CXCL9_10_inflamed_vs_uninflamed.csv: 27 padj<0.05 pooled, 163 replicated
+  wrote results/de/exploratory/de_Macrophages_CCL3_4_CXCL9_10_uninflamed_vs_healthy.csv: 55 padj<0.05 pooled, 97 replicated
 
 == Monocytes S100A8/9+
-  Monocytes S100A8/9+ | pooled                  donors  51 (H 5, U 8, I 38)  genes 4374  ok 
-  Monocytes S100A8/9+ | Discovery               donors  24 (H 2, U 4, I 18)  genes 4200  ok 
-  Monocytes S100A8/9+ | Replication             donors  27 (H 3, U 4, I 20)  genes 4693  ok 
-  wrote results/de/exploratory/de_Monocytes_S100A8_9_inflamed_vs_healthy.csv: 36 padj<0.05 pooled, 1 replicated
-  wrote results/de/exploratory/de_Monocytes_S100A8_9_inflamed_vs_uninflamed.csv: 2 padj<0.05 pooled, 0 replicated
+  Monocytes S100A8/9+ | pooled                  donors  65 (H 9, U 13, I 43)  genes 3563  ok 
+  Monocytes S100A8/9+ | Discovery               donors  32 (H 3, U 9, I 20)  genes 3605  ok 
+  Monocytes S100A8/9+ | Replication             donors  33 (H 6, U 4, I 23)  genes 4255  ok 
+  wrote results/de/exploratory/de_Monocytes_S100A8_9_inflamed_vs_healthy.csv: 20 padj<0.05 pooled, 67 replicated
+  wrote results/de/exploratory/de_Monocytes_S100A8_9_inflamed_vs_uninflamed.csv: 2 padj<0.05 pooled, 19 replicated
+  wrote results/de/exploratory/de_Monocytes_S100A8_9_uninflamed_vs_healthy.csv: 13 padj<0.05 pooled, 47 replicated
 
 == Monocytes SOD2+
-  Monocytes SOD2+ | pooled                      donors  18 (H 3, U 4, I 11)  genes 2048  ok 
-  Monocytes SOD2+ | Discovery                   donors   8 (H 1, U 2, I 5)  genes 4118  ok 
-  Monocytes SOD2+ | Replication                 donors  10 (H 2, U 2, I 6)  genes 1996  ok 
-  wrote results/de/exploratory/de_Monocytes_SOD2_inflamed_vs_healthy.csv: 1 padj<0.05 pooled, 0 replicated
-  wrote results/de/exploratory/de_Monocytes_SOD2_inflamed_vs_uninflamed.csv: 0 padj<0.05 pooled, 0 replicated
-
-== All monocytes  (pooled: Monocytes S100A8/9+ + Monocytes SOD2+)
-  All monocytes | pooled                        donors  54 (H 5, U 10, I 39)  genes 4667  ok 
-  All monocytes | Discovery                     donors  27 (H 2, U 6, I 19)  genes 4617  ok 
-  All monocytes | Replication                   donors  27 (H 3, U 4, I 20)  genes 4896  ok 
-  wrote results/de/exploratory/de_All_monocytes_inflamed_vs_healthy.csv: 101 padj<0.05 pooled, 6 replicated
-  wrote results/de/exploratory/de_All_monocytes_inflamed_vs_uninflamed.csv: 3 padj<0.05 pooled, 0 replicated
+  Monocytes SOD2+ | pooled                      donors  28 (H 4, U 5, I 19)  genes 1749  ok 
+  Monocytes SOD2+ | Discovery                   donors  11 (H 2, U 3, I 6)  genes 1567  ok 
+  Monocytes SOD2+ | Replication                 donors  17 (H 2, U 2, I 13)  genes 2000  ok 
+  wrote results/de/exploratory/de_Monocytes_SOD2_inflamed_vs_healthy.csv: 48 padj<0.05 pooled, 48 replicated
+  wrote results/de/exploratory/de_Monocytes_SOD2_inflamed_vs_uninflamed.csv: 0 padj<0.05 pooled, 7 replicated
+  wrote results/de/exploratory/de_Monocytes_SOD2_uninflamed_vs_healthy.csv: 35 padj<0.05 pooled, 37 replicated
 
 wrote results/de/exploratory/models.csv
