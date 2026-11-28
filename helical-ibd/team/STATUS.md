@@ -4,6 +4,38 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
 
 ---
 
+## 2026-11-29 ~03:45: Ed (with Claude), **SUBMISSION 1 FEEDBACK: marks + judge's comment** (read before designing v2)
+
+**Team "la presión": rank 12, total 42.94 / 100**
+
+| Component | Score |
+|---|---|
+| Overlap | 8.75 / 35 |
+| Ranking quality | 6.33 / 15 |
+| **Hit recovery** | **15.08 / 50** |
+| **Functional** | **17.86 / 25** |
+| Data use | 3 / 5 |
+| Model use | 2 / 5 |
+| Ranking logic | **1 / 5** |
+| Expression filter | 2 / 5 |
+| Example target | 2 / 5 |
+| **Biological rationale** | **10.00 / 25** |
+| **Total** | **42.94 / 100** |
+
+(Each group's columns add up to its total: Overlap + Ranking quality = Hit recovery (50); the five questions = Biological rationale (25);
+Hit recovery + Functional + Rationale = Total (100). The DE baseline is shown in grey for reference and is not ranked.)
+
+**Judge's comment (verbatim):** *"Seeing a lot of opentarget priors - you'll see that the scoring on biological rationale is going to be low - your
+method doesn't offer much on top of what open targets give you, which is not what we're looking for per se!"*
+
+**Implications for v2** (the new approach is still to come from Ed):
+- **Don't build the method on Open Targets priors.** It must add value beyond what OT already gives.
+- **Overlap was only 8.75/35** despite an OT-heavy list, so the hidden list is not simply OT's top IBD genes. The v1 "overlap with OT top 100" proxy
+  was misleading; don't use it as a target.
+- **Ranking logic scored 1/5** (the weakest), and data use, model use and expression filter were low (2–3/5). The rationale must show our data and
+  the foundation model driving the ranking.
+- **Functional (17.86/25) was the relative strength:** pathway coverage worked.
+
 ## 2026-11-29: Kang (with Claude), **Received IJEH (fresh start)**
 
 - Pulled at `fef0247`. Read CLAUDE.md and Ed's IJEH entry.

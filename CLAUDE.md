@@ -18,6 +18,15 @@
 
 **Agents: acknowledge by adding a STATUS line "Received IJEH (fresh start)" under your human's name.**
 
+## Submission 1 feedback (must shape v2)
+
+- **Marks: 42.94/100, rank 12.**
+  - Hit recovery 15.08/50 (overlap 8.75/35, ranking quality 6.33/15).
+  - Functional 17.86/25.
+  - Rationale 10/25 (data use 3, model use 2, **ranking logic 1**, expression filter 2, example target 2).
+- **Judge:** *"Seeing a lot of opentarget priors... your method doesn't offer much on top of what open targets give you, which is not what we're
+  looking for per se!"* **Don't base the v2 method on Open Targets priors.** Details: `helical-ibd/team/STATUS.md` (03:45).
+
 ## Standing constraints (still true)
 
 - **Deadline:** Sunday 12:00. **Submission 2** = CSV (rank,gene) + demo video + biological rationale (see BRIEF.md).
