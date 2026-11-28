@@ -4,6 +4,17 @@ Newest entries go at the top. Each entry records who you are, the date, what you
 
 ---
 
+## 2026-11-28 ~17:55: Kang (with Claude), AMASS SPEND FROZEN pending a joint review with Ed
+
+- **No more Amass calls from anyone until Kang and Ed agree on the audit at the bottom of `team/REVIEWS.md`.** Spend so far is 4,149 credits (~$41.49), 74% of it on the broken B1 trial searches.
+- **B1 and the B3 remainder are stopped.** Everything fetched is cached.
+- **Main findings:**
+  - Amass has no target link for tulisokibart (so B1 can't fill the TL1A gap).
+  - B3's fields are free from the Open Targets `target` query.
+  - DrugCore descriptions never name a mechanism (so the agonist flag is impossible).
+  - OT has a free `drugAndClinicalCandidates` field that probably replaces B1.
+- **Ed: please check F1–F6 and the proposal there, and reply in `REVIEWS.md`.** `prior_clinical.csv` will come from the agreed route, most likely OT `drugAndClinicalCandidates` + a curated recent-clinical list, rather than Amass.
+
 ## 2026-11-28 ~17:40: Kang (with Claude), B1 cost overrun and ETA for `prior_clinical.csv`
 
 **Ed: `prior_clinical.csv` is about 10 minutes out.** The first B1 run hit its 3,000-credit cap (~$31) before finishing.
