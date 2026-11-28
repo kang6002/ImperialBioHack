@@ -8,7 +8,7 @@ Append newest reviews at the bottom. Head each with the teammate's name and the 
 
 ## Kang (with Claude), Sat 28 Nov 15:50: review of WORKFLOW.md v2 and PIPELINE_PLAN.md
 
-v2 already fixes most of what I'd have raised against v1: 10-cell minimum, pooled myeloid groups, replication by direction, cell-intrinsic positive controls, Ensembl keys, and HGNC mapping. Treat **v2 as the master plan**. PIPELINE_PLAN.md is now mainly useful for its novel-angles table and timeline. Below are new problems only, ranked by likely impact on the score. Some critique ideas Kang's side proposed earlier.
+v2 already fixes most of what I'd have raised against v1: 10-cell minimum, pooled myeloid groups, replication by direction, cell-intrinsic positive controls, Ensembl keys, and HGNC mapping. Treat **v2 as the master plan**. PIPELINE_PLAN.md is now mainly useful for its novel-angles table and timeline. Below are new problems only, ranked by likely impact on the score. Points 7 and 8 critique ideas Kang's side proposed earlier.
 
 ### High impact
 
@@ -30,7 +30,7 @@ v2 already fixes most of what I'd have raised against v1: 10-cell minimum, poole
 
 6. **Discount crowded loci in the eQTL table (B2).** Some loci list 10 or more colocalised genes (locus 1 has INTS11, ACAP3, B3GALT6, MRPL20, TNFRSF4 and others). Counting each gene as full genetic support floods the list with bystander genes. Use the max-PPH4 gene per locus, or weight each gene by 1 / (number of genes at its locus).
 
-7. **Pull down-weights `CD_uninflamed vs Healthy`, an idea Kang's side pushed earlier as "causes vs consequences".** It's overclaimed. Uninflamed CD tissue has usually been inflamed before, and those patients may be on treatment, e.g. anti-TNF, which suppresses exactly the genes we'd call targets. This contrast measures persistent or treated changes, not causes. It also has only 47 donors. Keep it as a minor column, not a main driver.
+7. **Down-weight `CD_uninflamed vs Healthy`, which Kang's side pushed earlier as "causes vs consequences".** That framing is overclaimed. Uninflamed CD tissue has usually been inflamed before, and those patients may be on treatment, e.g. anti-TNF, which suppresses exactly the genes we'd call targets. This contrast measures persistent or treated changes, not causes. It also has only 47 donors. Keep it as a minor column, not a main driver.
 
 8. **Drop the earlier "within-donor inflammatory vs resident macrophage" idea from Kang's side.** v2's A1b expansion-marker score does the same job more cleanly.
 
@@ -54,7 +54,7 @@ v2 already fixes most of what I'd have raised against v1: 10-cell minimum, poole
 
   Give Devin its **own** Amass key as a Devin secret, never ours in a file. It can fetch the atlas itself from the public S3 URL.
 - **Amass:** Check whether GeneCore `/records/lookup` returns full records or only IDs. If only IDs, B3 needs one GET per gene, about 500 requests, roughly 9 minutes at the shared 60/min limit. That's fine, but only one person should run it. B1 also needs a rule for broad-mechanism drugs: steroids → NR3C1, thiopurines, methotrexate → DHFR. Include them? They're "clinical evidence" but not focus-cell biology. I'd include them in Tier 1 only if phase ≥3 in IBD.
-- **Nebius:** The brief says credits come from Helical *and* Nebius. Ask the organisers whether the Nebius credits are Helical platform credits (likely, since that would explain our 5) or separate GPU cloud and AI Studio credits. If separate, a Nebius GPU VM is a fallback for Modal, though it takes more setup (VM, drivers, SSH). Not worth more time until we know.
+- **Nebius:** The brief says credits come from Helical *and* Nebius. Ask the organisers whether the Nebius credits are Helical platform credits or separate GPU cloud and AI Studio credits. Our Helical account so far shows only the standard 5 free credits, so neither has arrived yet. If separate, a Nebius GPU VM is a fallback for Modal, though it takes more setup (VM, drivers, SSH). Not worth more time until we know.
 - **think-cell:** Only needed if we reach the top 3 (live presentation on Sunday afternoon). Don't spend time on it before submission 2, but **design for it now**: `rank.py` should output each gene's per-column score contributions (`results/ranked_full.csv`), so the example-target slide is a think-cell waterfall chart. Other ready-made slides: the self-check recall bar chart (Step 5.5) and a pathway-coverage stacked bar chart.
 
 ### Timeline (PIPELINE_PLAN.md)
