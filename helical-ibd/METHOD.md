@@ -1,0 +1,92 @@
+# How the ranking is generated (as built). **Required reading for every agent**
+
+**This file describes what the code actually does today.** `WORKFLOW.md` is the plan and history; where the two differ, **this file and
+the code win**. Whoever changes a rule in the code updates this file in the same commit.
+Last updated: Sat 28 Nov ~21:15 (Ed + Claude), matching commit `83a0f2b` + this one. Check code: **EQZT**.
+
+## 1. Pipeline (run in this order; every table is joined on Ensembl ID, never on symbol)
+
+| Step | Script (`analysis/`) | Output (`results/`) | Source | Owner |
+|---|---|---|---|---|
+| Genetics | `b2_genetics.py` | `prior_genetics.csv` | Open Targets (Crohn's `MONDO_0005011`, IBD `MONDO_0005265`) + IBDverse eQTL Supp. Table 2 | Ed |
+| Known drug targets | `b1_ot_clinical.py` | `prior_clinical_ot.csv` | OT `drugAndClinicalCandidates` (CD, IBD, UC), with structured action type | Ed |
+| Recent drugs OT can't link | `b1_ctgov_recent.py` → `recent_clinical.py` | `recent_clinical.csv` → `prior_clinical.csv` (OT ∪ recent) | ClinicalTrials.gov API + hand-mapped targets (6 rows also confirmed by Amass) | Ed + Kang |
+| Druggability / safety | `b3_druggability.py` (OT mode) | `prior_druggability.csv` (1,285 genes) | OT `target` query (free; replaced the Amass GeneCore pull) | Kang |
+| Curated lists | `curated_lists.py` | `curated_lists.csv` | Human judgement, with reasons in the file | Ed + Kang (decisions: Ed) |
+| Merge | `merge_priors.py` | `priors.csv` | All of the above | Ed |
+| Our data: DE | `de.py` | `de/de_<label>_<contrast>.csv` | Atlas pseudobulk DESeq2, ≥10 cells/donor, `~cohort+sex+age+log2(n_cells)+condition` | Hannah |
+| Our data: expansion markers | `abundance_markers.py` | `markers.csv`, `abundance.csv` | Atlas | Hannah |
+| Helical embedding | `subset_focus.py`, `attach_embedding.py` | `embeddings_gf12L.h5ad` (local) | Helical platform, `gf-12L-40M-i2048-CZI-CellxGene`, 69k focus cells | Hannah |
+| **Rank** | `rank.py` | `ranked_full.csv`, `submission/top100.csv` | `priors.csv` + DE + markers (+ `ko_scores.csv` / `axis_scores.csv` when they exist) | Ed |
+| Validate | `validate_submission.py` | none | Format, current HGNC symbols, no avoid-list genes | Ed |
+
+**Rerun after any input changes:** `curated_lists.py` → `merge_priors.py` → `rank.py` → `validate_submission.py`.
+
+## 2. Scores used by rank.py (all 0–1)
+
+- **stage:** highest IBD trial phase of a *specific* (≤3 targets), *inhibitory* drug. S1P modulators count as inhibitory (functional antagonists).
+  From OT ∪ recent_clinical.
+- **genetics_score:** max(OT genetic association, √(eQTL PPH4 / genes at locus)). eQTL-only evidence is capped at 0.4 (0.2 if essential).
+- **ot_overall:** Open Targets overall association (max of CD/IBD).
+- **de_score:** best up-regulation, inflamed vs healthy, over the 4 primary labels (Fibroblasts, CD163-hi, CD163-lo, ITGA4+ macrophages):
+  0.5·significance + 0.5·effect + 0.25·replication (half credit if one cohort couldn't test the gene). Exploratory labels are not used.
+- **marker_score:** clip(log2FC/3) × relative detection specificity × that label's expansion in inflamed tissue (focus labels only).
+- **data_support:** max(de_score, 0.8·marker_score, ko_score, axis_score). **ko_score and axis_score are not built yet, so they're 0 today.**
+- **drug_score:** 1.0 approved drug or IBD stage ≥4 · 0.8 clinical-stage tractability or IBD stage ≥2 · 0.3 predicted only · 0.2 unknown · 0.
+
+## 3. Eligibility, tiers and order
+
+**Excluded from the list entirely:**
+- not a protein-coding gene with a current HGNC symbol;
+- `avoid`;
+- agonist-only clinical evidence;
+- `agonist_idea`;
+- core metabolism / housekeeping (NDUF*, ATP5*, COX*, MRPL/S*, RPL/RPS, PSM*, POL*, GART, IDH*, …);
+- essential in ≥90% of DepMap lines;
+- `implausible` unless data_support ≥ 0.5.
+
+| Tier | Rule | Score inside the tier |
+|---|---|---|
+| **1** (≤35) | stage ≥3, **or** stage ≥2.5 with IBD biology (genetics ≥0.3, data ≥0.3, or a CT.gov-verified recent programme); corroborated (OT clinical >0, ≥2 specific drugs, or recent); **not** clinical_failure / broad_mechanism / lof_risk / not_tier1 | 0.40·stage + 0.20·genetics(pct-rank) + 0.20·data + 0.20·OT overall |
+| **2** (up to rank 75) | genetics ≥0.5 or stage ≥2; drug_score ≥0.3 | (0.30·genetics + 0.25·OT + 0.20·data + 0.25·drug) × penalty |
+| **3** (rest) | data_support ≥0.3; drug_score ≥0.8 | (0.60·data + 0.20·drug + 0.20·OT) × penalty |
+
+**Penalties (multiplied together):**
+- essential ≥50% of lines ×0.5;
+- lof_risk ×0.85 (`--lof-penalty`);
+- clinical_failure ×0.6;
+- broad_mechanism ×0.6;
+- safety liabilities ×0.9.
+
+**Pathway cap:** ≤10 genes per curated bucket in Tiers 2–3.
+
+**Not implemented yet** (WORKFLOW Step 5.5): the held-out self-check.
+
+## 4. Human decisions baked in (details and reasons in `TRACKER.md` §3 and `curated_lists.py`)
+
+| Decision | By | When |
+|---|---|---|
+| External databases allowed; any cell type counts; submission 1 = CSV only, submission 2 = CSV + video + rationale | organisers / Ed | Sat |
+| NOD2 and the other LoF genes: kept with a mild penalty (judge: "hidden list contains both novel and known targets") | Ed | 20:35 |
+| Implausible genes demoted unless data supports them (DNMT3A, KCNH8, CACNA1C, MYL2, ESR1, NRXN1, GABRA2; + GRIA4, CDYL2, SHC1, TMEM163, CPEB4 by precedent) | Ed (+ precedent) | 20:35 / 21:00 |
+| ITGB1, ELANE, IL1RAP out of Tier 1 (mapping artefacts) | Ed (+ precedent) | 20:35 / 21:00 |
+| Avoid: IL10/IL10RA/IL10RB, IL17A/IL17RA/IL17F, PD-1/PD-L1, S100A8/9. Clinical failure: IFNG, IL13, IL2RA, MS4A1, SMAD7, CD80/86, ICAM1, MMP9, CD3E | Ed + Kang | afternoon |
+| **Open:** TGFB1 (#99), example target (OSMR vs TL1A), neutrophil labels, owners for upload / video / rationale | **Ed** | TRACKER §3 |
+
+## 5. Where the signal comes from (honest accounting)
+
+- **Almost all of the ranking is Open Targets + ClinicalTrials.gov + curated judgement.** Our atlas DE and markers adjust order and fill Tier 3.
+- **Amass adds no unique gene to the top 100.** It confirmed anti-TL1A and spesolimab, and found only TNFRSF4 (unranked).
+- **The Helical foundation model is not used in the ranking yet.** The embedding exists, but axis and KO scores don't. This is the main gap
+  for submission 2, because the rationale scores "model use".
+
+## 6. Amass rules (current)
+
+- **Spend:** ~4,300 credits (~$43) of 25,472. ~74% was lost to a "disease" search bug on the first bulk run.
+- **Bulk Amass scripts are disabled.** `b1_known_targets.py` refuses to run; B3 uses OT. The recency check is **done**: 26 genes, 135 credits,
+  low yield. **No more recency checks.**
+- **Remaining use:** rationale and video citations, FDA/EMA label text, patents. **Use the free Amass Claude connector first.** Paid API calls
+  need an `AMASS REQUEST` line in `team/STATUS.md` (purpose | rubric points | est. credits | why free can't) **and approval from the other
+  person** before running.
+- **Search costs ≥5 credits regardless of `limit`.** Use target-name-only queries with a local IBD filter. Adding "Crohn" to the query hurt
+  precision. Never use generic words ("disease", "patients").

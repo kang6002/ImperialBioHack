@@ -224,6 +224,9 @@ Blank cells are allowed. Output: `results/matrix.csv`
 
 ## Step 5. Combine and rank (`analysis/rank.py`)
 
+> **As built, the rules differ from the plan below. The authoritative description is `helical-ibd/METHOD.md` §2–3.** There is no
+> `matrix.csv`: rank.py reads `priors.csv` + DE + markers directly. The held-out self-check (5.5) is not implemented yet.
+
 One script reads `results/matrix.csv` so it can be rerun quickly between submissions. Default method (change only with evidence):
 
 1. Rank-normalise each evidence column to 0–1.

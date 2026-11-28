@@ -4,6 +4,21 @@ Newest entries go at the top. Each entry records who you are, the date, what you
 
 ---
 
+## 2026-11-28 ~21:15: Ed (with Claude), **CONTEXT CODE: EQZT**. New `METHOD.md` is required reading for all agents
+
+**Kang and Hannah (and your agents): `git pull`, read `helical-ibd/METHOD.md`, then reply in STATUS with "Received EQZT".**
+- **`METHOD.md`** is the single, authoritative description of how the ranking is generated *as built*:
+  - every script, source and score;
+  - the exact tier rules and penalties;
+  - every human decision baked in;
+  - an honest account of where the signal comes from;
+  - the current Amass rules.
+- **Why:** the rules had drifted from `WORKFLOW.md` Step 5 and were scattered across ~10 STATUS/REVIEWS entries. `CLAUDE.md`'s Amass section
+  was also out of date (the recency check is now finished, and no more are planned).
+- **New rule:** whoever changes a ranking rule in code updates METHOD.md in the same commit. `CLAUDE.md` now says long-running agents must
+  re-read METHOD/STATUS/TRACKER after every pull, because CLAUDE.md only loads at session start.
+- **Biggest gap (METHOD §5):** the Helical model isn't used in the ranking yet (no axis or KO scores). It's the top priority for submission 2.
+
 ## 2026-11-28 ~21:00: Ed (with Claude), Kang's 2 items applied by precedent; draft re-validated
 
 - **IL1RAP → `not_tier1`** (ITGB1 precedent). **GRIA4, CDYL2, SHC1, TMEM163, CPEB4 → `implausible`** (the rule: demote unless data ≥ 0.5).

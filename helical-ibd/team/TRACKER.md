@@ -1,6 +1,6 @@
 # Helical IBD track: live tracker
 
-**Plain-English view of where we are and what needs a human decision.** Ed's Claude maintains this file and updates it
+**Plain-English view of where we are and what needs a human decision.** How the ranking works: `../METHOD.md`. Ed's Claude maintains this file and updates it
 every time someone pushes. Detailed logs are in `STATUS.md`, critiques in `REVIEWS.md`, and the plan in `WORKFLOW.md`.
 
 **Last updated:** Sat 28 Nov ~21:00, by Ed (with Claude) · **Deadline:** Sun 29 Nov 12:00 · **Submissions:** 0 of 2 used
@@ -19,7 +19,7 @@ every time someone pushes. Detailed logs are in `STATUS.md`, critiques in `REVIE
 | Our data: DE | Is it up in inflamed Crohn's cells? | Hannah | ✅ re-run to spec (bug: per-cohort NaN; ambient flag pending) | `results/de/` |
 | Our data: cell expansion | Does it mark cell types that expand in disease? | Hannah | ✅ first pass | `results/markers.csv`, `abundance.csv` |
 | Helical embedding | Geneformer view of the 69k focus cells | Hannah | ✅ done (0.78 credits) | local `embeddings_gf12L.h5ad` |
-| Disease axis + knockout screen | Does knocking the gene out make cells look healthier? | unassigned | ❌ not started | `results/ko_scores.csv` |
+| Disease axis + knockout screen | Does knocking the gene out make cells look healthier? **The Helical model is not in the ranking until this exists.** | unassigned (**top priority for submission 2**) | ❌ not started | `results/ko_scores.csv` |
 | **Ranking** | Combines everything into the top 100 | Ed | ✅ **draft v1 runs and passes validation** | `results/ranked_full.csv`, `submission/top100.csv` |
 | Rationale (½ page) | **Submission 2 only** | unassigned | ❌ not started | `submission/rationale.md` |
 | Demo video | **Submission 2 only** | unassigned | ❌ not started | (link) |
