@@ -32,7 +32,7 @@ ROLE = {
 }
 # For this inhibitor-oriented list, avoid giving a slot to broad immune suppression
 # or to a marker of a secondary response without a compelling direction of intervention.
-C_DEPRIORITISED = {"IL2RG", "ITGB2", "IFNAR2", "IL4R"}
+C_DEPRIORITISED = {"IL2RG", "ITGB2", "IFNAR2", "IL4R", "CD52"}  # CD52: lymphocyte depletion (alemtuzumab)
 
 
 def read(res, name):
@@ -83,9 +83,11 @@ def build(res=ROOT / "results"):
     a.loc[a.hgnc_symbol.eq("IL23R"), "reason"] = "Icotrokinra; receptor for IL-23 made by inflammatory macrophages"
     a["base_score"] = .4*a.stage/4 + .2*g.reindex(a.index) + .2*a.ot_overall
 
-    c = p[p.rho.notna() & p.ot_overall.ge(.1) & p.drug_score.ge(.8)
+    # No Open Targets floor: a gene with little prior IBD evidence can enter on atlas and model evidence alone.
+    c = p[p.rho.notna() & p.drug_score.ge(.8)
           & ~p.index.isin(a.index) & ~p.hgnc_symbol.isin(C_DEPRIORITISED)].copy()
     c["reason"] = "Replicated upregulation and disease-axis association in " + c.label
+    c.loc[c.ot_overall.lt(.1), "reason"] += "; atlas-led, little prior IBD evidence"
     c["base_score"] = (.4*c.ot_overall + .3*c.genetics_score.fillna(0) + .3*c.drug_score) * c.penalty
     b = p[p.lit_tier.eq(2) & p.genetics_score.ge(.3) &
           (p.drug_score.ge(.8) | (p.drug_score.ge(.3) & p.hgnc_symbol.isin(ROLE)))].copy()

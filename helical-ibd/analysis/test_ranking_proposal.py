@@ -36,7 +36,9 @@ class RankingProposalTests(unittest.TestCase):
         self.assertTrue(10 <= len(c) <= 15)
         self.assertTrue(set("PDE4B IL1B INHBA JAK3 CTSS IL18 ITGAV".split()) <= set(c[c.lit_rank.isna()].gene))
         self.assertTrue((c.log2FC.gt(0) & c.padj.lt(.05) & c.rho.ge(.3) & c.q.lt(.05) &
-                         c.rho_cd.gt(0) & c.q_cd.lt(.05) & c.drug_score.ge(.8) & c.ot_overall.ge(.1)).all())
+                         c.rho_cd.gt(0) & c.q_cd.lt(.05) & c.drug_score.ge(.8)).all())
+        self.assertEqual(set(c[c.ot_overall.lt(.1) & c.genetics_score.fillna(0).eq(0)].gene), {"FCGR3A", "CASP1"})
+        self.assertNotIn("CD52", set(out.gene))
         for lab, rows in c.groupby("label"):
             f = RES / "de" / f"de_{lab.replace(' ', '_').replace('-', '_')}_inflamed_vs_healthy.csv"
             de = pd.read_csv(f).set_index("ensembl_id").loc[rows.ensembl_id]

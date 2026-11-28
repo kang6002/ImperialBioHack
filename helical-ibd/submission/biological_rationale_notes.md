@@ -14,7 +14,7 @@ Hannah’s terminal-ileum atlas gives us that second piece. In inflamed Crohn’
 |---|---|---|
 | 1–10: clinical | A specific inhibitory IBD programme at phase 3 or beyond, with a link to focus cells or their signal. | Patient evidence takes precedence over how much the transcript changes. Phase 3 means tested, not proven effective. |
 | 11–90: genetics | Human IBD genetic evidence plus either clinical-grade druggability or a known immune/stromal role and at least predicted druggability. | A risk locus can point to a disease mechanism, but it need not identify the causal gene or tell us to inhibit it. We removed 20 nominated genes without convincing supporting biology rather than keep them on genetics alone. |
-| 91–100: atlas and model | Replicated upregulation **and** association with Geneformer’s disease axis in the **same** fibroblast or macrophage state, plus druggability and prior IBD evidence. | A strong signal in one cell type cannot rescue a weak result in another. Seven of these ten were absent from the literature top 100. |
+| 91–100: atlas and model | Replicated upregulation **and** association with Geneformer’s disease axis in the **same** fibroblast or macrophage state, plus clinical-grade druggability. **No prior IBD evidence is required.** | A strong signal in one cell type cannot rescue a weak result in another. All ten were absent from the literature top 100; two (FCGR3A, CASP1) have no IBD genetics and almost no prior IBD association. |
 
 The clinical/genetic evidence comes chiefly from Open Targets, IBDverse eQTLs and ClinicalTrials.gov. The Amass review corroborated selected trial mappings, including three anti-TL1A programmes; it was **not** a separate score. Hannah’s data determine membership in the last section and can add at most 0.05 to a gene’s score *within* its section.
 
@@ -31,15 +31,30 @@ The clinical/genetic evidence comes chiefly from Open Targets, IBDverse eQTLs an
 - **Direction can veto a compelling signal.** NOD2 is a Crohn’s risk gene, but major risk variants impair its function; that is not a reason to block it. S100A8/9 mark inflammation but are not selected simply for being abundant. CXCL10 was excluded because its antibody [missed the primary endpoint in phase 2b UC](https://pubmed.ncbi.nlm.nih.gov/26721935/), not because blockade was shown to be harmful.
 - **The trade-off is measurable.** Compared with our local simple DE top 100, we cover 12 vs 6 curated pathway groups, recover 10 vs 1 targets annotated with a specific phase ≥3 IBD programme, and include 0 vs 1 avoid-list genes. Compared with the literature list, Open Targets top-100 overlap falls from 51 to 40. That is the price of giving cell-state evidence a vote; neither comparison predicts the hidden leaderboard score.
 
+## The atlas-led entry rule
+
+**A gene needs no prior IBD evidence if the atlas and the model agree on it in the same cell type.** Every gene in places 91–100 passes all four tests:
+
+1. **Reproducible:** higher in inflamed than healthy tissue in both cohorts (pooled adjusted p < 0.05).
+2. **Model-supported:** tracks Geneformer’s disease axis in that same cell type (ρ ≥ 0.30, q < 0.05), and still does within Crohn’s donors alone.
+3. **Actionable:** clinical-grade druggability.
+4. **Not vetoed:** none of the safety, failed-trial, wrong-direction or broad-immunosuppression exclusions applied to the rest of the list.
+
+**Why this is enough:** tests 1 and 2 are different kinds of evidence (expression in one gene versus the whole-cell state learned by the model), and requiring both in one cell type removes genes that are merely abundant or inflamed-by-association. **Why it is not more:** both use the same donors, so the rule shows where a gene is active, not that blocking it helps. That is why these genes rank after the clinical and genetic sections.
+
+Applied without a prior-evidence floor, the rule returns two genes with no IBD genetics and an Open Targets score of 0.10 or below: FCGR3A and CASP1 (#99, #100). They displace the two lowest-scoring genetics-led entries. Their numbers are in the [evidence table](../results/combined_submission_evidence.csv).
+
 ## Are we giving Hannah’s results enough weight?
 
-**For first-submission membership: yes. For ordering: we are conservative.** Of the 25 genes absent from our literature top 100, seven entered through Hannah’s section. That means *new to this list*, not newly discovered IBD biology: IL1B and JAK3, for example, are familiar immune targets. The more distinctive result is the biology we can localise to a particular cell state, such as INHBA in inflamed fibroblasts. Five genetics-led targets already pass the same cell-state tests in our top 25: CD40, OSMR, PRKCB, CCR1 and IL7R.
+**For first-submission membership: yes. For ordering: we are conservative.** Of the 25 genes absent from our literature top 100, ten entered through Hannah’s section. For eight that means *new to this list*, not newly discovered IBD biology: IL1B and JAK3, for example, are familiar immune targets. The rule above also admits two genes with almost no prior IBD association. The more distinctive result is the biology we can localise to a particular cell state, such as INHBA in inflamed fibroblasts. Five genetics-led targets already pass the same cell-state tests in our top 25: CD40, OSMR, PRKCB, CCR1 and IL7R.
 
 | Sensitivity check (same inputs and exclusions) | Effect on the 100 genes | Effect on their order |
 |---|---|---|
 | Reserve 15 rather than 10 model-led places; change nothing else | No change | The five above move **down** from the top 25 into the final section. |
 | Set the within-section atlas bonus to zero; retain the model-led entry rule | No change | 74 genes change rank; median absolute change is 2 places, maximum 15. |
 
-**Recommendation:** keep submission 1 as the comparison point. For submission 2, test letting the best-supported model-led targets compete with lower-ranked genetics-led genes, rather than expanding a quota or raising the bonus for every expression signal. Two candidates to review are PDE4B in CD163-high macrophages and INHBA in fibroblasts (within-Crohn’s ρ = 0.60 and 0.51). Both sit below rank 95 because of section order, not because their cell-state evidence is weak. Before promoting either, look for evidence independent of this atlas that changing the target in the proposed direction helps; DE and Geneformer use the same donors. No change to the upload CSV.
+The sensitivity table was run before FCGR3A and CASP1 were added.
+
+**Recommendation:** for submission 2, test letting the best-supported model-led targets compete with lower-ranked genetics-led genes, rather than expanding a quota or raising the bonus for every expression signal. Two candidates to review are PDE4B in CD163-high macrophages and INHBA in fibroblasts (within-Crohn’s ρ = 0.60 and 0.51). Both sit below rank 95 because of section order, not because their cell-state evidence is weak. Before promoting either, look for evidence independent of this atlas that changing the target in the proposed direction helps; DE and Geneformer use the same donors.
 
 **Where to check the numbers:** [per-target ranking evidence](../results/combined_submission_evidence.csv) · [donor proportions](../results/abundance.csv) · [cell-type expression](../results/celltype_cpm.csv) · [disease-axis validation](../results/axis_validation.csv) · [clinical programmes](../results/recent_clinical.csv) · [baseline audit](../analysis/audit_combined.py) · [exact ranking rules](../METHOD.md).

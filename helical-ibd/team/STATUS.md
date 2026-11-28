@@ -6,6 +6,8 @@ Newest entries go at the top. Each entry records who you are, the date, what you
 
 ## Kang (with Devin): submission-1 combined candidate for Ed's final check
 
+**Update (Kang's request: some genes not from literature).** Section C no longer requires OT ≥0.1. **FCGR3A (#99) and CASP1 (#100)** enter on atlas + model evidence alone (OT <0.1, no genetics); TNFRSF4 and ABCB1 (old #89, #90) leave. PIM3 moves from B to C; PLAU, CCL2, BIRC3 move from C to B. CD52 deprioritised (lymphocyte depletion). Tests 5/5, CSV validates. Combined column is now OT overlap 40, nDCG .805; other rows unchanged. Text below predates this.
+
 **Upload-format CSV: `submission/top100_combined.csv`**, not `top100_noatlas.csv` or `combined_proposal.csv`. The candidate passed rebuild, section-evidence, HGNC and format checks. No upload performed. Ed's independent sanity check and the upload owner are still outstanding. No new model runs or paid searches.
 
 | Local check (100 genes each) | Simple DE | Atlas/model only | Literature | Combined |
