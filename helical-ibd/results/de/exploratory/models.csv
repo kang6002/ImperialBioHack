@@ -1,0 +1,13 @@
+analysis_tier,model,design,n_donors,n_Healthy,n_CD_uninflamed,n_CD_inflamed,n_female,n_male,median_cells_per_donor,n_genes_tested,inflamed_vs_healthy_n_padj05,inflamed_vs_uninflamed_n_padj05,warnings,status,error
+exploratory,Macrophages CCL3/4+ CXCL9/10+ | pooled,~ sex + age_num + cohort + condition,18,3,3,12,12,6,34.0,9469,18,2,,ok,
+exploratory,Macrophages CCL3/4+ CXCL9/10+ | Discovery,~ sex + age_num + condition,6,2,1,3,4,2,36.0,12221,38,52,"As the residual degrees of freedom is less than 3, the distribution of log dispersions is especially asymmetric and likely to be poorly estimated by the MAD.",ok,
+exploratory,Macrophages CCL3/4+ CXCL9/10+ | Replication,~ sex + age_num + condition,12,1,2,9,8,4,31.5,11152,21,18,,ok,
+exploratory,Monocytes S100A8/9+ | pooled,~ sex + age_num + cohort + condition,51,5,8,38,28,23,88.0,4374,36,2,,ok,
+exploratory,Monocytes S100A8/9+ | Discovery,~ sex + age_num + condition,24,2,4,18,13,11,74.5,4200,15,1,,ok,
+exploratory,Monocytes S100A8/9+ | Replication,~ sex + age_num + condition,27,3,4,20,15,12,201.0,4693,32,1,,ok,
+exploratory,Monocytes SOD2+ | pooled,~ sex + age_num + cohort + condition,18,3,4,11,12,6,46.5,2048,1,0,,ok,
+exploratory,Monocytes SOD2+ | Discovery,~ sex + age_num + condition,8,1,2,5,5,3,29.5,4118,0,0,"As the residual degrees of freedom is less than 3, the distribution of log dispersions is especially asymmetric and likely to be poorly estimated by the MAD. | The dispersion trend curve fitting did not converge. Switching to a mean-based dispersion trend.",ok,
+exploratory,Monocytes SOD2+ | Replication,~ sex + age_num + condition,10,2,2,6,7,3,74.0,1996,74,2,,ok,
+exploratory,All monocytes | pooled,~ sex + age_num + cohort + condition,54,5,10,39,31,23,98.5,4667,101,3,,ok,
+exploratory,All monocytes | Discovery,~ sex + age_num + condition,27,2,6,19,16,11,76.0,4617,31,0,,ok,
+exploratory,All monocytes | Replication,~ sex + age_num + condition,27,3,4,20,15,12,215.0,4896,26,1,,ok,

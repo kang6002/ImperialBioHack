@@ -1,0 +1,13 @@
+analysis_tier,model,design,n_donors,n_Healthy,n_CD_uninflamed,n_CD_inflamed,n_female,n_male,median_cells_per_donor,n_genes_tested,inflamed_vs_healthy_n_padj05,inflamed_vs_uninflamed_n_padj05,warnings,status,error
+primary,Fibroblasts | pooled,~ sex + age_num + cohort + condition,114,59,22,33,64,50,36.5,8831,1412,389,,ok,
+primary,Fibroblasts | Discovery,~ sex + age_num + condition,59,30,14,15,27,32,38.0,7849,928,294,,ok,
+primary,Fibroblasts | Replication,~ sex + age_num + condition,55,29,8,18,37,18,36.0,10306,187,1,,ok,
+primary,Macrophages CD163-hi | pooled,~ sex + age_num + cohort + condition,170,88,36,46,88,82,40.5,9925,2977,531,,ok,
+primary,Macrophages CD163-hi | Discovery,~ sex + age_num + condition,85,44,23,18,43,42,39.0,9887,1156,104,,ok,
+primary,Macrophages CD163-hi | Replication,~ sex + age_num + condition,85,44,13,28,45,40,43.0,10630,1782,62,,ok,
+primary,Macrophages CD163-lo | pooled,~ sex + age_num + cohort + condition,224,129,40,55,127,97,55.5,3233,454,27,,ok,
+primary,Macrophages CD163-lo | Discovery,~ sex + age_num + condition,113,65,24,24,64,49,58.0,2854,229,0,,ok,
+primary,Macrophages CD163-lo | Replication,~ sex + age_num + condition,111,64,16,31,63,48,54.0,3781,136,11,,ok,
+primary,Macrophages ITGA4+ | pooled,~ sex + age_num + cohort + condition,124,38,31,55,68,56,56.0,10403,1249,730,,ok,
+primary,Macrophages ITGA4+ | Discovery,~ sex + age_num + condition,61,21,17,23,32,29,44.0,9911,488,41,,ok,
+primary,Macrophages ITGA4+ | Replication,~ sex + age_num + condition,63,17,14,32,36,27,64.0,10817,143,148,,ok,

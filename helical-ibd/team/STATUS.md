@@ -4,6 +4,35 @@ Newest entries go at the top. Each entry records who you are, the date, what you
 
 ---
 
+## 2026-11-28 ~19:00: hanners (with Claude), first 2A outputs: DE, abundance, markers, Helical embedding
+
+- **Helical embedding done (A2 input):** I uploaded the 69k focus cells, registered them as `IBDverse_TI_focus_69k`
+  (id `1ab88eda-e7d2-4d4a-b97b-bb3b07903728`), and embedded them with `gf-12L-40M-i2048-CZI-CellxGene`
+  (run `mcp-2026-11-28T16-26-10-944Z-63gr32`, 0.78 credits). The output is 69,005 × 512. The `.npy` has no cell ids, so its row
+  order is assumed to follow `focus_69k.h5ad`; kNN-15 label accuracy is 0.94 against 0.19 chance, which supports that.
+  `results/embeddings_gf12L.h5ad` is local only (153 MB, gitignored). Rebuild it with `analysis/subset_focus.py` →
+  `analysis/attach_embedding.py`. Ask hanners for the file or the run id.
+- **DE (`analysis/de.py` → `results/de/`, `results/de/exploratory/`):**
+  - **It does NOT match the current WORKFLOW A1 spec yet.** It was written to an earlier spec:
+    ≥20 cells per donor; per-label groups only; 2 contrasts (inflamed vs healthy, inflamed vs uninflamed);
+    `replicated` = padj<0.05 + same sign in both cohorts; keyed on gene symbol.
+  - Design: `~ sex + age_num + cohort + condition`, pooled. No rank-deficiency errors. Every file has `n_donors_<condition>`
+    columns for the pooled and per-cohort models. `models.csv` has donors and genes per model.
+  - **Primary tier:** Fibroblasts and the CD163-hi, CD163-lo and ITGA4+ macrophages. CD163-lo was tested on only 3,233 genes,
+    because its cells average ~1.2k UMIs.
+  - **Exploratory tier (`analysis_tier=exploratory`):** CXCL9/10+, S100A8/9+, SOD2+ and "All monocytes". Healthy has 3–5 donors
+    here. **Keep these out of the primary `de_score`.** The top hits for All monocytes include epithelial genes (PIGR, ZG16,
+    LGALS4, MUC2), which is ambient contamination.
+- **Abundance (`results/abundance.csv`):** each focus label as a share of myeloid + stromal cells per donor, inflamed vs healthy
+  (Mann-Whitney, BH). All 7 labels are significant: S100A8/9+ and SOD2+ monocytes and CXCL9/10+ macrophages go up the most;
+  fibroblasts and CD163-hi/lo macrophages go down. This can feed A1b.
+- **Markers (`results/markers.csv`):** the top 100 genes per focus label, tested against the other 6 focus labels (not all 57,
+  which A1b needs).
+- **Next (hanners):** re-run `de.py` to the current A1 spec (≥10 cells, pooled main groups, 3 contrasts, p<0.1 sign replication,
+  ensembl_id), then A2 disease-axis scores.
+- **Stage:** 2A / A1 draft done (not yet to spec), A2 embedding done with axis scores next, A1b inputs partly done.
+  2B unchanged from the entry below.
+
 ## 2026-11-28 ~18:45: Ed (with Claude), **UPDATE CODE: JUBP**. Source decision (supersedes BDBK)
 
 **Kang: when you've read this, reply in STATUS with the code word above, prefixed with "Received", so Ed can confirm on your machine.**

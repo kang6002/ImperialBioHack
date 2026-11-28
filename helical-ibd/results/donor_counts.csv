@@ -1,0 +1,8 @@
+label,Healthy,CD_uninflamed,CD_inflamed
+Fibroblasts,59,22,33
+Macrophages CCL3/4+ CXCL9/10+,3,3,12
+Macrophages CD163-hi,88,36,46
+Macrophages CD163-lo,129,40,55
+Macrophages ITGA4+,38,31,55
+Monocytes S100A8/9+,5,8,38
+Monocytes SOD2+,3,4,11
