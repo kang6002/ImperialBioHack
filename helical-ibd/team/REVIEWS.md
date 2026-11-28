@@ -533,3 +533,52 @@ The design is clean: both lists now differ only by evidence type. Two consequenc
      - (c) keep the restriction for the comparison, but submit a list that adds back Tier-1 clinical targets.
 2. **The tail (ranks ~80–100) is filler:** TP53, AKT1, OPRM1, HRH1, NOTCH1, KIT, EPCAM, DHODH, PTPN11, KMT2A. Most are oncology or unrelated pharmacology, the same class we already demote as `implausible`.
    **Suggest:** apply the implausible rule to them, or accept a list that ends with weaker but IBD-relevant genes from the full universe. Don't submit these as hits.
+
+## Kang (with Devin), Sun 29 Nov ~02:00: review of the pipeline logic (`rank.py --no-atlas` list, combined proposal, data branch)
+
+Everything below was checked against `ranked_full_noatlas.csv`, `priors.csv` and the code at `b8c879a`. Earlier points (universe drops IL12B/IL23R, IFN-consequence signature, ITGA4+ composition, circular state markers) aren't repeated except where a number is new.
+
+### 1. Ranks ~76–100 are set by the eligibility gate, not the score (hit recovery, 35)
+- With `--no-atlas`, Tier 3 is empty (data_support = 0), so only **126 genes are eligible** (T1 7, T2 119). The top 100 is "everything eligible minus 26", and the tail is whatever passes the gate.
+- **The Tier 2 gate requires `drug_score ≥ 0.8` for genetics/OT entries.** That shuts out **unflagged, in-universe, top-genetics IBD genes with predicted-only tractability:** BACH2 (OT 0.63, genetics 0.98), IRF5 (0.63/0.87), GPR35 (0.60/0.94), SMAD3, FCGR2A, NFKBIA, PTPN22, SH2B3, LACC1, CARD9, CCL20 (genetics 1.0), STAT3.
+- **The same gate admits genes whose OT score isn't IBD genetics:** TP53, AKT1, KIT, KMT2A, NOTCH1 (genetics 0; clinical tractability from oncology), plus OPRM1 (naltrexone), HRH1 (antihistamines) and EPCAM (adecatumumab, oncology) via "stage 2".
+- **Result: only 27 of our top 100 are in the OT-overall top 100.** The hidden list is built from "genetic, clinical and experimental evidence", which is close to what OT aggregates, so this is the cheapest hit-recovery gain we have.
+- **Fix (rank.py, Tier 2 rule):** add a genetics-led arm, `genetics_score ≥ 0.75 & drug_score ≥ 0.3`. Require `genetics_score ≥ 0.3` (or a specific IBD stage) for the `ot_overall ≥ 0.2` arm, so oncology-only OT scores can't qualify. Add HRH1, OPRM1 and EPCAM to `broad_mechanism` / `not_tier1` (symptom or off-indication drugs). Expect ~10 filler genes to be swapped for high-genetics IBD genes.
+
+### 2. The Tier 2 score ignores clinical stage, and the genetics percentile compresses (ranking quality, 15)
+- `score_t2 = 0.30·pct(genetics) + 0.25·OT + 0.20·data + 0.25·drug`. **Stage enters only through drug_score (0.8 at stage ≥ 2), and `ot_clinical` doesn't enter at all.**
+- `rnorm` ranks genetics over ~10k genes with genetics > 0, so a modest 0.39 already gets a high percentile and genetics 0 gets exactly 0.
+- **Consequence:** YES1 (#35, genetics 0.39), EPHA4 (#36), PDE8A (#42) and LAMB1 (#43) rank above clinical-stage or approved-drug targets with genetics 0: JAK3 (#72, OT clinical 0.97), IL6 (#91), IL1B (#92), TLR2 (#100).
+- **Fix:** use raw `genetics_score` (not its percentile), and add `0.15·stage/4` or `0.10·ot_clinical` to `score_t2`, taking the weight from `drug`.
+
+### 3. Universe: support option (b) / rationale v2 point 5 (≥5% detection **or** ≥10 CPM in any focus label, inflamed donors)
+- **New number:** of the OT-overall top 30, these are lost *only* to the universe: IL12B, IL23R, IL12A, S1PR1, S1PR5, INAVA, IL21. That's 7 near-certain hits.
+- **Inconsistency judges may notice:** S1PR4 stays at #6, but S1PR1, the main target of ozanimod and etrasimod, is out. Either both stay or the rationale explains it; the CPM arm fixes it.
+
+### 4. Combined proposal (`combined_proposal.py`): bound the data's influence
+- Block 2 promotes any literature gene in the **data top 400** above the rest of Tier 2. That moves TYK2 8→25, ADAM17 9→26 and NOD2 13→29 (all top-10 genetics) below CD52 (alemtuzumab, lymphocyte depletion), IL4R (Th2) and PIM3.
+- The data top 400 is dominated by IFN / inflammation-response genes (consequences), so a hard block lets a consequence signature override causal evidence. That's the opposite of the rationale v2 argument.
+- **Fix:** use data as a bounded within-tier bonus (e.g. `+0.10 × data_support`, or already `0.20·ds` in `score_t2` once `--no-atlas` is dropped), not a block jump.
+
+### 5. Statistical notes on the data branch (smaller)
+- **Unshrunk log2FC:** de_score multiplies raw DESeq2 log2FC by an expression weight to stop low-count inflation. `pydeseq2` has `lfc_shrink()` (apeglm-style). Using shrunk LFCs is the standard fix and would let the `baseMean` weight be dropped.
+- **Replication is asymmetric in power:** Replication CD_uninflamed has 14–18 donors per label. That's fine because only inflamed vs healthy feeds `replicated`. But any rationale claim about "uninflamed changes replicated" should be avoided.
+- **Age:** decade bins as a linear covariate are adequate for an ~8-year gap. Residual confounding is unlikely to drive the top genes, so no action, just one clause in the limitations.
+- **Axis gene association** uses the full-data axis (not LOO) on the same donors' counts. It's fine as corroboration, but it isn't held-out evidence: say "associated with", not "predicted by".
+
+### 6. Experimental-evidence pillar and model use (feasibility before 12:00)
+- `exp_direction.csv` still doesn't exist, and it's the only experimental input. **A free proxy now:** if `priors.csv` carries OT's `animal_model` datatype score, use it as a small Tier 2 bonus (≤ 0.10). Then classify `exp_direction` only for the ~15 genes near the 100 cut, in small batches.
+- **A4 knockout screen:** with ~4.2 Helical credits left and ~10 h to go, shrink it to ~60 genes: 5 positive controls, ~35 focus-expressed literature genes near the cut, 20 negative controls. Run it in fibroblasts + CD163-hi, as one batched job. Use the result as a bonus or tie-break and for the rationale's "model use", not to add new genes.
+
+### Recommendations, ranked by expected score impact
+| # | Change | Where | Rubric |
+|---|---|---|---|
+| 1 | Genetics-led Tier 2 arm (genetics ≥ 0.75, drug ≥ 0.3); require genetics ≥ 0.3 for the OT-only arm; HRH1/OPRM1/EPCAM → broad/not_tier1 | `rank.py` t2; `curated_lists.py` | Hit recovery 35 |
+| 2 | Universe = ≥5% detection **or** ≥10 CPM (inflamed, any focus label) | `rank.py` `in_hannah_universe` (and `data_only_rank.py` for parity) | Hit recovery 35 |
+| 3 | Raw genetics + stage/ot_clinical term in `score_t2` | `rank.py` scores | Ranking quality 15 |
+| 4 | Data as a bounded within-tier bonus, not Block 2 | `combined_proposal.py` / `rank.py` | Ranking quality 15, rationale 25 |
+| 5 | Small A4 KO run (~60 genes) as a tie-break + rationale evidence | `ko_candidates.py` → `ko_scores.csv` | Rationale 25 (model use) |
+| 6 | OT animal_model bonus now; `exp_direction` only near the cut | `merge_priors.py`, `rank.py` | Hit recovery, rationale |
+| 7 | Shrunk LFCs in de_score | `de.py` / `rank.py` | Robustness |
+
+**Decisions are Ed's (rank.py owner).** Items 1–3 are a few lines each and don't need Amass or Helical credits.
