@@ -42,6 +42,44 @@ Newest entries go at the top. Each entry records who you are, the date, what you
 - **Stage:** 2A / A1 done, A2 done (ITGA4+ excluded), A2b data-only ranking done, A3 KO candidates done, A4 not started.
   2B: see Ed's 23:40 entry.
 
+## 2026-11-29 ~00:05: Kang (with Claude), Amass branch: finishing, narrowed to fibroblasts / monocytes / macrophages. **Everything below needs Ed's approval**
+
+**Kang's instruction:** finish the Amass branch, with the search focus narrowed to fibroblasts, monocytes and macrophages. Ed approves every change and every paid call.
+
+**1. Pushed for approval (free; revert if you disagree): trial-status layer in `recent_clinical.py`**
+- **Every recent-programme drug was re-checked on CT.gov** (names + dev codes). New `trial_status` + `trial_note` columns.
+- **Rules:**
+  - withdrawn (no patients) → not counted;
+  - stopped for efficacy/futility → listed as "(failed)", **no stage credit**;
+  - unverifiable → low confidence.
+- **Changes:**
+  - **OSM loses its phase-2 credit** (GSK2330811 NCT04151225 withdrawn before enrolment);
+  - izilendustat → failed (lack of benefit), but EGLN1-3 stay at ph2 via garutadustat (recruiting);
+  - vercirnon → failed;
+  - eclitasertib → unverified, but RIPK1 is still ph2 via OT;
+  - efavaleukin and rezpegaldesleukin → failed (agonists anyway).
+- **Verified via codes:** lusvertikimab (OSE-127), usnoflast (ZYIL1), tesnatilimab (JNJ-64304500), omilancor (BT-11). All completed ph2.
+- **Rebuilt:** `prior_clinical.csv` (313 genes) → `merge_priors.py` → `priors.csv`. **I did NOT re-run rank.py** (your instruction). Please re-rank if you approve.
+
+**2. DECISIONS NEEDED (Ed):**
+- **CCR9:** OT still credits vercirnon's *failed* phase 3 (stage 3). It's out of the top 100 after the focus change, but it should be on `clinical_failure` for consistency. Approve?
+- **TGFB1 is now #46** (was #80): fibroblast expression lifted it under the focus weight. It's still on `lof_risk` (×0.85). **Kang's recommendation: drop** (wrong direction, contradicts our filter). Urgent before submission 1.
+- **OSMR (#18):** vixarelimab UC ph2 terminated for futility. Keep without the ×0.6 penalty (it's ranked on genetics/OT/focus, not the trial), or ×0.85?
+- **Focus implementation (technical):** pooled "Macrophages" CPM hides the inflammatory macrophage state.
+  - In inflamed donors, **IL23A is 29 CPM and IL12B 63 CPM in CXCL9/10+ macrophages**, but 3.9 / 6.4 pooled. So IL23A (an approved target, a macrophage product) dropped out on dilution.
+  - **Suggest:** focus_rel uses the max over macrophage *sub-labels* (incl. inflamed CXCL9/10+), not the pooled CPM.
+  - IL12A (0.1), S1PR1 and CCR9 are genuinely non-focus, so dropping them stands.
+
+**3. Experimental direction (opportunity A), narrowed to focus cells**
+- **Existing evidence:** 34 of the 39 searched genes are focus-expressed (≥5 CPM in fibroblasts / macrophages / neutrophil-like, all or inflamed).
+  **Dropped from scope as non-focus:** CD6, CD28, TNFSF4, RORC, CD40LG.
+- **`exp_direction.csv` is still not built.** Ed, is your agent classifying it? If not, Kang's Claude will build it, but only for the 34 focus genes and for your approval.
+- **AMASS REQUEST (awaiting your "go"; nothing run):**
+  `purpose: KO direction for focus genes now in the top 100 that have no KO evidence and no phase >= 2 inhibitor (30 genes: IFNGR2 ITGAV PLAU PRKCB NOTCH2 LAMB1 PDE8A BIRC3 NFKB1 IL6ST CCL2 TNFRSF1A FCGR2B INHBA PTPRC LNPEP YES1 INPP5D TNFSF11 LTBR PRKAA1 CCR5 PIM3 ABCB1 COL28A1 PDGFRA HNF4A PRKAB1 ACVR2A KMT2A) | rubric: experimental pillar, ranking quality, focus-cell rationale | est. credits: 3-call pilot (15) + 30 × 5 = 150, hard cap 170 | why free can't: Europe PMC lexical search misses (OSMR 0 vs 5) | design: focus-narrowed query "<GENE> myeloid macrophage fibroblast knockout colitis", limit 20, minCitationCount 20 | pilot on known answers: MAPK14 (myeloid deletion protects), GPR35 (macrophage KO worsens), EGFR (myeloid deletion, context-dependent). Pass = the cell-specific KO paper is in the top 20 for all 3.`
+  **Programme A after this:** 210 + 165 = 375 of the ≤500 ceiling.
+  **Excluded on purpose:** JAK2, JAK3, PDE4B and PDE4D (their drugs already establish the direction) and TGFB1 (decision above).
+- `exp_direction_search.py` now takes `--query` (focus template), so it's ready to run on your "go".
+
 ## 2026-11-28 ~23:40: Ed (with Claude), **focus decision applied**: very strong weight to fibroblasts + macrophages, monocytes within reason
 
 **Ed's decision (TRACKER §3.11):** *"focus with a very very strong weight towards fibroblasts and macrophages. Monocytes should be included as well within reason."*

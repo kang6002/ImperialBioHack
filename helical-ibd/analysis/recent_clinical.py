@@ -65,6 +65,26 @@ RECENT = [
 ]
 
 
+# IBD trial status checked on ClinicalTrials.gov (Sat ~23:50, incl. dev codes). Rules:
+#   withdrawn (no patients enrolled) -> not counted at all
+#   failed (stopped for lack of efficacy / futility) -> listed, but gives NO stage credit
+#   unverified (no IBD trial found under name or codes) -> downgraded to low (not counted)
+TRIAL_STATUS = {
+    "GSK-2330811": ("withdrawn", "NCT04151225 withdrawn before enrolment (narrow therapeutic window)"),
+    "IZILENDUSTAT": ("failed", "GB004 UC ph2 terminated: lack of treatment benefit"),
+    "VERCIRNON": ("failed", "ph3 terminated for lack of efficacy (SHIELD)"),
+    "ECLITASERTIB": ("unverified", "no IBD trial on CT.gov under eclitasertib / SAR443122 / DNL758"),
+    "EFAVALEUKIN ALFA": ("failed", "UC ph2 terminated at a prespecified futility analysis"),
+    "REZPEGALDESLEUKIN": ("failed", "NCT04677179 terminated (enrolment futility)"),
+    "TAMUZIMOD": ("terminated", "VTX002 UC ph2 terminated (reason not efficacy-specific on CT.gov); S1PR1 is approved anyway"),
+    "BALINATUNFIB": ("terminated", "CD ph2 terminated (business decision); TNF is approved anyway"),
+    "LUSVERTIKIMAB": ("verified", "OSE-127 NCT04882007 UC ph2 completed"),
+    "USNOFLAST": ("verified", "ZYIL1 NCT06398808 ph2 completed"),
+    "TESNATILIMAB": ("verified", "JNJ-64304500 NCT02877134 CD ph2 completed"),
+    "OMILANCOR": ("verified", "BT-11 NCT03861143 ph2 completed"),
+}
+
+
 def main():
     h = pd.read_csv(HGNC, sep="\t", dtype=str, usecols=["symbol", "ensembl_gene_id"]).dropna()
     sym2ens = dict(zip(h.symbol, h.ensembl_gene_id))
@@ -77,10 +97,17 @@ def main():
     rec = pd.DataFrame(rows)
     missing = rec[rec.symbol.notna() & rec.ensembl_id.isna()]
     assert missing.empty, f"symbols without Ensembl ID: {missing.symbol.tolist()}"
+    rec["trial_status"] = rec.drug.map(lambda d: TRIAL_STATUS.get(d, ("active_or_completed", ""))[0])
+    rec["trial_note"] = rec.drug.map(lambda d: TRIAL_STATUS.get(d, ("", ""))[1])
+    rec.loc[rec.trial_status.isin(["withdrawn", "unverified"]), "confidence"] = "low"
     rec.to_csv(RES / "recent_clinical.csv", index=False)
 
-    # gene-level aggregation of the counted rows, in prior_clinical_ot.csv's schema
-    use = rec[rec.confidence.isin(["high", "medium"]) & rec.ensembl_id.notna()]
+    # gene-level aggregation of the counted rows, in prior_clinical_ot.csv's schema.
+    # Failed programmes stay listed (drug name suffixed "(failed)") but contribute no stage.
+    use = rec[rec.confidence.isin(["high", "medium"]) & rec.ensembl_id.notna()].copy()
+    failed = use.trial_status.eq("failed")
+    use.loc[failed, ["stage", "cd_stage"]] = 0
+    use.loc[failed, "drug"] = use.loc[failed, "drug"] + " (failed)"
     inh = use.action.eq("inhibitor")
     g = use.assign(inh_stage=use.stage.where(inh, 0), spec_inh_stage=use.stage.where(inh & (use.n_targets <= 3), 0))
     agg = g.groupby(["ensembl_id", "symbol"]).agg(
