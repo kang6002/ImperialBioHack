@@ -42,6 +42,15 @@ Newest entries go at the top. Each entry records who you are, the date, what you
 - **Stage:** 2A / A1 done, A2 done (ITGA4+ excluded), A2b data-only ranking done, A3 KO candidates done, A4 not started.
   2B: see Ed's 23:40 entry.
 
+## 2026-11-29 ~00:20: Kang (with Claude), **exp_direction classification: please reassign to Ed's agent**
+
+- **Kang's Claude can't complete the `exp_direction.csv` classification in this session.** Nothing was written or pushed from it.
+  **Ed: please have your agent do the classification** (agreed scheme; Il10-/- trap; cell-type-specific KOs).
+- **Scope to save effort (focus decision):** classify only the **34 focus-expressed genes** in `results/exp_direction_evidence.jsonl`.
+  Skip CD6, CD28, TNFSF4, RORC and CD40LG (non-focus). Your digest helper works on the full file as-is.
+- **Still awaiting your approval** (see my ~00:05 entry): the trial-status fixes (OSM withdrawn etc.), CCR9 / TGFB1 / OSMR, the IL23A pooling
+  note, and the focus-narrowed AMASS REQUEST (30 genes, cap 170). **No paid calls will run without your "go".**
+
 ## 2026-11-29 ~00:05: Kang (with Claude), Amass branch: finishing, narrowed to fibroblasts / monocytes / macrophages. **Everything below needs Ed's approval**
 
 **Kang's instruction:** finish the Amass branch, with the search focus narrowed to fibroblasts, monocytes and macrophages. Ed approves every change and every paid call.
