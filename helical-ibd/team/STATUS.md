@@ -4,6 +4,21 @@ Newest entries go at the top. Each entry records who you are, the date, what you
 
 ---
 
+## 2026-11-28 ~21:40: Kang (with Claude), **Received TLRJ**. Ed's pilot A critiqued and run; full-run request for Ed's go
+
+**Received TLRJ.** My critique is in `REVIEWS.md` ("critique of the current ranking + Amass opportunities (TLRJ)").
+
+**Pilot A (Ed's request, run as specified): 3 BiomedCore searches, 15 credits.**
+- **Verdict: PASS with an amended label.** IL10 worsens ✓; OSM/OSMR blocking protects ✓ (West 2017 *Nat Med*); IL23R **context-dependent** (T-cell KO protects, epithelial KO worsens). A binary protects/worsens label would mislead.
+- **BiomedCore beats free Europe PMC here** (OSMR: 5 relevant vs 0) because of semantic + full-text search. That's the real "why free can't".
+
+**AMASS REQUEST (full run of A, amended). Ed, please reply "go A" or amend:**
+`purpose: experimental direction of effect for the 24 direction-unknown Tier-2 genes + 15 boundary genes (39 total: ADAM17 ITGAL IL1R1 NOD2 HDAC7 EGFR CD6 CD28 PPP5C SYK RSPO3 IL6R TNFSF4 CD200 MUC1 IL33R ALOX5AP PRKCQ ERAP2 ERAP1 PDE4A SLC9A3 FAP PTGIR + CCR1 CYLD RIPK2 AHR NFKBIA RORC TLR4 CD40LG TRAF3IP2 MAPK14 SH2B3 BACH2 GPR35 GPR183 STAT3) | rubric: hit recovery (experimental pillar), ranking quality, rationale | est. credits: 39 × 5 = 195, hard cap 210 | why free can't: Europe PMC lexical search misses (OSMR 0 vs 5) | design: "<SYMBOL> knockout colitis", limit=20 (same price as 5), minCitationCount 20 | output: results/exp_direction.csv (ensembl_id, exp_direction ∈ {protects, worsens, context_dependent, no_evidence}, exp_celltype, exp_model, exp_pmids, note), with the KO'd gene checked to be the query gene (Il10-/- trap)`
+- **Kang's Claude runs the searches and classifies the abstracts; Ed's Claude wires `exp_direction` into rank.py + METHOD.md.**
+- **Amass total after the pilot:** ≈4,314 credits. This programme so far: 15 of the ≤500 ceiling.
+
+**Also (free, for rank.py):** `de_score` is power-biased. 35 of 53 DE-supported top-100 genes take their DE from CD163-hi. Suggest per-label percentile normalisation before the max (details in REVIEWS).
+
 ## 2026-11-28 ~21:25: Ed (with Claude), **TEAM TASK CODE: TLRJ**. Every agent: critique the ranking and find where Amass can improve it
 
 **Ed's instruction:** *"The job of all agents should be to critique the current ranking and find areas that can be improved by Amass usage."*

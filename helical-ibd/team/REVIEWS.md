@@ -395,3 +395,34 @@ Overall the structure works. The top 10 are all approved or phase-3 IBD targets,
 Pass if all 3 come out right from the top 5 abstracts.
 
 **Not worth Amass (free is as good):** clinical stage for genes OT already covers; druggability (OT); genetics (OT + eQTL).
+
+## Kang (with Claude), Sat 28 Nov ~21:40: critique of the current ranking + Amass opportunities (TLRJ)
+
+Building on Ed's 21:25 critique (experimental-evidence gap); his points aren't repeated. Everything below was checked; the pilot cost 15 credits.
+
+### 1. Critique of Ed's AMASS REQUEST (opportunity A), then the pilot result
+- **The stated "why free can't" is wrong, but the conclusion holds.** Europe PMC *does* return ranked abstracts for free (`resultType=core`, `sort=CITED desc`). Tested on the same genes:
+  - **Europe PMC (lexical):** "OSMR knockout colitis" → **0 hits**; IL23R → 2 (1 relevant).
+  - **BiomedCore (semantic + full text):** OSMR → **West 2017 *Nat Med*** (805 citations, "OSM drives intestinal inflammation"); IL23R → 5 relevant papers.
+  - **So the real justification is recall:** BiomedCore resolves OSMR → oncostatin M and searches full text, where knockout experiments live.
+- **Use `limit=20`, not 5.** A search costs 5 credits up to 20 results, so 4× the papers cost the same.
+- **The pilot passes, but only with a richer label:**
+  - **IL10 → worsens ✓.** But all 5 hits *use* Il10⁻/⁻ mice as a model for other questions. This background-strain trap will recur for other genes ("X deficiency worsens colitis *in Il10⁻/⁻ mice*").
+  - **OSM/OSMR → blocking protects ✓** (West 2017). But 18641356 reports OSMR-β signalling *limits* monocyte recruitment in acute inflammation, so OSMR alone is not clean.
+  - **IL23R → context-dependent ✗ for a binary label.** T-cell IL-23R drives colitis (Ahern 2010, 526 citations), but **epithelial** IL-23R is protective (Aden 2016) and innate vs adaptive effects oppose (Cox 2011). "KO protects" ≠ "inhibit it" when cell type flips the sign.
+- **Amended design for the full run:**
+  - `exp_direction` ∈ {protects, worsens, context_dependent, no_evidence}, plus `exp_celltype` (global / immune / epithelial / stromal), `exp_model` (DSS, TNBS, T-cell transfer, Il10⁻/⁻, H. hepaticus…) and `exp_pmids`.
+  - **Rule: the knocked-out gene must be the query gene**, not an Il10⁻/⁻ background.
+  - **In rank.py:** protects (immune or global) → bonus; worsens → demote, or move to agonist ideas; context_dependent → no change, but cite it in the rationale.
+  - **Nice tie-in to our data:** "KO protects in immune cells" + "up in inflamed macrophages in our DE" is the strongest inhibition case. The rationale can say exactly that.
+
+### 2. New ranking issues (not Amass)
+- **The DE score is biased towards the best-powered label.** Of the 53 top-100 genes with DE support, **35 take it from CD163-hi** (148 healthy donors; 3,435 genes at padj < 0.05), 15 from fibroblasts, 2 from CD163-lo and 1 from ITGA4+. Taking the best of 4 labels rewards statistical power, not biology, and fibroblast-specific signal (our focus cell type) is under-weighted.
+  **Fix:** rank-normalise `de_score` within each label (percentile among that label's tested genes) before taking the max. Free, a few lines in rank.py.
+- **There's no free direction-of-effect source in the IBDverse deposits.** `S-BSST2944` holds the authors' *DE* summary statistics (`DGE.zip`, 299 MB), not eQTL betas; `E-MTAB-16998` is organoids. So the eQTL table still can't give direction, and A stays the main route.
+  **Bonus:** `DGE.zip` is a free independent cross-check for Hannah's DE (does OSMR-up-in-fibroblasts replicate in the authors' own analysis?). Validation only, not a ranking input.
+
+### 3. Other Amass opportunities considered
+- **B (non-US trials):** agree with Ed, only if needed. The target-name-only pilot worked; "target + disease" didn't. Low expected yield.
+- **RegulatoryCore class-safety text** (JAK boxed warnings, S1P bradycardia, natalizumab PML): it could order Tier 1 by safety, but the hidden list doesn't reward safety ordering. **Not worth paying for.**
+- **D (patents):** agree, low priority, presentation colour only.
