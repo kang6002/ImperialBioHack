@@ -17,6 +17,7 @@ Last updated: Sat 28 Nov ~21:55 (Ed + Claude). Check code: **EQZT**.
 | Our data: DE | `de.py` | `de/de_<label>_<contrast>.csv` | Atlas pseudobulk DESeq2, ≥10 cells/donor, `~cohort+sex+age+log2(n_cells)+condition` | Hannah |
 | Our data: expansion markers | `abundance_markers.py` | `markers.csv`, `abundance.csv` | Atlas | Hannah |
 | Helical embedding | `subset_focus.py`, `attach_embedding.py` | `embeddings_gf12L.h5ad` (local) | Helical platform, `gf-12L-40M-i2048-CZI-CellxGene`, 69k focus cells | Hannah |
+| Disease axis (A2) | `axis.py` | `axis_scores_sct.csv` (+ `axis_gene_assoc.csv`, `axis_validation.csv`, …) | The embedding above + raw counts. **Not read by rank.py** (the name is deliberately not `axis_scores.csv`) | Hannah |
 | **Rank** | `rank.py` | `ranked_full.csv`, `submission/top100.csv` | `priors.csv` + DE + markers (+ `ko_scores.csv` / `axis_scores.csv` when they exist) | Ed |
 | Validate | `validate_submission.py` | none | Format, current HGNC symbols, no avoid-list genes | Ed |
 

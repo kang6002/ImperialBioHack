@@ -4,7 +4,7 @@
 **Deadline:** hacking ends Sunday 12:00. Two submissions allowed; the best one counts.
 
 > **v2 (Sat 28 Nov, Edward + Claude):** revised after review against the data. The main changes are a lower cells-per-donor
-> minimum, pooled myeloid groups, a replication rule based on direction, a knockout design that runs as one batched job (or on Modal),
+> minimum, pooled myeloid groups (**since dropped from A1**: see A1), a replication rule based on direction, a knockout design that runs as one batched job (or on Modal),
 > mapping genes to current HGNC symbols, a filled-in list of genes to avoid, an expansion-marker column and a default ranking method.
 > The original v1 is commit `ac92cda` (`git show ac92cda:helical-ibd/WORKFLOW.md`). Kang's companion plan is `PIPELINE_PLAN.md`.
 >
@@ -114,7 +114,13 @@ Two evidence streams run **in parallel** and merge into one gene × evidence mat
   (inflamed-like).
 - Gene association is **per donor**: donor-mean axis score vs pseudobulk expression. Correlating per cell treats thousands of
   cells from the same donors as independent (pseudoreplication).
-- Output: `results/embeddings_gf12L.h5ad` (gitignored), `results/axis_scores.csv`
+- **Done (Hannah, `analysis/axis.py`).** Leave-one-donor-out AUC 0.82 / 0.83 / 0.83 / 0.73 (Fibroblasts / CD163-hi / CD163-lo /
+  ITGA4+). Gene `score` = rho if rho > 0 and q < 0.05 across all donors **and** within CD donors only.
+- Output: `results/embeddings_gf12L.h5ad` (gitignored, local), **`results/axis_scores_sct.csv`** (per gene), plus
+  `axis_gene_assoc.csv`, `axis_validation.csv`, `axis_donor_scores.csv`, `axis_cell_scores.csv.gz`.
+- **Deliberately not named `axis_scores.csv`, so `rank.py` does not read it.** Wired in as-is, it swaps 15 genes in the top 100.
+  Kang's review shows the ITGA4+ axis is largely compositional (monocyte-like cells; CD14 +0.71 there only). Before any wiring, drop
+  ITGA4+ from `score` and use the axis as corroboration only (≤ 0.5× in `data_support`). The decision is Ed's.
 
 ### A3. Shortlist ~300 candidates · free
 - Rank by DE + expansion marker + axis score; always include known targets and genetics genes from 2B that are expressed in focus cells.
@@ -278,7 +284,8 @@ Output: `results/ranked_full.csv`
 
 **Submission 2 adds:**
 - the KO screen (A4);
-- the disease-axis score (A2);
+- the disease-axis score (A2): **only if Ed decides to wire it in.** It exists as `results/axis_scores_sct.csv`, but `rank.py`
+  doesn't read it yet (see A2 for the caveats);
 - the Amass recency check;
 - the ambient flag;
 - the human-review decisions.

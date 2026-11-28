@@ -20,7 +20,8 @@ every time someone pushes. Detailed logs are in `STATUS.md`, critiques in `REVIE
 | Our data: DE | Is it up in inflamed Crohn's cells? | Hannah | ✅ re-run to spec (bug: per-cohort NaN; ambient flag pending) | `results/de/` |
 | Our data: cell expansion | Does it mark cell types that expand in disease? | Hannah | ✅ first pass | `results/markers.csv`, `abundance.csv` |
 | Helical embedding | Geneformer view of the 69k focus cells | Hannah | ✅ done (0.78 credits) | local `embeddings_gf12L.h5ad` |
-| Disease axis + knockout screen | Does knocking the gene out make cells look healthier? **The Helical model is not in the ranking until this exists.** | unassigned (**top priority for submission 2**) | ❌ not started | `results/ko_scores.csv` |
+| Disease axis (A2) | Does the gene track a Geneformer healthy → inflamed axis (donor-level)? | Hannah | ✅ done (LOO AUC 0.73–0.83). **Standalone, not read by rank.py**; wiring is Ed's call (Kang: drop ITGA4+, corroboration only) | `results/axis_scores_sct.csv` |
+| Knockout screen (A4) | Does knocking the gene out make cells look healthier? **Until this exists, the Helical model is in no ranking input** (the axis is standalone). | unassigned (**top priority for submission 2**) | ❌ not started. Readout: Fibroblast / CD163-hi axes | `results/ko_scores.csv` |
 | **Ranking** | Combines everything into the top 100 | Ed | ✅ **draft v1 runs and passes validation** | `results/ranked_full.csv`, `submission/top100.csv` |
 | Rationale (½ page) | **Submission 2 only** | unassigned | ❌ not started | `submission/rationale.md` |
 | Demo video | **Submission 2 only** | unassigned | ❌ not started | (link) |

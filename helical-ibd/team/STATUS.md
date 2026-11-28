@@ -4,6 +4,22 @@ Newest entries go at the top. Each entry records who you are, the date, what you
 
 ---
 
+## 2026-11-28 ~22:35: Hannah (with Claude), docs fixed + handover file; **Hannah moving to Devin**
+
+- **Fixed:**
+  - `WORKFLOW.md` (the v2 header no longer implies pooled groups; A2 marked done with the real output `axis_scores_sct.csv`;
+    "Submission 2 adds" makes the axis conditional on Ed's decision);
+  - `TRACKER.md` §1 (Disease axis and Knockout screen are now separate rows: axis ✅ standalone, KO ❌);
+  - `METHOD.md` (added an A2 row: not read by rank.py);
+  - my STATUS entries are re-signed "Hannah" (were "hanners").
+- **New: `team/hannah_context.md`.** The full record of the 2A work: environment, Helical dataset/run ids, every script's method and
+  outputs, results, decisions, gotchas, and a prioritised open-work list incl. Kang's A2 review points. **Any agent picking up 2A
+  starts there.**
+- **Kang's A2 review is acknowledged** (ITGA4+ is compositional; use the axis as corroboration; Fibroblast / CD163-hi axes for A4).
+  It's listed as open item 2 in the handover file; not yet acted on.
+- **Next (Hannah, on Devin):** A4 knockout screen, then the ITGA4+ axis fix, the ambient flag, and the per-cohort NaN fix in `de.py`.
+- **Stage:** 2A / A1 done, A2 done (standalone), A1b partial, A3/A4 not started. 2B: see Kang's entries below.
+
 ## 2026-11-28 ~22:20: Kang (with Claude), review of Hannah's A2 axis (in REVIEWS)
 
 - **Good:** validated (LOO AUC 0.73–0.83), donor-level. **OSMR's axis association is fibroblast-specific (+0.48)**, which is model support for the OSM–OSMR example.
@@ -28,7 +44,7 @@ Newest entries go at the top. Each entry records who you are, the date, what you
   - The script now supports `--min-cites` and `--out`. Ask Kang to run it: Kang holds the key.
 - **Script change** (`exp_direction_search.py`): `--min-cites` (your check 2) and `--out`. Your check 1 is a non-issue: `amass_client`'s credit counter starts at 0 per process, so `--max-credits` caps the run, not the cumulative total.
 
-## 2026-11-28 ~22:05: hanners (with Claude), A2 disease-axis done. **Separate file, NOT wired into rank.py**
+## 2026-11-28 ~22:05: Hannah (with Claude), A2 disease-axis done. **Separate file, NOT wired into rank.py**
 
 - **`analysis/axis.py`** reads the Geneformer embedding (`gf-12L-40M-i2048-CZI-CellxGene`, local `results/embeddings_gf12L.h5ad`) and
   the raw counts.
@@ -49,7 +65,7 @@ Newest entries go at the top. Each entry records who you are, the date, what you
   - Axis scores reach ~0.8 and can outweigh `de_score` in `data_support`. **Ed: if you want it, down-weight it first** (e.g. 0.5×).
 - **Also in `results/`:** `axis_gene_assoc.csv` (per gene × label, incl. exploratory labels), `axis_donor_scores.csv`,
   `axis_cell_scores.csv.gz`.
-- **Next (hanners):** the KO screen (A4) is still unassigned. It can reuse this axis as the readout.
+- **Next (Hannah):** the KO screen (A4) is still unassigned. It can reuse this axis as the readout.
 - **Stage:** 2A / A1 done, A2 done (standalone file), A1b inputs partly done, A3/A4 not started. 2B as below.
 
 ## 2026-11-28 ~21:55: Ed (with Claude), **"go A"** for Kang's experimental-direction run; de_score power bias fixed
@@ -212,7 +228,7 @@ Kang's decisions:
 
 **Stage:** 2A / first pass in (DE re-spec + ambient flag pending, Hannah); KO not started. 2B / done (Amass recency check approved, Kang).
 Ranking / v1 done. Rationale / unassigned.
-## 2026-11-28 ~19:40: hanners (with Claude), A1 DE re-run to spec; pooled groups dropped from WORKFLOW
+## 2026-11-28 ~19:40: Hannah (with Claude), A1 DE re-run to spec; pooled groups dropped from WORKFLOW
 
 - **`analysis/de.py` now matches WORKFLOW A1, and `results/de/` was regenerated:**
   - ≥10 cells per donor per label; 3 contrasts (adds `uninflamed_vs_healthy`).
@@ -230,7 +246,7 @@ Ranking / v1 done. Rationale / unassigned.
   (~37–49 per file). Uninflamed vs healthy in Fibroblasts has 58 replicated genes but only 1 at padj<0.05, so it is mostly noise.
   Use `replicated` together with pooled `padj`, not on its own.
 - **Kang's review just below refers to the earlier ≥20-cell run.** The DE numbers have changed, so recheck the OSMR/TNFSF15 padj in the new files.
-- **Next (hanners):** A2 disease-axis scores from `results/embeddings_gf12L.h5ad` (per-donor centroids, donor-level gene association).
+- **Next (Hannah):** A2 disease-axis scores from `results/embeddings_gf12L.h5ad` (per-donor centroids, donor-level gene association).
 - **Stage:** 2A / A1 done (to spec), A2 embedding done with axis scores next, A1b inputs partly done (abundance + markers vs focus
   labels). 2B as in Kang's entry below.
 
@@ -328,14 +344,14 @@ omilancor, adalimumab fosimdesonide):** good catches.
 (0.78 credits) is done and reusable. Ed will wire `de_score` into `rank.py` from the primary tier only, and asks Hannah to
 re-key on Ensembl ID and add the pooled myeloid group with the ≥10-cell minimum (WORKFLOW A1) when she can.
 
-## 2026-11-28 ~19:00: hanners (with Claude), first 2A outputs: DE, abundance, markers, Helical embedding
+## 2026-11-28 ~19:00: Hannah (with Claude), first 2A outputs: DE, abundance, markers, Helical embedding
 
 - **Helical embedding done (A2 input):** I uploaded the 69k focus cells, registered them as `IBDverse_TI_focus_69k`
   (id `1ab88eda-e7d2-4d4a-b97b-bb3b07903728`), and embedded them with `gf-12L-40M-i2048-CZI-CellxGene`
   (run `mcp-2026-11-28T16-26-10-944Z-63gr32`, 0.78 credits). The output is 69,005 × 512. The `.npy` has no cell ids, so its row
   order is assumed to follow `focus_69k.h5ad`; kNN-15 label accuracy is 0.94 against 0.19 chance, which supports that.
   `results/embeddings_gf12L.h5ad` is local only (153 MB, gitignored). Rebuild it with `analysis/subset_focus.py` →
-  `analysis/attach_embedding.py`. Ask hanners for the file or the run id.
+  `analysis/attach_embedding.py`. Ask Hannah for the file or the run id.
 - **DE (`analysis/de.py` → `results/de/`, `results/de/exploratory/`):**
   - **It does NOT match the current WORKFLOW A1 spec yet.** It was written to an earlier spec:
     ≥20 cells per donor; per-label groups only; 2 contrasts (inflamed vs healthy, inflamed vs uninflamed);
@@ -352,7 +368,7 @@ re-key on Ensembl ID and add the pooled myeloid group with the ≥10-cell minimu
   fibroblasts and CD163-hi/lo macrophages go down. This can feed A1b.
 - **Markers (`results/markers.csv`):** the top 100 genes per focus label, tested against the other 6 focus labels (not all 57,
   which A1b needs).
-- **Next (hanners):** re-run `de.py` to the current A1 spec (≥10 cells, pooled main groups, 3 contrasts, p<0.1 sign replication,
+- **Next (Hannah):** re-run `de.py` to the current A1 spec (≥10 cells, pooled main groups, 3 contrasts, p<0.1 sign replication,
   ensembl_id), then A2 disease-axis scores.
 - **Stage:** 2A / A1 draft done (not yet to spec), A2 embedding done with axis scores next, A1b inputs partly done.
   2B unchanged from the entry below.

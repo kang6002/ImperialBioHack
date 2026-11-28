@@ -1,0 +1,368 @@
+# Hannah's work: full context for handover (Claude Code → Devin)
+
+Everything Hannah has done on the Helical IBD track (stream **2A, "our data"**), in enough detail for a new agent to continue
+without the original chat. Written Sat 28 Nov 2026 ~22:30. **Read with:** `../METHOD.md` (how the ranking works, authoritative),
+`../WORKFLOW.md` (plan), `STATUS.md` (log, newest first), `REVIEWS.md` (critiques of this work), `TRACKER.md` (one-page status).
+
+---
+
+## 0. TL;DR for the next agent
+
+- **Done:**
+  - A1 pseudobulk DE (to spec);
+  - abundance + marker tables (first pass);
+  - Helical Geneformer embedding of the 69k focus cells;
+  - A2 disease-axis scores (standalone file).
+- **Not done (Hannah's stream), in priority order:**
+  1. A4 knockout screen;
+  2. ITGA4+ handling in the axis score;
+  3. `ambient_suspect` flag in DE;
+  4. per-cohort NaN fix in `de.py`;
+  5. ITGA4+ sensitivity run without `log_n_cells`;
+  6. focus-only abundance denominator + A1b `state_marker_scores.csv`;
+  7. A3 shortlist.
+
+  Details in §7.
+- **Hard rules:**
+  - never commit `*.h5ad`, `data/`, `.venv/`, `.env` or files >50 MB;
+  - join on **Ensembl ID**;
+  - update `STATUS.md` at the end of every run with a `Stage:` line;
+  - get a quote and an explicit human "yes" before any Helical job;
+  - `rank.py` is Ed's: don't change ranking inputs without his decision.
+- **`axis_scores_sct.csv` is intentionally not named `axis_scores.csv`.** `rank.py` auto-reads `results/axis_scores.csv`, and wiring the
+  axis in as-is swaps 15 genes in the top 100. Hannah chose to keep it separate. Don't rename it.
+
+---
+
+## 1. Project, people, deadline
+
+- **Goal:** a ranked top 100 Crohn's disease drug targets (`submission/top100.csv`, `rank,gene`) + ½-page rationale. The hidden
+  answer list mixes genetic, clinical and experimental evidence. Scoring: hit recovery 50, functional coverage 25, rationale 25.
+  We must beat the DE baseline.
+- **Deadline:** Sun 29 Nov 12:00. Two submissions:
+  - **Submission 1:** the CSV only.
+  - **Submission 2:** CSV + demo video + rationale.
+- **Repo:** `https://github.com/kang6002/ImperialBioHack`, track folder `helical-ibd/`.
+- **Team:**
+  - **Ed (Edward Peng):** `rank.py`, METHOD, TRACKER; makes the decisions.
+  - **Kang (Kang Rui Li):** 2B priors, Amass; reviews.
+  - **Hannah:** 2A atlas + Helical.
+  - Harrish Shivakumar is also listed in the README.
+- **Hannah's GitHub commits (author `duckaguar`):**
+  - `ec4d009`: created the `helical-ibd/` folder (README, STATUS, .gitignore note).
+  - `ac92cda`: WORKFLOW.md v1 + the "update STATUS with stage every run" rule.
+  - `07f2981`: 2A first pass (DE at ≥20 cells, abundance, markers, embedding scripts).
+  - `b68170f`: A1 DE re-run to spec; pooled groups removed from WORKFLOW A1.
+  - `da9b081`: A2 disease axis (standalone `axis_scores_sct.csv`).
+  - this commit: WORKFLOW/TRACKER/METHOD/STATUS fixes + this file.
+
+---
+
+## 2. Environment (Hannah's Mac) and how to rebuild it anywhere
+
+| Thing | Where | Notes |
+|---|---|---|
+| Repo clone | `~/Documents/imperialbiohack` | `git pull` first; STATUS.md conflicts are common (see §8) |
+| Working dir | `~/biohack-helical` | Scripts are developed in `analysis/` here and **copied** into the repo. The copies are identical as of this commit |
+| Python venv | `~/biohack-helical/.venv` | Python 3.13.9, made with `uv` |
+| Atlas | `~/biohack-helical/data/IBDverse_TI_atlas_300k_cells.h5ad` | 2.16 GB. Download URL is in WORKFLOW "Data" |
+| Focus subset | `~/biohack-helical/data/focus_69k.h5ad` | 333 MB; rebuilt by `subset_focus.py` |
+| Raw embedding | `~/biohack-helical/data/helical_runs/gf-12L-40M-i2048-CZI-CellxGene.npy` | 69,005 × 512 float32, 141 MB |
+| Embedding + obs | `~/biohack-helical/results/embeddings_gf12L.h5ad` | 153 MB, gitignored; rebuilt by `attach_embedding.py` |
+
+**Package versions used:** scanpy 1.13.0, anndata 0.13.4, pydeseq2 0.7.0, formulaic 1.2.2, statsmodels 0.15.0,
+scikit-learn 1.9.1, scipy 1.18.1, numpy 2.5.5, pandas 3.1.1, h5py 3.16.0.
+
+**Rebuild from scratch (any machine):**
+```bash
+uv venv .venv && uv pip install --python .venv/bin/python scanpy==1.13.0 pydeseq2==0.7.0 statsmodels scikit-learn
+mkdir -p data && curl -fL -o data/IBDverse_TI_atlas_300k_cells.h5ad \
+  https://helicalpackage.s3.eu-west-2.amazonaws.com/cookbooks/hackathon/IBDverse_TI_atlas_300k_cells.h5ad
+.venv/bin/python helical-ibd/analysis/subset_focus.py data/IBDverse_TI_atlas_300k_cells.h5ad data/focus_69k.h5ad
+.venv/bin/python helical-ibd/analysis/donor_counts.py data/IBDverse_TI_atlas_300k_cells.h5ad results/donor_counts.csv
+.venv/bin/python helical-ibd/analysis/de.py --tier all --h5ad data/focus_69k.h5ad --out helical-ibd/results/de
+.venv/bin/python helical-ibd/analysis/abundance_markers.py data/IBDverse_TI_atlas_300k_cells.h5ad data/focus_69k.h5ad helical-ibd/results
+# embedding: download the .npy from the Helical run (section 3), then
+.venv/bin/python helical-ibd/analysis/attach_embedding.py <npy> data/focus_69k.h5ad results/embeddings_gf12L.h5ad
+.venv/bin/python helical-ibd/analysis/axis.py --emb results/embeddings_gf12L.h5ad --counts data/focus_69k.h5ad --out helical-ibd/results
+```
+Hannah ran the scripts from `~/biohack-helical` with relative `data/` and `results/` paths, and with `python -I`.
+`axis.py` imports `excluded()` from `de.py`, so keep the two in the same folder.
+**`rank.py` (Ed's) expects the atlas at `data/IBDverse_TI_atlas_300k_cells.h5ad` relative to the repo root** (for symbol→Ensembl).
+To run it in another checkout, symlink `data/` there.
+
+---
+
+## 3. Helical platform (account, dataset, run)
+
+- **Account:** Hannah's own Helical account (sign-in at `https://console.helical.bio/`; credentials are not in the repo).
+  - **Balance at handover:** 32.217 credits (4.217 free, renewing 2026-12-01, + 28 paid). 1 credit = 1 USD.
+  - **Spent so far:** 0.783 credits (one embedding).
+  - Claude Code reached it through the `helical-platform` MCP plugin. Devin needs its own access to that account (ask Hannah);
+    never put credentials in the repo.
+- **Dataset:** `IBDverse_TI_focus_69k`, id **`1ab88eda-e7d2-4d4a-b97b-bb3b07903728`**.
+  - 69,005 cells × 33,538 genes; `.X` raw int32 counts.
+  - Registered metadata columns: `celltypeColumn=label`, `celltypeColumnLv2=category`, `diseaseColumn=condition`,
+    `donorColumn=individual_id`, `sexColumn=sex`, `batchColumns=[cohort]`, donorCount 343.
+  - Uploaded via `initiateDatasetUpload` → curl PUT (1 part) → `completeDatasetUpload` → `registerDataset`.
+- **Embedding run:** model **`gf-12L-40M-i2048-CZI-CellxGene`** (Geneformer 12-layer, 40M, input 2048, CZI-CellxGene).
+  - Run id **`mcp-2026-11-28T16-26-10-944Z-63gr32`**; artifact id `bd6f1349-0ae4-4144-9f5a-ecd1e9944fcb`
+    (`gf-12L-40M-i2048-CZI-CellxGene.npy`, 141,322,368 bytes).
+  - Quoted ≤0.7831 credits for 1 job; it ran in ~4 min (16:26 → 16:30 UTC).
+  - To re-download: `downloadArtifact(artifactId)` returns a presigned URL that expires in ≤15 min; fetch it with curl.
+- **Row order:** the `.npy` has no cell ids, so its rows were **assumed** to follow `focus_69k.h5ad` obs order.
+  - Row count matches exactly.
+  - kNN-15 label accuracy is 0.944 vs 0.193 chance (shuffled rows would be ~chance), so the alignment holds.
+  - kNN condition accuracy is 0.608 vs 0.375 chance.
+- **Helical workflow rule:** `trigger*` only queues a run and returns a price. `resolveConfirmation(approve)` is what spends credits,
+  and needs an explicit human yes each time. Batch knockouts into **one** dataset and **one** job (~0.3 credit fixed fee per job).
+  Rates: see `listModels`. For gf-12L-40M-*: 0.3/job + 7e-6/cell.
+
+---
+
+## 4. Data facts Hannah established
+
+- **Atlas:** 300,000 cells × 33,538 genes; `X` float32 holding integer UMI counts.
+  - `var_names` are symbols (Ensembl 93, unique); `var['gene_ids']` are Ensembl IDs (unique).
+  - Biopsies are all terminal ileum.
+- **`obs` columns:** `individual_id, sanger_sample_id, disease_status, ti_ses_inflamed, condition, sex, age_binned_10, cohort,
+  category, label, atlas, biopsy_type, bead_version, bead_lot, chip_version, chip_lot, enzyme_lot_BLP, gem_lot, f2_f1_ratio`.
+- **Exact strings:**
+  - `condition` ∈ {`Healthy`, `CD_uninflamed`, `CD_inflamed`} (cells 104,694 / 87,463 / 107,843);
+  - `cohort` ∈ {`Discovery`, `Replication`};
+  - `label`: 57 values.
+- **Donors:** 343 (H 232, U 47, I 64). Each donor has exactly one sex, age bin, cohort and condition.
+  - Donors by cohort, Discovery / Replication: H 114/118, U 28/19, I 29/35.
+  - `age_binned_10` ∈ {20, …, 70}.
+- **Many labels are capped at exactly 5,742 cells**, which means donor-balanced subsampling. The 7 focus labels are kept in full.
+  Non-focus labels in the same categories (cDC1, mast cells, endothelium, pericytes) are capped. **This biases any proportion whose
+  denominator includes them** (Kang's review).
+- **The 7 focus labels (69,005 cells):** Fibroblasts; Macrophages CCL3/4+ CXCL9/10+, CD163-hi, CD163-lo, ITGA4+;
+  Monocytes S100A8/9+, SOD2+.
+  - **Kang's QC:** "Monocytes S100A8/9+" and "SOD2+" are mostly **neutrophils** (77% / 61% FCGR3B+, 0% FCN1+). ITGA4+ is a
+    DC + monocyte-like mix (46% DC markers, 45% FCN1+).
+- **Median UMIs/cell:**
+
+  | Label | Median UMIs |
+  |---|---|
+  | Fibroblasts | 5.6k |
+  | CXCL9/10+ macrophages | 8.9k |
+  | CD163-hi | 12.8k |
+  | **CD163-lo** | **1.2k** |
+  | ITGA4+ | 13.6k |
+  | S100A8/9+ | 0.8k |
+  | SOD2+ | 0.8k |
+
+  CD163-lo's very low depth makes its DE low-sensitivity.
+
+**Donors per label × condition (H / U / I) at ≥20 cells and at ≥10 cells** (`results/donor_counts.csv` holds the ≥20 version):
+
+| label | ≥20 | ≥10 |
+|---|---|---|
+| Fibroblasts | 59 / 22 / 33 | 104 / 35 / 48 |
+| Macrophages CCL3/4+ CXCL9/10+ | 3 / 3 / 12 | 6 / 5 / 26 |
+| Macrophages CD163-hi | 88 / 36 / 46 | 148 / 41 / 57 |
+| Macrophages CD163-lo | 129 / 40 / 55 | 177 / 45 / 60 |
+| Macrophages ITGA4+ | 38 / 31 / 55 | 93 / 42 / 60 |
+| Monocytes S100A8/9+ | 5 / 8 / 38 | 9 / 13 / 43 |
+| Monocytes SOD2+ | 3 / 4 / 11 | 4 / 5 / 19 |
+
+---
+
+## 5. Scripts (all in `helical-ibd/analysis/`) and their outputs
+
+### 5.1 `subset_focus.py` → `data/focus_69k.h5ad` (local only)
+- Backed read; keeps the 7 focus labels.
+- Asserts `.X` values are non-negative integers, casts to int32 CSR, drops unused categories, writes gzip h5ad.
+
+### 5.2 `donor_counts.py` → `results/donor_counts.csv`
+- Prints the exact unique strings of `label` / `condition` / `cohort`.
+- Writes donors per focus label × condition at ≥20 cells (the CSV) and prints the ≥10 table.
+
+### 5.3 `de.py` → `results/de/` (primary) and `results/de/exploratory/`
+- **Technical genes removed first (152):** `MT-*`, `RP[LS]\d*`.
+  - **Stress set:** FOS, FOSB, JUN, JUNB, JUND, ATF3, EGR1–3, IER2, IER5, HSPA1A/1B/6/8, HSPH1, HSP90AA1/AB1, HSPB1, HSPD1, HSPE1,
+    DNAJB1, DNAJA1, BAG3, ZFP36, DUSP1, NR4A1, PPP1R15A, CCN1.
+  - **Sex set:** XIST, TSIX, RPS4Y1/2, DDX3Y, UTY, KDM5D, EIF1AY, USP9Y, ZFY, NLGN4Y, TXLNGY, PRKY, TMSB4Y, SRY.
+  - **Kept deliberately:** SOCS3, KLF2/4/6, IER3 and CCN2. They're stress-responsive but also inflammation genes, and SOCS3 is the top
+    fibroblast hit.
+- **Pseudobulk:** sum raw counts per `individual_id` per label; keep donors with **≥10 cells**.
+- **Design (pooled):** `~ cohort + sex + age_num + log_n_cells + condition`.
+  - `age_num` = `age_binned_10`/10, centred.
+  - `log_n_cells` = log2(donor's cells of that label), centred.
+  - Condition levels: Healthy (reference), CD_uninflamed, CD_inflamed.
+- **Cohort models:** the same design without `cohort`, fitted within Discovery and within Replication. Covariates are re-centred.
+- **Guards:** design rank check, a no-residual-df check, and pydeseq2 warnings captured into `models.csv`. **No term is ever dropped
+  silently.** All 21 models ran OK; 5 fell back to a mean dispersion trend (listed in `models.csv`).
+- **Gene filter (per model):** ≥10 counts in at least as many donors as the smallest condition group.
+- **Contrasts:** `inflamed_vs_healthy` (main), `inflamed_vs_uninflamed`, `uninflamed_vs_healthy`.
+- **`replicated`** = same log2FC sign **and** nominal p < 0.1 in both cohort models.
+  - ~0.5% of genes are flagged by chance (≈37–49 per file).
+  - `rank.py` uses it only as a bonus on top of pooled padj < 0.05.
+- **Output columns:** `ensembl_id, atlas_symbol, baseMean, log2FC, lfcSE, pvalue, padj`, then `log2FC/pvalue/padj` × `_discovery` and
+  `_replication`, then `replicated`, then `n_donors_<Healthy|CD_uninflamed|CD_inflamed>` for the pooled model and `…_discovery` /
+  `…_replication` for the cohort models, then `label, cells_pooled, contrast, analysis_tier`. One file per label × contrast:
+  `de_<label_slug>_<contrast>.csv`. `models.csv` holds one row per model.
+- **Tiers:**
+  - **primary:** Fibroblasts, CD163-hi, CD163-lo, ITGA4+;
+  - **exploratory:** CXCL9/10+, S100A8/9+, SOD2+, `analysis_tier=exploratory`, **kept out of `de_score`**.
+  - **No pooled groups.** They were removed by Hannah's decision; see §6.
+
+**Results (pooled model, padj < 0.05 / replicated):**
+
+| Label | Donors H/U/I | Genes tested | Inflamed vs healthy | Inflamed vs uninflamed | Uninflamed vs healthy |
+|---|---|---|---|---|---|
+| Fibroblasts | 104/35/48 | 7,342 | 1,323 / 820 | 409 / 361 | 1 / 58 |
+| CD163-hi | 148/41/57 | 9,717 | 3,435 / 2,245 | 576 / 517 | 195 / 304 |
+| CD163-lo | 177/45/60 | 3,047 | 658 / 406 | 60 / 100 | 27 / 71 |
+| ITGA4+ | 93/42/60 | 9,707 | 415 / 446 | 35 / 249 | 331 / 454 |
+| *CXCL9/10+ (expl.)* | 6/5/26 | 7,216 | 89 / 177 | 27 / 163 | 55 / 97 |
+| *S100A8/9+ (expl.)* | 9/13/43 | 3,563 | 20 / 67 | 2 / 19 | 13 / 47 |
+| *SOD2+ (expl.)* | 4/5/19 | 1,749 | 48 / 48 | 0 / 7 | 35 / 37 |
+
+- **Top fibroblast hits (inflamed vs healthy):** SOCS3, STAT1, NAMPT, GBP1, VMP1, all replicated.
+- **OSMR** (fibroblasts): log2FC +0.84, padj 1.1e-10, replicated.
+- **TNFSF15** (CD163-hi): +0.48, padj 0.012, not replicated. It was padj 3e-4 under the older ≥20-cell spec.
+- **History:** first run (`07f2981`) used ≥20 cells, 2 contrasts, padj<0.05 replication and symbol keys. The current spec is from
+  `b68170f`. An "All monocytes" pooled exploratory group existed briefly; its files were deleted.
+
+### 5.4 `abundance_markers.py` → `results/abundance.csv`, `abundance_per_donor.csv`, `markers.csv`
+- **Abundance:**
+  - per donor (all 343), each focus label's share of that donor's **Myeloid + Mesenchymal** cells;
+  - test: Mann-Whitney CD_inflamed (64) vs Healthy (232); BH over 7 labels;
+  - also reported: medians/means per condition, log2 ratio of means, rank-biserial.
+  - **The team decided (Ed) to switch to a focus-cells-only denominator; not yet done** (§7).
+
+  | Label | Median share, healthy | Median share, inflamed | log2 ratio of means |
+  |---|---|---|---|
+  | S100A8/9+ | 0.37% | 9.97% | +3.22 |
+  | SOD2+ | 0.00% | 0.42% | +2.93 |
+  | CXCL9/10+ | 0.00% | 1.17% | +2.15 |
+  | ITGA4+ | 8.96% | 16.76% | +0.80 |
+  | Fibroblasts | 9.45% | 3.89% | −0.74 |
+  | CD163-hi | 16.67% | 8.42% | −0.84 |
+  | CD163-lo | 27.10% | 18.93% | −0.45 |
+
+  All 7 labels are q ≤ 0.004.
+- **Markers:**
+  - scanpy `rank_genes_groups` (Wilcoxon, tie-corrected, `pts=True`) on normalize_total 1e4 + log1p;
+  - genes in ≥1% of cells; each label vs the **other 6 focus labels** (not all 57);
+  - top 100 per label: `label, rank, gene, scores, log2FC, pvalue, padj, pct_in_label, pct_in_other_focus`.
+  - Ed's `rank.py` turns this into `marker_score` (now effect × relative specificity × expansion).
+
+### 5.5 `attach_embedding.py` → `results/embeddings_gf12L.h5ad` (local)
+- Loads the `.npy` (`allow_pickle=False`) and asserts the row count.
+- Runs the kNN alignment check.
+- Saves the embedding as `.X` with focus obs, plus `uns['embedding']` provenance (model, run id, dataset id, row-order assumption).
+
+### 5.6 `axis.py` (A2) → `results/axis_*.csv`
+- **Per focus label:**
+  1. Donor centroids (≥10 cells).
+  2. Healthy centroid = mean of Healthy donor centroids; inflamed centroid = mean of CD_inflamed donor centroids.
+     CD_uninflamed donors are not used.
+  3. Cell score = `(x − h)·(i − h) / |i − h|²`, so 0 = healthy and 1 = inflamed; not clipped.
+- **Validation:** leave-one-donor-out AUC (each donor scored on an axis built without it).
+
+  | Label | Donors H/U/I | LOO AUC | Median LOO score H / U / I |
+  |---|---|---|---|
+  | Fibroblasts | 104/35/48 | 0.815 | 0.03 / 0.47 / 0.80 |
+  | CD163-hi | 148/41/57 | 0.834 | −0.02 / 0.38 / 0.95 |
+  | CD163-lo | 177/45/60 | 0.831 | −0.05 / 0.24 / 0.94 |
+  | ITGA4+ | 93/42/60 | 0.732 | −0.20 / 0.13 / 0.90 |
+  | CXCL9/10+ (expl.) | 6/5/26 | 0.814 | 0.21 / 0.27 / 1.01 |
+  | S100A8/9+ (expl.) | 9/13/43 | 0.793 | 0.53 / 0.37 / 0.86 |
+  | SOD2+ (expl.) | 4/5/19 | 0.816 | 0.40 / 0.78 / 0.87 |
+
+  Held-out CD_uninflamed donors sit between healthy and inflamed for all 4 primary labels.
+- **Gene association (per donor, no pseudoreplication):**
+  - partial Spearman of pseudobulk log1p-CPM vs donor-mean axis score, adjusted for sex, age, log2(n_cells) and cohort;
+  - genes kept if CPM ≥ 1 in ≥ 20% of donors;
+  - computed across all donors (`rho, p, q`) **and within CD donors only** (`rho_cd, p_cd, q_cd`), BH per label.
+- **`axis_scores_sct.csv`:**
+  - `score` = max over the **4 primary labels** of `rho` where rho > 0, q < 0.05, rho_cd > 0 and q_cd < 0.05; else 0;
+  - columns `ensembl_id, atlas_symbol, score, best_label, rho, q`;
+  - 2,498 of 18,957 genes are > 0. Without the within-CD condition, 4,715 would be.
+- **Positive controls** (best primary label, rho / rho_cd):
+
+  | Gene | Label | rho / rho_cd |
+  |---|---|---|
+  | STAT1 | CD163-hi | 0.78 / 0.77 |
+  | CXCL9 | CD163-hi | 0.62 / 0.61 |
+  | SOCS3 | Fibroblasts | 0.54 / 0.63 |
+  | OSMR | Fibroblasts | 0.48 / 0.54 (fibroblast-specific) |
+  | OSM | ITGA4+ | 0.42 / 0.51 |
+  | IL6 | CD163-hi | 0.36 / 0.52 |
+  | IL1B | CD163-hi | 0.32 / 0.41 |
+  | TNF, JAK1, IL23R, ITGA4 | — | flat (they act through signalling or trafficking, not expression level) |
+
+- **Ranking impact test** (in a scratch copy, not pushed):
+  - with the file named `axis_scores.csv`, 15 genes swap in the top 100;
+  - out: B3GNT2, CALHM6, ELMO1, ERAP1, ERAP2, FAP, FUCA2, IL18R1, PDE4A, PRKCQ, SHC1, SKAP2, SLC9A3, SNX20, TGFB1;
+  - in: ACVR2A, COXFA4, KRAS, LNPEP, NOTCH2, PPP3CA, PRKAA1, PTK2B, S1PR3, SCN3A, SLC22A4, SMAD3, TLR4, TLR8, TNFRSF9;
+  - 57 of the top 100 would get axis > 0;
+  - control: without the file, `rank.py` reproduced the committed `top100.csv` exactly.
+- **Kang's review (22:20):**
+  - The ITGA4+ axis is **compositional** (monocyte-like cells; CD14 +0.71 only there).
+  - It supplies 1,400/2,498 positive genes, 39 of the top 50, and 26/34 axis-only genes.
+  - Spearman(axis, de_score) = 0.61.
+  - **Suggestions:** drop ITGA4+ from `score` (~1,100 genes stay positive); use the axis as corroboration only; use the
+    Fibroblast / CD163-hi axes as the A4 readout.
+
+---
+
+## 6. Decisions Hannah made (and why)
+
+1. **≥10 cells per donor** (was 20). At 20, the expanding myeloid labels lose almost all healthy donors.
+2. **No pooled DE groups** (all macrophages / monocytes / myeloid). Pooled pseudobulk conflates cell-type composition with expression
+   change, and the monocyte (really neutrophil) signal is covered by abundance + markers. Ed accepted this (REVIEWS 20:05).
+3. **Low-power labels are exploratory, kept out of `de_score`.** They have only 4–9 healthy donors.
+4. **`log2(n_cells)` covariate** (log, centred, rather than the raw count). Ed flagged it may absorb real signal in ITGA4+; see §7.
+5. **Replication = same sign + p < 0.1 in both cohorts** (team spec). Hannah documented the ~0.5% chance rate.
+6. **Ensembl keys everywhere**; `atlas_symbol` is for display only.
+7. **The axis score requires within-CD association too**, so it measures what the embedding adds beyond the condition label.
+8. **The axis stays standalone** (`axis_scores_sct.csv`) and is not wired into `rank.py`. Ed's ranking is primarily prior
+   knowledge; wiring and weighting are Ed's call.
+
+---
+
+## 7. Open work (Hannah's stream), in priority order
+
+1. **A4 in-silico knockout screen**: top priority for submission 2; currently unassigned. Spec is in WORKFLOW A4.
+   - Knock out each shortlisted gene in ~200 CD_inflamed cells that express it.
+   - Re-embed with the **same checkpoint + preprocessing** as the platform run (`gf-12L-40M-i2048-CZI-CellxGene`).
+   - Score = shift toward healthy on the **Fibroblast / CD163-hi axes** (not ITGA4+), as a z-score vs ≥100 expression-bin-matched
+     random controls; hits are z > 2.
+   - Positive controls must be cell-intrinsic (JAK1, STAT1, NFKB1, OSMR in fibroblasts), not secreted ligands.
+   - **Option 1 (Modal):** open-source `helical` 3.1.9 ships this checkpoint (needs Python 3.12). Embed a few hundred
+     unperturbed cells there too and check they land where the platform run put them.
+   - **Option 2 (Helical):** all perturbed cells in **one** dataset and **one** job (≈ 60k cells ≈ 0.7–1 credit).
+   - Output: `results/ko_scores.csv` (keyed on `ensembl_id`, column `score`; `rank.py` reads `ko_score` from it).
+2. **ITGA4+ in the axis score:** recompute `score` over Fibroblasts / CD163-hi / CD163-lo only, or require confirmation in a second
+   label. Re-check the 15-gene swap.
+3. **`ambient_suspect` flag in DE:** flag genes with epithelium CPM / label CPM > 10 (WORKFLOW Step 1 rule) and exclude them from
+   `de_score`. Known examples: DMBT1, REG1A, PIGR, AGR2, SERPINA1, IFI27. Needed before submission 2.
+4. **`de.py` per-cohort NaN bug:** each cohort model filters genes on its own, so strong hits can be untestable in one cohort
+   (e.g. SOCS3) and get `replicated=False`. Affected genes: 109 / 96 / 53 strong hits in Fibro / CD163-hi / CD163-lo.
+   **Fix:** choose the gene set on the pooled model and fit both cohorts on that same set. Missing means NA, not "not replicated".
+   `rank.py` currently gives half credit as a workaround.
+5. **ITGA4+ sensitivity:** rerun ITGA4+ DE **without `log_n_cells`** (inflamed donors have ~3× the cells). If the gene lists differ a
+   lot, prefer the model without it and say so in the rationale.
+6. **Abundance denominator → focus cells only** (Ed's decision), then build **A1b `results/state_marker_scores.csv`**: specificity
+   vs all 57 labels × log fold-expansion (cells per donor, inflamed vs healthy), max over expanding labels.
+7. **A3 shortlist:** ~300 candidates + ≥100 expression-matched negative controls → `results/candidates.txt`.
+8. **Treat CD163-lo DE as low-sensitivity** (1.2k UMIs/cell; 3,047 genes tested). Consider a CPM-based gene filter.
+
+---
+
+## 8. Gotchas learned the hard way
+
+- **STATUS.md merge conflicts are routine:** everyone prepends at the top. Resolve by keeping both entries, newest first. Never drop
+  someone's entry. Use `git pull --rebase`, then resolve, then `git rebase --continue`.
+- **`rank.py` auto-reads `results/axis_scores.csv` and `results/ko_scores.csv` by exact name.** File names change the submission.
+- **Don't change git config or hooks:** a safety check blocked setting `core.hooksPath` for a >50 MB pre-commit hook. Size is checked
+  by hand (README command).
+- **Untracked `.Rhistory` files** in `helical-ibd/` and `helical-ibd/team/` aren't Hannah's. Don't commit them.
+- **Presigned URLs** (Helical uploads/downloads) expire (6 h upload, ≤15 min download). Never commit them.
+- **Downloaded data is untrusted:** keep scripts separate from data dirs, and load `.npy` with `allow_pickle=False`.
+- **pydeseq2 0.7.0:** pass the `design="~ ..."` formula string; contrasts are `["condition", case, ref]`.
+- **The atlas `obs` categoricals carry unused categories.** Cast to `str` before `value_counts` / `groupby`, or use `observed=True`.
