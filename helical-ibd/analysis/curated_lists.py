@@ -27,6 +27,8 @@ AVOID = {
     "IL17A": "Secukinumab worsened Crohn's disease (Hueber 2012)",
     "IL17RA": "Brodalumab worsened Crohn's disease; trial stopped early",
     "IL17F": "IL-17 axis blockade worsens Crohn's (same rationale as IL17A)",
+    "PDCD1": "Checkpoint blockade causes immune-mediated colitis; agonism (rosnilimab) is the IBD idea",
+    "CD274": "PD-L1 blockade causes immune-mediated colitis",
     "S100A8": "Biomarker (faecal calprotectin), not a drug target",
     "S100A9": "Biomarker (faecal calprotectin), not a drug target",
 }
@@ -57,6 +59,9 @@ CLINICAL_FAILURE = {
     "CD80": "Abatacept failed in Crohn's and UC (phase 3)", "CD86": "Abatacept failed in Crohn's and UC (phase 3)",
     "ICAM1": "Alicaforsen failed in Crohn's (phase 3)",
     "MMP9": "Andecaliximab failed in UC; no Crohn's efficacy",
+    "IL13": "Tralokinumab and anrukinzumab failed in UC; QAX-576 failed in Crohn's",
+    "MS4A1": "Rituximab failed in UC",
+    "IL2RA": "Daclizumab and basiliximab (anti-CD25) failed in UC; current IBD approach is IL-2 agonism",
     "CD3E": "Visilizumab failed in UC with safety issues",
 }
 
@@ -78,6 +83,9 @@ BROAD = {
     "PPAT": "Azathioprine / thiopurine annotation", "CRBN": "Thalidomide (cereblon)", "DDB1": "Thalidomide (cereblon complex)",
     "CUL4A": "Thalidomide (cereblon complex)", "RBX1": "Thalidomide (cereblon complex)", "MC2R": "ACTH (corticotropin)",
     "VDR": "Vitamin D supplementation", "FDPS": "Bisphosphonates (bone comorbidity)",
+    "SLC5A2": "SGLT2 inhibitors (diabetes comorbidity trials)", "SLC6A3": "Bupropion/modafinil (fatigue/depression trials)",
+    "SLC6A2": "Bupropion/duloxetine (comorbidity)", "SLC6A4": "SSRIs (comorbidity)", "CNR1": "Cannabinoids (symptom trials)",
+    "ATP4A": "Proton-pump inhibitors", "ATP4B": "Proton-pump inhibitors", "NTSR1": "Comorbidity/symptom drug annotation",
     "XDH": "Allopurinol (thiopurine co-therapy / gout)", "HMGCR": "Statins (comorbidity)", "NCBP1": "Non-specific drug annotation", "NCBP2": "Non-specific drug annotation",
 }
 
