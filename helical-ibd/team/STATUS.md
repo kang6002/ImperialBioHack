@@ -4,6 +4,52 @@ Newest entries go at the top. Each entry records who you are, the date, what you
 
 ---
 
+## Hannah (with Claude), Sat ~20:05 GMT: **FOR KANG + ED: three-section PROPOSAL for the submission-1 combination.** Section C = data + model-led novelty
+
+**This is a proposal, not a submission.** `rank.py`, `priors.csv` and `submission/` are untouched. No Helical credits spent.
+File: `results/three_section_proposal.csv` (rank, gene, ensembl_id, section, reason, ed_rank, data_rank, drug_score, oe_z, axis_score).
+**A/B/C ordering keeps the known targets on top; the 20 novel data/model genes sit at ranks 81–100.**
+
+- **Step 1: druggability for the data list (`analysis/data_only_druggability.py` → `results/data_only_druggability.csv`).**
+  - Free Open Targets `target` query (Kang's query and surface logic) on the data-only top 1,000. It's a separate column, never mixed
+    into data_rank.
+  - Grades: 1.0 approved (74) / 0.8 clinical (72) / 0.5 predicted (295) / 0.2 class only (203) / 0 (356). 97 genes are ≥50%
+    DepMap-essential.
+  - **One tightening of Kang's surface logic, flagged:** antibody access also needs OT "UniProt SigP or TMHMM" (a signal peptide or
+    TM helix). Without it, cytosolic MEFV/pyrin, LITAF, BASP1 and GBP1 graded antibody-accessible. This regraded 76 genes.
+- **Step 2: section-C gates (`analysis/section_c.py` → `results/section_c_candidates.csv`, all 1,000 genes with per-gate evidence).**
+  - Gates (all required):
+    - **data:** replicated up in a primary label, OR state marker in the top 10% of the universe;
+    - **model:** Geneformer axis > 0, OR OE hit z > 2;
+    - **drug:** ≥ 0.5;
+    - **exclusions:** curated avoid / clinical_failure / broad / implausible, **plus agonist_idea** (as rank.py excludes it; this
+      removes CSF2RB/sargramostim); core metabolism; feedback brakes; generic IFN genes unless OE z > 3; ≥50% DepMap-essential;
+      current HGNC protein-coding.
+  - **308 genes pass; 290 are not in Ed's top 100.**
+- **Step 3: the list (`analysis/three_section_proposal.py`), built on Ed's current `ranked_full_noatlas.csv` (`f20dc02`).**
+  - **A (10):** IL12B, ITGA4, TNFSF15, TNF, IL23A, ITGB7, S1PR4, JAK1, MADCAM1 (Ed Tier 1 at phase ≥3) + **IL23R** (Ed-approved).
+    IL36R (Tier 1 but phase 2.5) → B.
+  - **B (70):** Ed's list in his order, minus A/C, minus the **20 approved GWAS bystanders** (all 20 were in his top 100).
+    ITGAV and PTPRC fill the last freed slots.
+  - **C (20):** NAMPT, LIMK2, PDE4B, SRGN, LILRA5, SLC2A3, IFITM2, DYSF, FCGR2A, CXCL9, NFKBIA, SLC1A3, PLAUR, STAT1, LILRB3, PLAU,
+    HBEGF, GLUL, CASP4, ACSL1.
+    - **17 are new vs Ed's top 100.** FCGR2A, NFKBIA and PLAU moved from B to C.
+    - All 20 have replicated DE, a Geneformer axis association, a state-marker signal and drug_score ≥ 0.5 (3 also OE hits: SRGN
+      z 4.1, CXCL9 2.1, ACSL1 2.1). One-line rationale per gene in the `reason` column.
+- **Step 4: checks (`analysis/check_three_section.py`).**
+  - `validate_submission.py` OK on a scratch copy.
+  - 100 unique genes; 0 avoid / clinical_failure.
+  - 20 genes differ from Ed's top 100.
+  - **nDCG@100 proxy (OT overall, the `audit_combined.py` definition): Ed 0.849 · this proposal 0.773 · Kang's `top100_combined` 0.805.**
+    The drop is expected: section C is novelty by construction (median OT overall of the C genes 0.05).
+- **Judgement calls left to Kang/Ed (not filtered, by the spec):**
+  - STAT1, CXCL9 and IFITM2 are interferon-pathway genes outside the explicit IFN exclusion list.
+  - GLUL is metabolic (glutamine synthetase) but outside the core-metabolism rule.
+  - DYSF, LILRA5 and LILRB3 are druggable only by prediction (surface antibody).
+- **Also:** `data/external/hgnc_complete_set.txt` was re-downloaded from the HGNC public file on Hannah's machine. It validates Ed's and
+  Kang's lists identically.
+- **Stage:** 2A done through the A4 OE screen; three-section proposal delivered; **combination decision is Kang/Ed's.**
+
 ## Kang (with Devin), Sat ~19:55 GMT: **knock-in hits added to `top100_combined.csv` (section D, #95–100) at Kang's request**
 
 - **Rule (METHOD.md, section D):** a visible candidate whose single-gene forced expression shifts healthy fibroblasts further than every

@@ -1,0 +1,101 @@
+rank,gene,ensembl_id,section,reason,ed_rank,data_rank,drug_score,oe_z,axis_score
+1,IL12B,ENSG00000113302,A,Ed Tier 1: phase 4 specific inhibitor,1.0,,,,0.0
+2,ITGA4,ENSG00000115232,A,Ed Tier 1: phase 4 specific inhibitor,2.0,3258.0,,,0.0
+3,TNFSF15,ENSG00000181634,A,Ed Tier 1: phase 3 specific inhibitor,3.0,1649.0,,,0.0
+4,TNF,ENSG00000232810,A,Ed Tier 1: phase 4 specific inhibitor,4.0,5935.0,,,0.0
+5,IL23A,ENSG00000110944,A,Ed Tier 1: phase 4 specific inhibitor,5.0,12459.0,,,0.0
+6,ITGB7,ENSG00000139626,A,Ed Tier 1: phase 4 specific inhibitor,6.0,8376.0,,,0.0
+7,S1PR4,ENSG00000125910,A,Ed Tier 1: phase 4 specific inhibitor,7.0,10442.0,,,0.0
+8,JAK1,ENSG00000162434,A,Ed Tier 1: phase 3 specific inhibitor,9.0,3734.0,,,0.0
+9,MADCAM1,ENSG00000099866,A,Ed Tier 1: phase 3 specific inhibitor,10.0,,,,0.0
+10,IL23R,ENSG00000162594,A,"IL23R (Ed-approved, STATUS 03:10): phase 3 (icotrokinra); receptor for IL-23 made by inflammatory macrophages",,,,,0.0
+11,IL36R,ENSG00000115598,B,Ed literature list (genetics/clinical-led),8.0,,,,0.0
+12,TYK2,ENSG00000105397,B,Ed literature list (genetics/clinical-led),11.0,3112.0,,,0.0
+13,CXCR2,ENSG00000180871,B,Ed literature list (genetics/clinical-led),12.0,915.0,0.8,,0.0
+14,MAP3K8,ENSG00000107968,B,Ed literature list (genetics/clinical-led),13.0,693.0,0.8,,0.2323550984566554
+15,ADAM17,ENSG00000151694,B,Ed literature list (genetics/clinical-led),14.0,4220.0,,,0.0
+16,JAK2,ENSG00000096968,B,Ed literature list (genetics/clinical-led),15.0,339.0,1.0,,0.38988420233890597
+17,IFNGR2,ENSG00000159128,B,Ed literature list (genetics/clinical-led),16.0,1779.0,,,0.0
+18,RIPK1,ENSG00000137275,B,Ed literature list (genetics/clinical-led),17.0,5848.0,,,0.0
+19,CD40,ENSG00000101017,B,Ed literature list (genetics/clinical-led),18.0,86.0,0.8,1.1535571828256583,0.5269939844327032
+20,OSMR,ENSG00000145623,B,Ed literature list (genetics/clinical-led),19.0,278.0,0.8,,0.4753808804951887
+21,BACH2,ENSG00000112182,B,Ed literature list (genetics/clinical-led),20.0,6091.0,,,0.0
+22,PRKCB,ENSG00000166501,B,Ed literature list (genetics/clinical-led),21.0,125.0,1.0,1.24490477432507,0.43698883266231947
+23,CXCR1,ENSG00000163464,B,Ed literature list (genetics/clinical-led),22.0,902.0,0.8,,0.0
+24,GPR35,ENSG00000178623,B,Ed literature list (genetics/clinical-led),23.0,4724.0,,,0.0
+25,CCR1,ENSG00000163823,B,Ed literature list (genetics/clinical-led),24.0,106.0,0.8,-0.544175668997865,0.3735386550337848
+26,CCL20,ENSG00000115009,B,Ed literature list (genetics/clinical-led),25.0,11493.0,,,0.0
+27,EGFR,ENSG00000146648,B,Ed literature list (genetics/clinical-led),26.0,6389.0,,,0.0
+28,RASGRP1,ENSG00000172575,B,Ed literature list (genetics/clinical-led),27.0,1609.0,,,0.0
+29,SLC26A3,ENSG00000091138,B,Ed literature list (genetics/clinical-led),29.0,,,,0.0
+30,SMAD3,ENSG00000166949,B,Ed literature list (genetics/clinical-led),32.0,9208.0,,,0.0
+31,IL7R,ENSG00000168685,B,Ed literature list (genetics/clinical-led),33.0,271.0,0.5,,0.41210211124867874
+32,IL1R1,ENSG00000115594,B,Ed literature list (genetics/clinical-led),35.0,2998.0,,,0.0
+33,SH2B3,ENSG00000111252,B,Ed literature list (genetics/clinical-led),36.0,2932.0,,,0.18448041844623952
+34,PTPN22,ENSG00000134242,B,Ed literature list (genetics/clinical-led),38.0,743.0,0.5,,0.31770506904430795
+35,TNFSF11,ENSG00000120659,B,Ed literature list (genetics/clinical-led),39.0,,,,0.0
+36,PRKAB1,ENSG00000111725,B,Ed literature list (genetics/clinical-led),40.0,8573.0,,,0.0
+37,NR5A2,ENSG00000116833,B,Ed literature list (genetics/clinical-led),44.0,11327.0,,,0.0
+38,SYK,ENSG00000165025,B,Ed literature list (genetics/clinical-led),45.0,7298.0,,,0.0
+39,PPP5C,ENSG00000011485,B,Ed literature list (genetics/clinical-led),46.0,10780.0,,,0.0
+40,CCR5,ENSG00000160791,B,Ed literature list (genetics/clinical-led),47.0,4844.0,,,0.0
+41,NFKB1,ENSG00000109320,B,Ed literature list (genetics/clinical-led),48.0,419.0,0.8,,0.289457099318993
+42,GPR65,ENSG00000140030,B,Ed literature list (genetics/clinical-led),50.0,91.0,0.5,1.2017999927242513,0.371924017537972
+43,PDGFB,ENSG00000100311,B,Ed literature list (genetics/clinical-led),51.0,11017.0,,,0.0
+44,CYLD,ENSG00000083799,B,Ed literature list (genetics/clinical-led),53.0,1903.0,,,0.0
+45,CARD9,ENSG00000187796,B,Ed literature list (genetics/clinical-led),54.0,3317.0,,,0.0
+46,ITGAL,ENSG00000005844,B,Ed literature list (genetics/clinical-led),56.0,727.0,1.0,,0.3549172936426795
+47,HDAC7,ENSG00000061273,B,Ed literature list (genetics/clinical-led),57.0,8331.0,,,0.0
+48,FCGR2B,ENSG00000072694,B,Ed literature list (genetics/clinical-led),58.0,700.0,0.8,,0.0
+49,IL6R,ENSG00000160712,B,Ed literature list (genetics/clinical-led),59.0,1585.0,,,0.0
+50,RSPO3,ENSG00000146374,B,Ed literature list (genetics/clinical-led),61.0,,,,0.0
+51,PLCG2,ENSG00000197943,B,Ed literature list (genetics/clinical-led),62.0,,,,0.0
+52,FOXO1,ENSG00000150907,B,Ed literature list (genetics/clinical-led),63.0,8681.0,,,0.0
+53,AHR,ENSG00000106546,B,Ed literature list (genetics/clinical-led),64.0,6309.0,,,0.0
+54,ARPC2,ENSG00000163466,B,Ed literature list (genetics/clinical-led),68.0,658.0,0.2,,0.3812048269668337
+55,ITGB1,ENSG00000150093,B,Ed literature list (genetics/clinical-led),69.0,3380.0,,,0.0
+56,BANK1,ENSG00000153064,B,Ed literature list (genetics/clinical-led),71.0,1340.0,,,0.0
+57,CCL2,ENSG00000108691,B,Ed literature list (genetics/clinical-led),73.0,381.0,0.8,,0.36319688758239543
+58,IFIH1,ENSG00000115267,B,Ed literature list (genetics/clinical-led),76.0,30.0,0.2,2.3035182607318436,0.4472772392348473
+59,BIRC3,ENSG00000023445,B,Ed literature list (genetics/clinical-led),78.0,239.0,0.8,,0.4651222112299446
+60,SNX20,ENSG00000167208,B,Ed literature list (genetics/clinical-led),79.0,594.0,0.0,,0.3119496075251457
+61,TNFRSF1A,ENSG00000067182,B,Ed literature list (genetics/clinical-led),80.0,861.0,0.8,,0.25596789498205064
+62,ERAP2,ENSG00000164308,B,Ed literature list (genetics/clinical-led),82.0,5642.0,,,0.0
+63,IL27,ENSG00000197272,B,Ed literature list (genetics/clinical-led),83.0,377.0,0.5,,0.4585724767978696
+64,IL18R1,ENSG00000115604,B,Ed literature list (genetics/clinical-led),84.0,1626.0,,,0.0
+65,TNFSF8,ENSG00000106952,B,Ed literature list (genetics/clinical-led),85.0,7372.0,,,0.0
+66,CCRL2,ENSG00000121797,B,Ed literature list (genetics/clinical-led),86.0,476.0,0.5,,0.3438722090984488
+67,CD200,ENSG00000091972,B,Ed literature list (genetics/clinical-led),88.0,11566.0,,,0.0
+68,IL18RAP,ENSG00000115607,B,Ed literature list (genetics/clinical-led),89.0,1721.0,,,0.0
+69,TLR4,ENSG00000136869,B,Ed literature list (genetics/clinical-led),90.0,1996.0,,,0.0
+70,SP140,ENSG00000079263,B,Ed literature list (genetics/clinical-led),92.0,4692.0,,,0.0
+71,ALOX5AP,ENSG00000132965,B,Ed literature list (genetics/clinical-led),93.0,,,,0.0
+72,MUC1,ENSG00000185499,B,Ed literature list (genetics/clinical-led),94.0,11294.0,,,0.33472332123014936
+73,GPR183,ENSG00000169508,B,Ed literature list (genetics/clinical-led),95.0,1223.0,,,0.0
+74,FOS,ENSG00000170345,B,Ed literature list (genetics/clinical-led),96.0,,,,
+75,IL33R,ENSG00000115602,B,Ed literature list (genetics/clinical-led),97.0,,,,0.0
+76,TOM1,ENSG00000100284,B,Ed literature list (genetics/clinical-led),98.0,489.0,0.0,,0.0
+77,ETS1,ENSG00000134954,B,Ed literature list (genetics/clinical-led),99.0,7902.0,,,0.0
+78,CALHM6,ENSG00000188820,B,Ed literature list (genetics/clinical-led),100.0,254.0,0.5,,0.39554314092366577
+79,ITGAV,ENSG00000138448,B,"Ed eligible, below his top 100 (fills a freed slot)",,840.0,1.0,,0.3562448848266198
+80,PTPRC,ENSG00000081237,B,"Ed eligible, below his top 100 (fills a freed slot)",,384.0,0.8,,0.23751127807849862
+81,NAMPT,ENSG00000105835,C,replicated up: Fibroblasts +2.23 (padj 6e-19); state marker Monocytes S100A8/9+ (3.13); Geneformer axis rho 0.47 (Fibroblasts); druggable 0.8 (advanced clinical (SM)),,6.0,0.8,0.2897821916298531,0.46921220496758415
+82,LIMK2,ENSG00000182541,C,replicated up: Macrophages CD163-hi +0.94 (padj 3e-08); state marker Monocytes S100A8/9+ (2.72); Geneformer axis rho 0.50 (Macrophages CD163-hi); druggable 0.5 (predicted: SM druggable family; SM high-quality ligand),,7.0,0.5,-0.20798611400305952,0.49660486940401116
+83,PDE4B,ENSG00000184588,C,replicated up: Macrophages CD163-hi +1.15 (padj 3e-19); state marker Monocytes SOD2+ (1.98); Geneformer axis rho 0.55 (Macrophages CD163-hi); druggable 1 (approved drug (SM)),,10.0,1.0,0.7766811153394256,0.5540680402826861
+84,SRGN,ENSG00000122862,C,replicated up: Macrophages CD163-hi +0.71 (padj 1e-14); state marker Monocytes SOD2+ (2.11); Geneformer axis rho 0.52 (Macrophages CD163-hi); OE z 4.1; druggable 0.5 (predicted: antibody-accessible surface/secreted),,16.0,0.5,4.0565758143225095,0.5211672624375762
+85,LILRA5,ENSG00000187116,C,replicated up: Macrophages CD163-hi +1.15 (padj 9e-09); state marker Monocytes S100A8/9+ (2.45); Geneformer axis rho 0.42 (Macrophages CD163-hi); druggable 0.5 (predicted: antibody-accessible surface/secreted),,21.0,0.5,-0.9628581582588304,0.41696176957042264
+86,SLC2A3,ENSG00000059804,C,replicated up: Macrophages CD163-hi +1.89 (padj 5e-13); state marker Monocytes S100A8/9+ (2.06); Geneformer axis rho 0.41 (Macrophages CD163-hi); druggable 0.5 (predicted: SM high-quality ligand; antibody-accessible surface/secreted),,24.0,0.5,-1.4824878305657057,0.41300910623809783
+87,IFITM2,ENSG00000185201,C,replicated up: Macrophages ITGA4+ +0.90 (padj 1e-08); state marker Monocytes S100A8/9+ (2.72); Geneformer axis rho 0.40 (Fibroblasts); druggable 0.5 (predicted: antibody-accessible surface/secreted),,27.0,0.5,-2.270053761134023,0.397235731179167
+88,DYSF,ENSG00000135636,C,replicated up: Macrophages ITGA4+ +0.75 (padj 2e-03); state marker Monocytes S100A8/9+ (1.85); Geneformer axis rho 0.46 (Macrophages CD163-hi); druggable 0.5 (predicted: antibody-accessible surface/secreted),,29.0,0.5,-1.048336606522851,0.4636446371676057
+89,FCGR2A,ENSG00000143226,C,replicated up: Macrophages CD163-lo +0.83 (padj 5e-10); state marker Monocytes S100A8/9+ (2.49); Geneformer axis rho 0.39 (Macrophages CD163-lo); druggable 0.5 (predicted: antibody-accessible surface/secreted),34.0,33.0,0.5,0.1358544042654727,0.3932965672806423
+90,CXCL9,ENSG00000138755,C,replicated up: Macrophages CD163-hi +1.88 (padj 3e-03); state marker Macrophages CCL3/4+ CXCL9/10+ (1.07); Geneformer axis rho 0.62 (Macrophages CD163-hi); OE z 2.1; druggable 0.5 (predicted: antibody-accessible surface/secreted),,34.0,0.5,2.08991988353779,0.6167341519617364
+91,NFKBIA,ENSG00000100906,C,replicated up: Fibroblasts +0.72 (padj 6e-05); state marker Monocytes SOD2+ (2.19); Geneformer axis rho 0.46 (Fibroblasts); druggable 0.5 (predicted: SM druggable family; SM high-quality ligand),70.0,35.0,0.5,0.9866297325036966,0.4558859017063094
+92,SLC1A3,ENSG00000079215,C,replicated up: Macrophages CD163-hi +1.98 (padj 8e-12); state marker Macrophages CCL3/4+ CXCL9/10+ (1.74); Geneformer axis rho 0.39 (Macrophages CD163-hi); druggable 0.5 (predicted: SM druggable family; SM high-quality ligand; antibody-accessible surface/secreted),,40.0,0.5,1.519990401897469,0.3948237812168692
+93,PLAUR,ENSG00000011422,C,replicated up: Macrophages CD163-hi +1.27 (padj 2e-12); state marker Monocytes SOD2+ (2.20); Geneformer axis rho 0.36 (Macrophages CD163-hi); druggable 0.5 (predicted: SM druggable family; antibody-accessible surface/secreted),,43.0,0.5,1.0220667116362774,0.3618977638832618
+94,STAT1,ENSG00000115415,C,replicated up: Macrophages CD163-hi +1.69 (padj 2e-21); state marker Monocytes S100A8/9+ (0.82); Geneformer axis rho 0.78 (Macrophages CD163-hi); druggable 0.5 (predicted: SM druggable family; SM high-quality ligand),,45.0,0.5,0.8521099354666444,0.778391347896955
+95,LILRB3,ENSG00000204577,C,replicated up: Macrophages CD163-hi +0.87 (padj 3e-10); state marker Monocytes S100A8/9+ (2.91); Geneformer axis rho 0.35 (Macrophages CD163-hi); druggable 0.5 (predicted: antibody-accessible surface/secreted),,46.0,0.5,-1.278255012095824,0.350908946616866
+96,PLAU,ENSG00000122861,C,replicated up: Macrophages CD163-hi +1.22 (padj 4e-15); state marker Monocytes SOD2+ (2.03); Geneformer axis rho 0.37 (Macrophages CD163-hi); druggable 1 (approved drug (OC)),42.0,48.0,1.0,1.6530540810867382,0.370865060839033
+97,HBEGF,ENSG00000113070,C,replicated up: Macrophages CD163-hi +1.68 (padj 6e-12); state marker Macrophages CCL3/4+ CXCL9/10+ (1.39); Geneformer axis rho 0.42 (Macrophages CD163-hi); druggable 0.8 (phase 1 clinical (AB)),,50.0,0.8,-1.6690301832246626,0.4249856884064423
+98,GLUL,ENSG00000135821,C,replicated up: Macrophages ITGA4+ +0.91 (padj 2e-05); state marker Monocytes S100A8/9+ (1.21); Geneformer axis rho 0.48 (Macrophages CD163-hi); druggable 0.5 (predicted: SM druggable family),,52.0,0.5,-1.0743753452476872,0.4844637723125436
+99,CASP4,ENSG00000196954,C,replicated up: Fibroblasts +0.77 (padj 1e-10); state marker Monocytes S100A8/9+ (2.11); Geneformer axis rho 0.41 (Macrophages CD163-hi); druggable 0.8 (advanced clinical (SM)),,53.0,0.8,-0.6898005947472291,0.4052458914935087
+100,ACSL1,ENSG00000151726,C,replicated up: Macrophages CD163-hi +0.91 (padj 7e-08); state marker Monocytes S100A8/9+ (3.15); Geneformer axis rho 0.33 (Macrophages CD163-hi); OE z 2.1; druggable 0.5 (predicted: SM high-quality ligand),,54.0,0.5,2.089498756043779,0.3320345482660357
