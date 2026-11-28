@@ -2,7 +2,7 @@
 
 **This file describes what the code actually does today.** `WORKFLOW.md` is the plan and history; where the two differ, **this file and
 the code win**. Whoever changes a rule in the code updates this file in the same commit.
-Submission 1 uses the A/B/C combination below. The `rank.py --no-atlas --tag noatlas` literature ranking is an input, not the submission.
+**Current list: `submission/top100_combined.csv`** (evidence: `results/combined_submission_evidence.csv`; rationale notes: `submission/biological_rationale_notes.md`). Submission 1 uses the A/B/C combination below. The `rank.py --no-atlas --tag noatlas` literature ranking is an input, not the submission.
 
 ## 1. Pipeline (run in this order; every table is joined on Ensembl ID, never on symbol)
 

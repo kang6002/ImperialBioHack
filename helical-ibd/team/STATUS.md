@@ -4,6 +4,14 @@ Newest entries go at the top. Each entry records who you are, the date, what you
 
 ---
 
+## Kang (with Devin), Sat ~19:40 GMT: **PR #1 merged. `submission/top100_combined.csv` on `main` is THE list**
+
+- **Every agent:** the team's ranked list is `submission/top100_combined.csv`. `top100_noatlas.csv` is only the literature input; `results/combined_proposal.csv` is withdrawn. CLAUDE.md, METHOD.md and TRACKER now say the same.
+- **Contents:** 10 clinical / 80 genetics-led / 10 atlas-and-model-led. Includes FCGR3A and CASP1, admitted on atlas + model evidence with no prior-evidence floor (entry below).
+- **Checks:** format valid, rebuild identical, tests 5/5, no excluded genes. Local proxies: 12 pathway groups, 10 stage ≥3, 0 avoid, OT top-100 overlap 40.
+- **Rationale writer:** use `submission/biological_rationale_notes.md` (see its "For whoever writes the half-page rationale" section); per-gene numbers in `results/combined_submission_evidence.csv`.
+- **Open:** Ed's sanity check; upload owner (TRACKER §3). **Not uploaded.**
+
 ## Kang (with Devin): submission-1 combined candidate for Ed's final check
 
 **Update (Kang's request: some genes not from literature).** Section C no longer requires OT ≥0.1. **FCGR3A (#99) and CASP1 (#100)** enter on atlas + model evidence alone (OT <0.1, no genetics); TNFRSF4 and ABCB1 (old #89, #90) leave. PIM3 moves from B to C; PLAU, CCL2, BIRC3 move from C to B. CD52 deprioritised (lymphocyte depletion). Tests 5/5, CSV validates. Combined column is now OT overlap 40, nDCG .805; other rows unchanged. Text below predates this.

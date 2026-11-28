@@ -2,6 +2,14 @@
 
 For the [combined list](top100_combined.csv), not the literature-only list. These are team notes, not the half-page submission text.
 
+## For whoever writes the half-page rationale
+
+- **The brief asks for** about half a page, judged on data use, model use, ranking logic, genes avoided and one example target (`../BRIEF.md`).
+- **Where each part is in these notes:** data use and model use → "What we checked"; ranking logic → "How the evidence earns a place" and "The atlas-led entry rule"; genes avoided → "Direction can veto"; example target → TL1A (with INHBA as the atlas-led contrast).
+- **Every number here was checked against** `../results/combined_submission_evidence.csv` and the files linked at the bottom. If the list is rebuilt, re-check ranks there before quoting them.
+- **Do not claim:** that the knockout or overexpression runs support any single gene; that Geneformer predicts drug response; that our Open Targets comparisons predict the hidden score.
+- **Existing half-page draft:** `rationale_draft.md` (has the pipeline flowchart). `rationale_v2_proposal.md` is older planning.
+
 ## Is the list ready?
 
 **Yes for submission 1, once Ed has done his sanity check.** What has been checked on the exact upload file:

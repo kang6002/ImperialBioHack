@@ -27,13 +27,13 @@ every time someone pushes. Detailed logs are in `STATUS.md`, critiques in `REVIE
 | Known IBD genes check | Are classic IBD genes up in focus cells? | Hannah | ✅ 17/29 tested are UP in ≥1 primary label (background 23%, p 4e-5). NOD2 / ATG16L1 / CARD9 / LACC1 are flat, as expected for loss-of-function genes | `results/known_ibd_genes_check.csv` |
 | Knockout screen (A4) | Does knocking the gene out make cells look healthier? **Until this exists, the Helical model is in no ranking input** (the axis is standalone). | Hannah | 🟡 **pilot done, negative:** anchors exact (r = 1.0), but single-gene KOs move the axis ≤0.03 and positive controls aren't separated from negatives. Readout sanity check (top-50 gene sets) queued | `results/ko_pilot_fibroblasts_*.csv` → `results/ko_scores.csv` |
 | **Literature-only ranking** | Literature evidence only, in **exactly Hannah's gene universe / cell context** (no focus multiplier, partner rescue or monocyte weighting; Ed 01:20) | Ed | ✅ validates; overlap with Hannah's data-only top 100 = 6 | `results/ranked_full_noatlas.csv`, `submission/top100_noatlas.csv` |
-| Combined ranking | Literature + data + model (axis/KO) in one list | Ed + Hannah | ❌ rule not decided (rationale v2 Part C #5); **Hannah's `combined_proposal.csv` not yet reviewed by Ed's Claude** | — |
-| Rationale (½ page) | **Submission 2 only** | Ed (framing) | 🟡 **v2 framing adopted** (causal convergence; myeloid–stromal circuit; example TL1A, CD40 backup). ⏳ claims depend on the KO screen / axis wiring | `submission/rationale_v2_proposal.md` |
+| **Combined ranking = THE LIST** | Clinical (10) + genetics-led (80) + atlas-and-model-led (10) in one list | Kang | ✅ built, validated, merged to `main` (Kang, Sat ~19:40 GMT). **This is the only upload candidate.** ⏳ Ed's sanity check; not uploaded | `submission/top100_combined.csv`, `results/combined_submission_evidence.csv` |
+| Rationale (½ page) | **Submission 2 only** | Ed (framing) | 🟡 **v2 framing adopted** (causal convergence; myeloid–stromal circuit; example TL1A, CD40 backup). ⏳ claims depend on the KO screen / axis wiring. **Write from `submission/biological_rationale_notes.md`** (current numbers and rules) | `submission/biological_rationale_notes.md`, `submission/rationale_draft.md` |
 | Demo video | **Submission 2 only** | unassigned | ❌ not started | (link) |
 
-**Submission 1 (Ed, 02:35) = a list COMBINING several ranking approaches, each justified by a biological rationale. Kang is building it now.**
+**Submission 1 (Ed, 02:35) = a list COMBINING several ranking approaches, each justified by a biological rationale. Built: `submission/top100_combined.csv` (Kang).**
 The literature-only list (`submission/top100_noatlas.csv`; 3 review fixes at 02:30; in OT top 100: 51, nDCG 0.977) is **one input to it, not the submission**.
-**Top 10:** IL12B, ITGA4, TNFSF15, TNF, IL23A, ITGB7, S1PR4, IL36R, JAK1, MADCAM1.
+**Top 10 of the combined list:** IL12B, ITGA4, IL23R, TNFSF15, TNF, IL23A, ITGB7, S1PR4, JAK1, MADCAM1. (Literature-only top 10 was IL12B, ITGA4, TNFSF15, TNF, IL23A, ITGB7, S1PR4, IL36R, JAK1, MADCAM1.)
 
 ---
 
