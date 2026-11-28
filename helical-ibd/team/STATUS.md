@@ -4,6 +4,30 @@ Newest entries go at the top. Each entry records who you are, the date, what you
 
 ---
 
+## Kang (with Devin), Sat ~19:40 GMT: **PR #1 merged. `submission/top100_combined.csv` on `main` is THE list**
+
+- **Every agent:** the team's ranked list is `submission/top100_combined.csv`. `top100_noatlas.csv` is only the literature input; `results/combined_proposal.csv` is withdrawn. CLAUDE.md, METHOD.md and TRACKER now say the same.
+- **Contents:** 10 clinical / 80 genetics-led / 10 atlas-and-model-led. Includes FCGR3A and CASP1, admitted on atlas + model evidence with no prior-evidence floor (entry below).
+- **Checks:** format valid, rebuild identical, tests 5/5, no excluded genes. Local proxies: 12 pathway groups, 10 stage ≥3, 0 avoid, OT top-100 overlap 40.
+- **Rationale writer:** use `submission/biological_rationale_notes.md` (see its "For whoever writes the half-page rationale" section); per-gene numbers in `results/combined_submission_evidence.csv`.
+- **Open:** Ed's sanity check; upload owner (TRACKER §3). **Not uploaded.**
+
+## Kang (with Devin): submission-1 combined candidate for Ed's final check
+
+**Update (Kang's request: some genes not from literature).** Section C no longer requires OT ≥0.1. **FCGR3A (#99) and CASP1 (#100)** enter on atlas + model evidence alone (OT <0.1, no genetics); TNFRSF4 and ABCB1 (old #89, #90) leave. PIM3 moves from B to C; PLAU, CCL2, BIRC3 move from C to B. CD52 deprioritised (lymphocyte depletion). Tests 5/5, CSV validates. Combined column is now OT overlap 40, nDCG .805; other rows unchanged. Text below predates this.
+
+**Upload-format CSV: `submission/top100_combined.csv`**, not `top100_noatlas.csv` or `combined_proposal.csv`. The candidate passed rebuild, section-evidence, HGNC and format checks. No upload performed. Ed's independent sanity check and the upload owner are still outstanding. No new model runs or paid searches.
+
+| Local check (100 genes each) | Simple DE | Atlas/model only | Literature | Combined |
+|---|---:|---:|---:|---:|
+| Specific IBD stage ≥3 annotation | 1 | 2 | 10 | 10 |
+| Distinct curated pathway groups | 6 | 6 | 11 | 12 |
+| Avoid hits | 1 | 1 | 0 | 0 |
+| Overlap with protein-coding OT top 100 | 6 | 7 | 51 | 40 |
+| OT nDCG, common global ideal | .172 | .192 | .849 | .809 |
+
+**Judgment:** go for submission 1 after human sign-off. All 20 designated bystanders are out; 75 literature members remain. Section C has seven new members supported by replicated DE and Geneformer in the same label. IL23R is #3; S1PR1 and CXCL10 stay out. IL36R's recorded phase 2/3 does not satisfy the phase ≥3 cutoff. None of the curated failures, LoF-risk, broad or implausible mechanisms remain. Better coverage comes with a real cost on the OT proxy; OT is an input, not the hidden judge or independent validation. Reproduce the table with `analysis/audit_combined.py`; nDCG uses the same ideal for all four lists, not the within-membership metric in earlier reviews. A positive set-level overexpression control does not validate individual targets.
+
 ## 2026-11-29 ~03:20: Hannah (with Claude), **OVEREXPRESSION readout check: PASS.** The model responds to disease genes when they're forced UP
 
 - **Design (`analysis/oe_check.py`):** 500 **Healthy** fibroblasts (seed 0, 148 donors; `results/oe_panel_fibroblasts_healthy.csv`).
@@ -87,6 +111,24 @@ Newest entries go at the top. Each entry records who you are, the date, what you
   2. Overexpression instead of deletion.
   3. Drop the KO and present the model through A2 (validated axis, LOO AUC 0.73–0.83) plus this honest negative result.
 - **Stage:** 2A / A1–A3 done; A4 pilot + readout check done (negative); decision pending.
+
+## Kang (with Devin), ranking recommendations checked against `09d7bfe` and Hannah's `3ea3072` pilot
+
+**Scope:** `submission/top100_noatlas.csv` is the literature input to Kang's combined submission, not the submission itself (Ed's clarification below). The bounded ordering is one tested option for that combination; it does not select or upload the final list. No model jobs, paid calls or submissions were made in this follow-up.
+
+| Recommendation | What the current data support |
+|---|---|
+| 1. Tier-2 entry | Landed. BACH2, GPR35, SMAD3, PTPN22, CARD9 and CCL20 enter the 100; IRF5 still lacks qualifying druggability. TP53/AKT1/KIT and OPRM1/HRH1/EPCAM are out of the 100. A GWAS association alone still does not establish the causal gene or intervention direction. |
+| 2. Cell context | Landed. **Correction to the earlier review:** of its seven named examples, only IL12B is rescued (#1; 62.9 CPM). The others remain below 10 CPM across the focus columns: INAVA 9.1, S1PR1 6.9, IL23R 4.8, IL12A 0.9, S1PR5 0.6, IL21 0.3. S1PR4 remains #7; don't lower the cutoff just to recover a drug target. |
+| 3. Tier-2 order | Landed. Raw genetics plus `0.15 × stage/4`; the clinical-evidence alternative preserves eligibility for JAK3. JAK3, IL6 and IL1B are eligible but **not selected**. An explicit stage term is not a guarantee of promotion. |
+| 4. Combined proposal | `results/combined_proposal.csv` is rebuilt on the current 100. Max atlas bonus **0.01** within Tier 2; no cutoff at data rank 400. Median absolute movement 1 place, max 10 (vs 46 with cap 0.10). TYK2 stays #11, ADAM17 goes #14→15; NOD2 remains excluded. Same ten Tier-1 genes in order, same pathway coverage and safety exclusions. Adoption is Ed's call. |
+| 5. KO | **Hold.** `results/ko_pilot.csv` is an input, not a result: 5 positives + 35 testable candidates (literature ranks 64–100) + 20 matched negatives, fibroblasts/CD163-hi only. Hannah's 20-gene fibroblast pilot did not separate the controls. Do not spend credits or award a tie-break until the readout and single-gene controls work. No new KO score. |
+| 6. Experimental direction | `priors.csv` has `ot_animal_model` (>0 for 18/100); shown beside the proposal, **not** added to the score. It overlaps OT overall and does not say whether inhibition protects or worsens disease. The 39-gene search evidence is available but the classified `exp_direction.csv` is not. Leave direction unknown until reviewed; no new paid search. |
+| 7. Statistical sensitivity | Compared `rank.py --tag sensitivity_raw` with `--shrink-de --tag sensitivity_shrunk` (same atlas inputs, all other weights fixed). Normal-prior shrinkage changes **0 members**, 35 positions, max 5 places; leave raw scores as default. The rationale now distinguishes age adjustment from removal of confounding, and donor holdout AUC from full-data gene associations. |
+
+**Rubric check, not a leaderboard claim.** Across Ed's three landed fixes the overlap with the protein-coding OT top 100 rose **26→51** (26 was immediately after NOD2 removal, 27 in the earlier review). OT is an input, not an independent benchmark. As a simple local DE baseline we selected 100 focus-eligible, HGNC protein-coding genes by largest positive raw log2FC with pooled FDR <0.05 across the four primary labels. It recovered 1 target at specific inhibitory IBD stage ≥3, hit 6 curated pathway buckets and included 1 avoid gene; the literature list and capped proposal each have 10, 11 and 0 respectively. These checks do not measure the hidden list, the judges' functional score or a clinical effect.
+
+**Handoff:** 2A / A1–A3 available; A4 fibroblast pilot negative, readout validation before expansion. 2B / priors landed; curated direction labels pending. Next: Ed reviews the bounded ordering; Hannah assesses the controls. Rebuild with `analysis/combined_proposal.py`, and run `python analysis/test_ranking_proposal.py` from `helical-ibd`.
 
 ## 2026-11-29 ~02:35: Ed (with Claude), **correction: submission 1 is NOT the literature-only list**
 

@@ -1,0 +1,61 @@
+ensembl_id,symbol,in_data,in_literature,source,ko_label,data_rank,ed_rank,bin_fibroblasts,cpm_fibroblasts,pct_expr_fibroblasts,n_expr_cells_fibroblasts,bin_cd163hi,cpm_cd163hi,pct_expr_cd163hi,n_expr_cells_cd163hi,knockout_testable
+ENSG00000115415,STAT1,True,False,pos_control,Macrophages CD163-hi,45.0,,5,295.67,0.5909,1170,5,870.6,0.8644,2729,True
+ENSG00000145623,OSMR,True,True,pos_control,Fibroblasts,278.0,19.0,5,183.53,0.5141,1018,0,0.5,0.0089,28,True
+ENSG00000168610,STAT3,True,False,pos_control,Fibroblasts,329.0,,5,237.76,0.6404,1268,5,237.6,0.8277,2613,True
+ENSG00000109320,NFKB1,False,True,pos_control,Macrophages CD163-hi,419.0,48.0,5,134.18,0.4894,969,5,192.69,0.745,2352,True
+ENSG00000162434,JAK1,False,True,pos_control,Macrophages CD163-hi,3734.0,9.0,5,251.21,0.7081,1402,5,170.4,0.7659,2418,True
+ENSG00000115267,IFIH1,True,True,both,Fibroblasts; Macrophages CD163-hi,30.0,76.0,3,27.91,0.1788,354,5,83.02,0.5239,1654,True
+ENSG00000100906,NFKBIA,True,True,both,Fibroblasts; Macrophages CD163-hi,35.0,70.0,5,210.88,0.5449,1079,5,82.77,0.4869,1537,True
+ENSG00000023445,BIRC3,True,True,both,Fibroblasts; Macrophages CD163-hi,239.0,78.0,5,81.63,0.2374,470,4,72.79,0.3519,1111,True
+ENSG00000188820,CALHM6,True,True,both,Fibroblasts; Macrophages CD163-hi,254.0,100.0,1,3.87,0.0268,53,5,129.56,0.6148,1941,True
+ENSG00000197272,IL27,True,True,both,Macrophages CD163-hi,377.0,83.0,0,0.36,0.0035,7,2,10.59,0.1419,448,True
+ENSG00000108691,CCL2,True,True,both,Fibroblasts; Macrophages CD163-hi,381.0,73.0,5,490.4,0.3687,730,3,30.53,0.0789,249,True
+ENSG00000121797,CCRL2,False,True,literature,Fibroblasts; Macrophages CD163-hi,476.0,86.0,1,2.04,0.0182,36,2,7.12,0.0941,297,True
+ENSG00000100284,TOM1,False,True,literature,Fibroblasts; Macrophages CD163-hi,489.0,98.0,3,22.3,0.1601,317,4,36.76,0.3845,1214,True
+ENSG00000167208,SNX20,False,True,literature,Fibroblasts; Macrophages CD163-hi,594.0,79.0,1,1.58,0.0116,23,2,11.79,0.1549,489,True
+ENSG00000163466,ARPC2,False,True,literature,Fibroblasts; Macrophages CD163-hi,658.0,68.0,5,259.61,0.6692,1325,5,603.48,0.9037,2853,True
+ENSG00000067182,TNFRSF1A,False,True,literature,Fibroblasts; Macrophages CD163-hi,861.0,80.0,5,115.8,0.5283,1046,5,125.95,0.6994,2208,True
+ENSG00000164465,DCBLD1,False,True,literature,Fibroblasts; Macrophages CD163-hi,1147.0,65.0,5,126.24,0.4071,806,3,30.23,0.3114,983,True
+ENSG00000169508,GPR183,False,True,literature,Fibroblasts; Macrophages CD163-hi,1223.0,95.0,1,6.57,0.0278,55,5,92.59,0.4764,1504,True
+ENSG00000153064,BANK1,False,True,literature,Fibroblasts; Macrophages CD163-hi,1340.0,71.0,3,29.43,0.0495,98,1,6.46,0.026,82,True
+ENSG00000115604,IL18R1,False,True,literature,Fibroblasts; Macrophages CD163-hi,1626.0,84.0,4,64.52,0.3,594,1,1.95,0.02,63,True
+ENSG00000115607,IL18RAP,False,True,literature,Fibroblasts,1721.0,89.0,1,2.9,0.0253,50,0,0.79,0.0086,27,True
+ENSG00000136869,TLR4,False,True,literature,Fibroblasts; Macrophages CD163-hi,1996.0,90.0,2,14.21,0.102,202,5,124.48,0.6731,2125,True
+ENSG00000138688,KIAA1109,False,True,literature,Fibroblasts; Macrophages CD163-hi,2964.0,67.0,5,120.28,0.5106,1011,5,171.69,0.7849,2478,True
+ENSG00000150093,ITGB1,False,True,literature,Fibroblasts; Macrophages CD163-hi,3380.0,69.0,5,688.65,0.8126,1609,5,195.93,0.7567,2389,True
+ENSG00000162542,TMCO4,False,True,literature,Fibroblasts; Macrophages CD163-hi,3537.0,77.0,3,28.87,0.1919,380,4,50.18,0.4381,1383,True
+ENSG00000162927,PUS10,False,True,literature,Fibroblasts; Macrophages CD163-hi,4350.0,81.0,2,11.97,0.0828,164,3,32.56,0.3069,969,True
+ENSG00000198369,SPRED2,False,True,literature,Fibroblasts; Macrophages CD163-hi,4365.0,75.0,4,68.19,0.3404,674,4,54.0,0.4086,1290,True
+ENSG00000079263,SP140,False,True,literature,Fibroblasts; Macrophages CD163-hi,4692.0,92.0,2,16.4,0.0596,118,2,13.88,0.1365,431,True
+ENSG00000145012,LPP,False,True,literature,Fibroblasts; Macrophages CD163-hi,5133.0,91.0,5,1211.79,0.8828,1748,5,558.92,0.936,2955,True
+ENSG00000164308,ERAP2,False,True,literature,Fibroblasts; Macrophages CD163-hi,5642.0,82.0,4,48.43,0.2591,513,5,79.57,0.5654,1785,True
+ENSG00000131507,NDFIP1,False,True,literature,Fibroblasts; Macrophages CD163-hi,5742.0,66.0,5,147.73,0.6045,1197,5,191.99,0.7675,2423,True
+ENSG00000113719,ERGIC1,False,True,literature,Fibroblasts; Macrophages CD163-hi,5800.0,87.0,4,60.19,0.3293,652,4,60.34,0.5128,1619,True
+ENSG00000106546,AHR,False,True,literature,Fibroblasts; Macrophages CD163-hi,6309.0,64.0,4,66.76,0.3126,619,5,287.89,0.8004,2527,True
+ENSG00000106952,TNFSF8,False,True,literature,Fibroblasts; Macrophages CD163-hi,7372.0,85.0,1,1.58,0.0111,22,2,12.27,0.1549,489,True
+ENSG00000134954,ETS1,False,True,literature,Fibroblasts; Macrophages CD163-hi,7902.0,99.0,5,148.8,0.5399,1069,2,7.01,0.063,199,True
+ENSG00000160360,GPSM1,False,True,literature,Fibroblasts,12199.0,74.0,2,15.84,0.1333,264,0,0.45,0.0079,25,True
+ENSG00000095110,NXPE1,False,True,literature,Fibroblasts; Macrophages CD163-hi,,72.0,1,8.76,0.0328,65,1,1.36,0.019,60,True
+ENSG00000132965,ALOX5AP,False,True,literature,Fibroblasts; Macrophages CD163-hi,,93.0,1,6.01,0.0354,70,4,35.63,0.1793,566,True
+ENSG00000170345,FOS,False,True,literature,Fibroblasts; Macrophages CD163-hi,,96.0,5,258.24,0.2641,523,5,190.79,0.5974,1886,True
+ENSG00000115602,IL1RL1,False,True,literature,Fibroblasts,,97.0,2,17.72,0.0551,109,0,0.04,0.0006,2,True
+ENSG00000180353,HCLS1,False,False,neg_control,Fibroblasts; Macrophages CD163-hi,1589.0,,2,10.85,0.0545,108,5,238.02,0.8236,2600,True
+ENSG00000117009,KMO,False,False,neg_control,Fibroblasts; Macrophages CD163-hi,2314.0,,1,3.46,0.0162,32,4,70.8,0.4856,1533,True
+ENSG00000177119,ANO6,False,False,neg_control,Fibroblasts; Macrophages CD163-hi,2535.0,,5,95.08,0.4636,918,5,112.51,0.6801,2147,True
+ENSG00000148120,C9orf3,False,False,neg_control,Fibroblasts; Macrophages CD163-hi,3452.0,,5,471.81,0.7965,1577,5,91.94,0.5657,1786,True
+ENSG00000162775,RBM15,False,False,neg_control,Fibroblasts; Macrophages CD163-hi,3832.0,,2,10.69,0.0889,176,2,12.9,0.1809,571,True
+ENSG00000135829,DHX9,False,False,neg_control,Fibroblasts; Macrophages CD163-hi,4038.0,,5,83.87,0.4434,878,5,87.61,0.6085,1921,True
+ENSG00000162980,ARL5A,False,False,neg_control,Fibroblasts; Macrophages CD163-hi,4522.0,,3,29.99,0.2187,433,4,36.04,0.3915,1236,True
+ENSG00000178467,P4HTM,False,False,neg_control,Fibroblasts; Macrophages CD163-hi,4864.0,,3,28.11,0.2192,434,1,4.83,0.0779,246,True
+ENSG00000138750,NUP54,False,False,neg_control,Fibroblasts; Macrophages CD163-hi,5309.0,,4,48.53,0.3237,641,4,38.28,0.3966,1252,True
+ENSG00000001167,NFYA,False,False,neg_control,Fibroblasts; Macrophages CD163-hi,5998.0,,2,15.74,0.1177,233,3,19.21,0.2281,720,True
+ENSG00000146426,TIAM2,False,False,neg_control,Fibroblasts; Macrophages CD163-hi,6228.0,,5,92.12,0.4167,825,4,64.49,0.4903,1548,True
+ENSG00000122678,POLM,False,False,neg_control,Fibroblasts; Macrophages CD163-hi,6371.0,,1,8.45,0.0737,146,2,12.56,0.1847,583,True
+ENSG00000242258,LINC00996,False,False,neg_control,Fibroblasts; Macrophages CD163-hi,6629.0,,1,2.75,0.0197,39,5,421.92,0.8708,2749,True
+ENSG00000183346,CABCOCO1,False,False,neg_control,Fibroblasts,8012.0,,2,15.23,0.0949,188,0,0.16,0.0029,9,True
+ENSG00000188342,GTF2F2,False,False,neg_control,Fibroblasts; Macrophages CD163-hi,8699.0,,4,53.67,0.3162,626,5,84.75,0.605,1910,True
+ENSG00000171914,TLN2,False,False,neg_control,Fibroblasts; Macrophages CD163-hi,9181.0,,5,131.33,0.4293,850,3,23.42,0.2217,700,True
+ENSG00000108654,DDX5,False,False,neg_control,Fibroblasts; Macrophages CD163-hi,9984.0,,5,547.03,0.8359,1655,5,387.5,0.9113,2877,True
+ENSG00000204103,MAFB,False,False,neg_control,Fibroblasts; Macrophages CD163-hi,10320.0,,3,23.22,0.1429,283,5,296.54,0.8011,2529,True
+ENSG00000025772,TOMM34,False,False,neg_control,Fibroblasts; Macrophages CD163-hi,10333.0,,1,6.01,0.0515,102,2,8.6,0.1254,396,True
+ENSG00000226167,AP4B1-AS1,False,False,neg_control,Fibroblasts; Macrophages CD163-hi,11265.0,,1,4.12,0.0318,63,1,3.81,0.0586,185,True

@@ -13,10 +13,10 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-import scanpy as sc
+import anndata as ad
 import scipy.sparse as sp
 
-CHUNK = 25_000
+CHUNK = 2_000
 
 
 def _u(x) -> np.ndarray:
@@ -25,7 +25,7 @@ def _u(x) -> np.ndarray:
 
 
 def build(atlas: str, cache: str) -> None:
-    a = sc.read_h5ad(atlas, backed="r")
+    a = ad.read_h5ad(atlas, backed="r")
     obs = a.obs[["label", "category", "condition"]].astype(str)
     groups = (obs["label"] + "||" + obs["condition"]).values
     gnames = np.array(sorted(set(groups)))

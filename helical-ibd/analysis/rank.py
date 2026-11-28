@@ -37,7 +37,7 @@ def atlas_sym2ens():
     return dict(zip(idx, ens))
 
 
-def de_score(s2e):
+def de_score(s2e, shrink=False):
     """Per gene: best up-regulation in inflamed vs healthy across the primary focus-cell DE tests (0-1)."""
     rows = []
     for lab in PRIMARY_DE:
@@ -48,9 +48,14 @@ def de_score(s2e):
         if "ensembl_id" not in d:  # old symbol-keyed format
             d["ensembl_id"] = d.gene.map(s2e)
         up = d[(d.log2FC > 0) & (d.padj < 0.05)].copy()
-        sig = np.clip(-np.log10(up.padj.clip(lower=1e-30)) / 10, 0, 1)
-        # unshrunk log2FC is inflated for barely-expressed genes (e.g. neuronal genes in macrophages): weight by expression
-        eff = np.clip(up.log2FC / 2, 0, 1) * np.clip(np.log10(up.baseMean + 1), 0, 1)
+        lfc = up.log2FC
+        if shrink:
+            # Normal likelihood with reported Wald SE and a fixed N(0, 1) prior on log2FC;
+            # sensitivity only, not a PyDESeq2/apeglm refit.
+            if not (np.isfinite(up.lfcSE) & (up.lfcSE >= 0)).all():
+                raise ValueError(f"shrinkage requires finite non-negative lfcSE: {lab}")
+            lfc = lfc / (1 + up.lfcSE ** 2)
+        eff = np.clip(lfc / 2, 0, 1) * np.clip(np.log10(up.baseMean + 1), 0, 1)
         # replication: full credit if same sign + p<0.1 in both cohorts; half credit if one cohort couldn't test the
         # gene (per-cohort gene filtering leaves NaN) but the other cohort replicates it
         rep = up.replicated.fillna(False).astype(float)
@@ -141,6 +146,18 @@ def rnorm(x):
     return x.rank(pct=True).where(x > 0, 0.0)
 
 
+def tractability(p, stage):
+    clinical = p.drug_sm_clinical.notna() | p.drug_ab_clinical.notna()
+    predicted = p.drug_sm_predictive_n.fillna(0) + p.drug_ab_predictive_n.fillna(0) > 0
+    return np.select([p.drug_has_approved_drug.eq(True) | (stage >= 4), clinical | (stage >= 2),
+                      predicted, p.drug_gene_type.isna()], [1., .8, .3, .2], 0.)
+
+
+def core_metabolism(symbols):
+    return symbols.fillna("").str.match(
+        r"^(NDUF|ATP5|COX\d|UQCR|SDH[ABCD]|MRP[LS]|RPL|RPS|EIF\d|PSM[ABCD]|GART|ALAS|IDH[123]|GPD[12]|PGK|ENO\d|LDH[AB]|TPI1|GAPDH|POL[ADE]\d|PRIM\d|RRM\d|TYMS|DHFR)")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--lof", choices=["penalise", "exclude"], default="penalise")
@@ -150,21 +167,24 @@ def main():
     ap.add_argument("--n12", type=int, default=75, help="max Tier 1 + Tier 2 genes in the top 100")
     ap.add_argument("--cap", type=int, default=10, help="max genes per pathway bucket (Tiers 2-3)")
     ap.add_argument("--tag", default="")
+    ap.add_argument("--shrink-de", action="store_true", help="sensitivity run: shrink DE scoring LFCs using Wald SEs")
     ap.add_argument("--no-atlas", action="store_true",
                     help="ignore our atlas analysis (Hannah's DE + markers): priors only, for comparison")
     a = ap.parse_args()
+    if a.shrink_de and (a.no_atlas or not a.tag or a.tag == "noatlas"):
+        ap.error("--shrink-de needs atlas scoring and a separate output --tag")
 
     p = pd.read_csv(RES / "priors.csv", low_memory=False).drop_duplicates("ensembl_id").set_index("ensembl_id")
-    s2e = atlas_sym2ens()
     if a.no_atlas:
         for c in ("de_score", "marker_score"):
             p[c] = np.nan
         for c in ("de_best_label", "de_log2FC", "de_padj", "de_replicated", "marker_label"):
             p[c] = np.nan
     else:
-        p = p.join(de_score(s2e), how="left").join(marker_score(s2e), how="left")
+        s2e = atlas_sym2ens()
+        p = p.join(de_score(s2e, shrink=a.shrink_de), how="left").join(marker_score(s2e), how="left")
     for name, col in (("ko_scores.csv", "ko_score"), ("axis_scores.csv", "axis_score")):
-        s = optional(name)
+        s = None if a.no_atlas else optional(name)
         p[col] = s.reindex(p.index) if s is not None else np.nan
     num = ["genetics_score", "ot_overall", "ot_clinical", "de_score", "marker_score", "ko_score", "axis_score"]
     p[num] = p[num].fillna(0.0)
@@ -179,12 +199,7 @@ def main():
     recent = p.clinical_sources.fillna("").str.contains("recent", case=False)
 
     # graded druggability
-    has_clin_tract = p.drug_sm_clinical.notna() | p.drug_ab_clinical.notna()
-    pred = (p.drug_sm_predictive_n.fillna(0) + p.drug_ab_predictive_n.fillna(0)) > 0
-    p["drug_score"] = np.select(
-        [p.drug_has_approved_drug.fillna(False).astype(bool) | (p.stage >= 4), has_clin_tract | (p.stage >= 2), pred,
-         p.drug_gene_type.isna()],
-        [1.0, 0.8, 0.3, 0.2], 0.0)
+    p["drug_score"] = tractability(p, p.stage)
     p["data_support"] = np.maximum.reduce([p.de_score, 0.8 * p.marker_score, p.ko_score.clip(0, 1), p.axis_score.clip(0, 1)])
     # Ed (01:20): the literature list must use the SAME cell-type context as Hannah's data_only_rank.py, so that the only
     # difference between the two lists is literature vs analysis. Gene universe = exactly Hannah's (genes detected in >=5% of
@@ -204,8 +219,7 @@ def main():
     ess = p.drug_frac_dependent_lines.fillna(0)
     # core respiration / housekeeping metabolism: rises with immune activation, "druggable" only via unrelated drugs
     # (metformin, antifolates), not credible IBD targets
-    core = p.hgnc_symbol.fillna("").str.match(
-        r"^(NDUF|ATP5|COX\d|UQCR|SDH[ABCD]|MRP[LS]|RPL|RPS|EIF\d|PSM[ABCD]|GART|ALAS|IDH[123]|GPD[12]|PGK|ENO\d|LDH[AB]|TPI1|GAPDH|POL[ADE]\d|PRIM\d|RRM\d|TYMS|DHFR)")
+    core = core_metabolism(p.hgnc_symbol)
     p["core_metabolism"] = core
     protein = p.locus_group.eq("protein-coding gene") & p.hgnc_symbol.notna()
     base_ok = p.in_hannah_universe & protein & ~p.avoid & ~agon_only & ~p.agonist_idea & ~core & (ess < 0.9)  # agonist ideas go in the rationale, not the list

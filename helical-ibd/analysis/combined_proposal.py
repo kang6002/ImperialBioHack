@@ -1,16 +1,6 @@
-"""Hannah's PROPOSAL for combining the literature list with the atlas data. Not a submission: it writes only
-results/combined_proposal.csv and never touches rank.py, priors or submission/. Adopting it is Ed's call.
+"""Optional combined ordering of the literature top 100. Never writes to submission/.
 
-Block 1  Ed's Tier 1 in Ed's top 100 (approved / phase-3 IBD targets), unchanged and in Ed's order. These are the genes most
-         likely on the hidden list, and expression data can't see most of them (drugs act on the protein, not its level).
-Block 2  "Double-supported": in Ed's top 100 AND in the data-only top N_DATA (atlas + model evidence), excluding
-         clinical_failure / avoid / broad_mechanism. In Ed's order, data rank as tiebreak.
-Block 3  The rest of Ed's top 100, in Ed's order (the clinical failures keep their penalised positions here).
-(Block 4, data-only novel druggable genes, is deferred until a druggability column exists for the data list.)
-
-The membership is identical to Ed's top 100; only the order changes.
-
-Usage: python analysis/combined_proposal.py [--res results] [--ed-ranking results/ranked_full_noatlas.csv] [--n-data 400]
+Usage (from helical-ibd): python analysis/combined_proposal.py
 """
 import argparse
 from pathlib import Path
@@ -18,46 +8,48 @@ from pathlib import Path
 import pandas as pd
 
 
+DEFAULT_CAP = 0.01
+
+
+def propose(ed, data, priors, cap=DEFAULT_CAP):
+    if not 0 <= cap <= 0.10:
+        raise ValueError("bonus cap must be between 0 and 0.10")
+    top = ed[ed["rank"].between(1, 100)].copy()
+    if sorted(top["rank"]) != list(range(1, 101)) or top.ensembl_id.duplicated().any():
+        raise ValueError("expected the current 100 distinct ranked literature targets")
+    if top.data_support.ne(0).any():
+        raise ValueError("use the literature-only ranking to avoid counting atlas support twice")
+
+    top = top.merge(data[["ensembl_id", "data_rank", "combined_score", "best_label"]],
+                    on="ensembl_id", how="left", validate="one_to_one")
+    top = top.merge(priors[["ensembl_id", "ot_animal_model"]], on="ensembl_id", how="left", validate="one_to_one")
+    # data_only_rank sums three positive-component percentiles; no measurement gives no bonus.
+    support = top.combined_score.fillna(0)
+    if not support.between(0, 3).all():
+        raise ValueError("unexpected scale for the sum of three atlas components")
+    can_promote = top.tier.eq(2) & ~top[["clinical_failure", "lof_risk", "broad_mechanism"]].any(axis=1)
+    top["atlas_bonus"] = (cap * support / 3 * top.penalty).where(can_promote, 0.)
+    top["proposal_score"] = top.score + top.atlas_bonus
+    top["proposal_rank"] = top["rank"].astype(int)
+    t2 = top[top.tier.eq(2)].sort_values(["proposal_score", "rank"], ascending=[False, True])
+    top.loc[t2.index, "proposal_rank"] = sorted(t2["rank"].astype(int))
+    return top.sort_values("proposal_rank").rename(columns={"hgnc_symbol": "gene", "rank": "ed_rank"})[
+        ["proposal_rank", "gene", "ensembl_id", "ed_rank", "tier", "score", "atlas_bonus", "proposal_score",
+         "data_rank", "combined_score", "best_label", "ot_animal_model"]]
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--res", default="results")
-    ap.add_argument("--ed-ranking", default="results/ranked_full_noatlas.csv")
-    ap.add_argument("--n-data", type=int, default=400)
+    ap.add_argument("--res", type=Path, default=Path("results"))
+    ap.add_argument("--ed-ranking", type=Path, help="defaults to ranked_full_noatlas.csv under --res")
+    ap.add_argument("--bonus-cap", type=float, default=DEFAULT_CAP)
     a = ap.parse_args()
-    R = Path(a.res)
-
-    ed = pd.read_csv(a.ed_ranking).drop_duplicates("ensembl_id")
-    top = ed[ed["rank"] <= 100].copy()
-    d = pd.read_csv(R / "data_only_rank.csv")[["ensembl_id", "data_rank", "combined_score", "best_label"]]
-    top = top.merge(d, on="ensembl_id", how="left")
-    flag = lambda c: top[c].fillna(False).astype(bool) if c in top else pd.Series(False, index=top.index)
-    bad = flag("clinical_failure") | flag("avoid") | flag("broad_mechanism")
-
-    b1 = top.tier.eq(1)
-    b2 = ~b1 & (top.data_rank <= a.n_data) & ~bad
-    top["block"] = 3
-    top.loc[b2, "block"] = 2
-    top.loc[b1, "block"] = 1
-    top["reason"] = "Ed Tier 1 (clinical-stage target)"
-    top.loc[b2, "reason"] = f"in Ed top 100 AND data top {a.n_data}"
-    top.loc[top.block.eq(3), "reason"] = "Ed top 100"
-    top.loc[top.block.eq(3) & bad & (top.data_rank <= a.n_data),
-            "reason"] = f"data top {a.n_data} but clinical failure / avoid: not promoted"
-    top = top.sort_values(["block", "rank", "data_rank"]).reset_index(drop=True)
-    top.insert(0, "proposal_rank", range(1, len(top) + 1))
-    out = top.rename(columns={"rank": "ed_rank", "hgnc_symbol": "gene"})[
-        ["proposal_rank", "gene", "ensembl_id", "block", "ed_rank", "data_rank", "tier", "reason", "combined_score",
-         "best_label"]]
-    out.to_csv(R / "combined_proposal.csv", index=False)
-
-    print(f"wrote {R/'combined_proposal.csv'}: {len(out)} genes; blocks {out.block.value_counts().sort_index().to_dict()}")
-    for b in (1, 2):
-        print(f"  block {b}: " + ", ".join(f"{g} ({e:.0f}->{p})" for g, e, p in
-                                           out.loc[out.block == b, ["gene", "ed_rank", "proposal_rank"]].values))
-    print("  not promoted (clinical failure / avoid):", ", ".join(out.loc[out.reason.str.startswith("data top"), "gene"]))
-    mv = (out.ed_rank - out.proposal_rank)
-    print(f"  moved: {int((mv != 0).sum())} genes; biggest drops: " +
-          ", ".join(f"{g} {e:.0f}->{p}" for g, e, p in out.loc[mv.nsmallest(5).index, ["gene", "ed_rank", "proposal_rank"]].values))
+    out = propose(pd.read_csv(a.ed_ranking or a.res / "ranked_full_noatlas.csv"),
+                  pd.read_csv(a.res / "data_only_rank.csv"),
+                  pd.read_csv(a.res / "priors.csv", usecols=["ensembl_id", "ot_animal_model"]), a.bonus_cap)
+    filename = "combined_proposal.csv" if a.bonus_cap == DEFAULT_CAP else f"combined_proposal_cap_{a.bonus_cap}.csv"
+    out.to_csv(a.res / filename, index=False)
+    print(f"{filename}: {len(out)} targets; {(out.ed_rank != out.proposal_rank).sum()} changed positions")
 
 
 if __name__ == "__main__":

@@ -6,6 +6,17 @@ Amass rules), `helical-ibd/team/STATUS.md`, and `helical-ibd/team/TRACKER.md`. F
 `helical-ibd/WORKFLOW.md`. **Agents in long-running sessions: re-read these files after every `git pull`.** CLAUDE.md is only loaded at startup.
 **If you change a ranking rule in code, update METHOD.md in the same commit.**
 
+## CURRENT SUBMISSION LIST (Kang, Sat ~19:40 GMT): read this first
+
+- **The team's ranked list is `helical-ibd/submission/top100_combined.csv`.** It is the only upload candidate. Do not upload or cite
+  `top100_noatlas.csv` (literature-only input) or `results/combined_proposal.csv` (withdrawn).
+- **Per-gene evidence** (section, reason, DE, Geneformer, scores): `helical-ibd/results/combined_submission_evidence.csv`.
+- **Rebuild:** `python analysis/combined_submission.py` from `helical-ibd`; rules are in `METHOD.md` §2. Check with
+  `python analysis/test_ranking_proposal.py` and `python analysis/validate_submission.py submission/top100_combined.csv`.
+- **Writing the rationale:** start from `helical-ibd/submission/biological_rationale_notes.md` (checked numbers, the entry rules, the worked
+  examples and what we cannot claim). `rationale_draft.md` is the half-page draft; `rationale_v2_proposal.md` is older planning.
+- **Not uploaded yet.** Upload owner is still open (TRACKER §3).
+
 ## Reviewing the plans
 
 There are two plans for the same pipeline, written by different teammates:

@@ -18,7 +18,9 @@ Expression bins (per label, CD_inflamed cells, from data/label_profiles.npz):
   1-5 = quintile of log CPM among universe genes detected in >= 1% of that label's CD_inflamed cells
 
 Output: results/ko_candidates.csv
-Usage: python analysis/ko_candidates.py [--res results] [--ed-ranking <path to ranked_full_noatlas.csv>]
+Usage: python analysis/ko_candidates.py [--pilot] [--res results] [--ed-ranking <path to ranked_full_noatlas.csv>]
+--pilot writes ko_pilot.csv instead: 5 positives, 35 testable Tier-2 genes nearest the cut from inside the
+current top 100, and 20 matched negatives. It does not run a model or write ranking scores.
 """
 from __future__ import annotations
 
@@ -44,6 +46,7 @@ def main():
     ap.add_argument("--ed-ranking", default="results/ranked_full_noatlas.csv")
     ap.add_argument("--atlas", default="data/IBDverse_TI_atlas_300k_cells.h5ad")
     ap.add_argument("--profiles", default="data/label_profiles.npz")
+    ap.add_argument("--pilot", action="store_true")
     a = ap.parse_args()
     R = Path(a.res)
 
@@ -72,21 +75,34 @@ def main():
     s2e = pd.Series(sym.index, index=sym.values)
     pos_ids = pd.Index([s2e[g] for g in POS])
 
-    C = pd.DataFrame(index=data_ids.union(lit_ids).union(pos_ids))
+    candidates = data_ids.union(lit_ids)
+    amb = d["ambient_suspect_labels"].fillna("")
+    testable = (bins.bin_fibroblasts > 0) | (bins.bin_cd163hi > 0)
+    if a.pilot:
+        ok = (ed.tier.eq(2) & ed.index.isin(lit_ids) & ~ed.index.isin(pos_ids)
+              & ~ed[["clinical_failure", "lof_risk", "broad_mechanism"]].any(axis=1)
+              & ed.index.isin(testable[testable].index)
+              & ~amb.reindex(ed.index).fillna("").str.contains("Fibroblasts|CD163-hi"))
+        candidates = ed[ok].sort_values("rank", ascending=False).head(35).index
+        if len(candidates) < 35:
+            raise ValueError("not enough testable near-cut candidates for the pilot")
+    C = pd.DataFrame(index=candidates.union(pos_ids))
     C["in_data"], C["in_literature"] = C.index.isin(data_ids), C.index.isin(lit_ids)
     C["source"] = np.select([C.index.isin(pos_ids), C.in_data & C.in_literature, C.in_literature], ["pos_control", "both", "literature"], "data")
     C["ko_label"] = [POS.get(sym[g], "Fibroblasts; Macrophages CD163-hi") for g in C.index]
 
     # negative controls: match the candidates' joint (fibro bin, CD163-hi bin) distribution
-    amb = d["ambient_suspect_labels"].fillna("")
-    pool = universe.difference(C.index)
+    pool = universe.difference(data_ids.union(lit_ids).union(pos_ids))
+    if a.pilot:
+        pool = pool.intersection(testable[testable].index).difference(ed.index)
     pool = pool[~amb.reindex(pool).str.contains("Fibroblasts|CD163-hi").values]
     key = lambda ids: list(zip(bins.loc[ids, "bin_fibroblasts"], bins.loc[ids, "bin_cd163hi"]))
     cand_ids = C.index[C.source != "pos_control"]
     target = pd.Series(key(cand_ids)).value_counts()
-    quota = target / target.sum() * N_NEG
+    n_neg = 20 if a.pilot else N_NEG
+    quota = target / target.sum() * n_neg
     alloc = np.floor(quota).astype(int)
-    alloc[(quota - alloc).sort_values(ascending=False).index[: N_NEG - alloc.sum()]] += 1
+    alloc[(quota - alloc).sort_values(ascending=False).index[: n_neg - alloc.sum()]] += 1
     pool_keys = pd.Series(key(pool), index=pool)
     rng = np.random.default_rng(SEED)
     neg, short = [], 0
@@ -112,9 +128,15 @@ def main():
     out["knockout_testable"] = (out.bin_fibroblasts > 0) | (out.bin_cd163hi > 0)
     order = {"pos_control": 0, "both": 1, "literature": 2, "data": 3, "neg_control": 4}
     out = out.sort_values(["source", "data_rank", "ed_rank"], key=lambda s: s.map(order) if s.name == "source" else s)
-    out.to_csv(R / "ko_candidates.csv")
+    if a.pilot:
+        out["ko_label"] = [POS.get(row.symbol) or "; ".join(lab for lab, k in KO_LABELS.items() if row[f"bin_{k}"] > 0)
+                           for _, row in out.iterrows()]
+        if len(out) != 60 or not out.index.is_unique or not out.knockout_testable.all():
+            raise ValueError("incomplete pilot panel")
+    path = R / ("ko_pilot.csv" if a.pilot else "ko_candidates.csv")
+    out.to_csv(path)
 
-    print(f"wrote {R/'ko_candidates.csv'}: {len(out)} genes")
+    print(f"wrote {path}: {len(out)} genes")
     print("genes per source:", out.source.value_counts().reindex(list(order)).to_dict())
     print("not testable (detected in <1% of CD_inflamed cells in BOTH KO labels):",
           out[~out.knockout_testable].groupby("source").size().to_dict())
