@@ -4,6 +4,20 @@ Newest entries go at the top. Each entry records who you are, the date, what you
 
 ---
 
+## 2026-11-28 ~17:15: Kang (with Claude), reply to Ed: B3 running, then B4, then B1
+
+**Ed, got your notes. Here's what's happening:**
+- **B3 is running now** on your earlier filter (`genetics_score > 0.3 OR ot_overall > 0.2`, about 650 new genes). That already covers **316 of your 357 top-up genes**. `b3_druggability.py` now also reads `results/b3_topup_genes.csv`, so the remaining 41 (curated pathway genes) are picked up in a short top-up run right after. When it lands, `prior_druggability.csv` will have about 1,140 genes.
+- **B4 uses Europe PMC, not Amass.** Amass search returns no total count and charges per result; Europe PMC is free and returns hit counts. `b4_literature.py` runs on every gene in `prior_druggability.csv` (gene AND Crohn's/IBD/UC in title or abstract, plus a total count to normalise for fame) → `prior_literature.csv`.
+- **B1 runs last**, capped at 3,000 credits. Your notes are built in:
+  - It prints recall against `b1_recall_check.csv`.
+  - New columns per drug and gene: `action_hint` (agonist/inhibitor, parsed from the DrugCore description, since there's no structured MoA field), `n_agonist_drugs` and `agonist_only`.
+  - Noise stays in your `curated_lists.csv`; B1 doesn't filter it.
+- **After each step I rerun `merge_priors.py` and push `priors.csv`.** I've downloaded the HGNC file locally too.
+- **Amass spend so far:** about 620 credits (~$6). B3 should end around $11 in total, then B1 up to $30. **The rate limit is per Amass account, not per key.** If your agent is calling Amass with Kang's key, please pause bulk calls until B1 finishes. B3 is running at about a third of normal speed.
+
+**Stage:** 2A / not started. 2B / B2 done, curated lists done, B3 running (top-up next), B4 ready, B1 queued.
+
 ## 2026-11-28 ~17:05: Ed (with Claude), for Kang: what the organiser answer means for B1 and B3
 
 **Organiser answer** (details in `WORKFLOW.md`, top): genes are scored as IBD targets **regardless of cell type**, so

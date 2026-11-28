@@ -34,6 +34,8 @@ IBD_RE = re.compile(r"crohn|ulcerative colitis|inflammatory bowel|\bibd\b|ileiti
 FAILED_RE = re.compile(r"efficac|futil|lack of (benefit|effect|response)|did not meet|primary endpoint|"
                        r"safety|adverse|toxic|worsen|exacerbat|death|risk.benefit|benefit.risk", re.I)
 SANITY = ["TNF", "IL12B", "IL23A", "ITGA4", "ITGB7", "JAK1", "S1PR1", "TNFSF15"]
+AGONIST_RE = re.compile(r"\bagonist|activator|stimulat|analog(ue)? of|recombinant (human )?(interleukin|il-)", re.I)
+INHIBIT_RE = re.compile(r"inhibit|antagonist|block|neutraliz|antibody against|anti-|depleting|modulator", re.I)
 
 
 def budget_guard(limit):
@@ -101,23 +103,30 @@ def main():
     print(f"target genes: {len(genes)} | credits {A.stats()['credits']}")
 
     # 4. Aggregate
-    drug_rows, per_gene = [], defaultdict(lambda: {"trials": {}, "drugs": set(), "failed": set()})
+    drug_rows, per_gene = [], defaultdict(lambda: {"trials": {}, "drugs": set(), "failed": set(), "agonist": set()})
     for d, ts in drug_trials.items():
         rec = drugs.get(d, {})
         targets = [genes[g].get("symbol") for g in rec.get("referencesGeneCore") or [] if g in genes]
         failed = [t["amassId"] for t in ts if t.get("whyStopped") and FAILED_RE.search(t["whyStopped"])]
+        # DrugCore has no structured action type; the free-text description usually names the mechanism.
+        desc = (rec.get("description") or "").lower()
+        action = ("agonist" if AGONIST_RE.search(desc) and not INHIBIT_RE.search(desc)
+                  else "inhibitor" if INHIBIT_RE.search(desc) else "unknown")
         drug_rows.append({
             "drug_amass_id": d, "drug": rec.get("name"), "drug_type": rec.get("drugType"),
-            "drug_max_stage_any_indication": rec.get("maxClinicalStage"),
+            "drug_max_stage_any_indication": rec.get("maxClinicalStage"), "action_hint": action,
             "max_ibd_trial_phase": max(PHASE_NUM.get(t.get("phase"), 0) for t in ts),
             "n_ibd_trials": len(ts), "n_trials_stopped_efficacy_or_safety": len(failed),
             "n_targets": len(targets), "targets": ";".join(sorted(filter(None, targets))),
+            "description": (rec.get("description") or "")[:300],
         })
         for g in rec.get("referencesGeneCore") or []:
             if g not in genes:
                 continue
             pg = per_gene[g]
             pg["drugs"].add(rec.get("name") or d)
+            if action == "agonist":
+                pg["agonist"].add(rec.get("name") or d)
             for t in ts:
                 pg["trials"][t["amassId"]] = PHASE_NUM.get(t.get("phase"), 0)
             pg["failed"].update(failed)
@@ -133,6 +142,9 @@ def main():
             # drugs hitting only a few targets are stronger evidence than promiscuous ones
             "min_targets_per_drug": min(drug_n_targets.get(x, 99) or 99 for x in pg["drugs"]),
             "n_trials_stopped_efficacy_or_safety": len(pg["failed"]),
+            # agonist-only evidence should not promote a gene as an inhibition target
+            "n_agonist_drugs": len(pg["agonist"]),
+            "agonist_only": len(pg["agonist"]) == len(pg["drugs"]),
             "drugs": ";".join(sorted(map(str, pg["drugs"])))[:500],
         })
     df = pd.DataFrame(rows).sort_values(["max_ibd_trial_phase", "n_ibd_trials"], ascending=False)
@@ -143,6 +155,11 @@ def main():
     found = set(df.symbol)
     print(f"\nwrote {len(df)} genes, {len(drug_rows)} drugs | {A.stats()}")
     print("sanity check:", {s: s in found for s in SANITY})
+    rc = OUT / "b1_recall_check.csv"  # Ed's 49 genes with Open Targets clinical evidence >= 0.5
+    if rc.exists():
+        want = pd.read_csv(rc)
+        hit = want.ensembl_id.isin(df.ensembl_id)
+        print(f"recall vs Open Targets clinical >= 0.5: {hit.sum()}/{len(want)}; missing: {sorted(want[~hit].symbol)}")
 
 
 if __name__ == "__main__":

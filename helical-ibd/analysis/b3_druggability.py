@@ -3,6 +3,7 @@
 Gene list = union of whatever exists, so the script can be re-run as inputs arrive:
   - helical-ibd/results/prior_clinical.csv   (B1, column ensembl_id)
   - helical-ibd/results/prior_genetics.csv   (B2, column ensembl_id)
+  - helical-ibd/results/b3_topup_genes.csv   (Ed's list of genes that can reach the top 100)
   - helical-ibd/results/candidates.txt       (A3 shortlist: one Ensembl ID or symbol per line)
   - the IBDverse eQTL effector-gene table, if present locally (data/external/...)
   - SEED: well-known IBD targets and genes to avoid, so they are covered before B1 runs.
@@ -39,10 +40,18 @@ def collect_inputs():
         (ens if kind == "ens" else sym).add(value)
         source.setdefault(value, set()).add(src)
 
-    for f, src in [("prior_clinical.csv", "B1"), ("prior_genetics.csv", "B2")]:
-        if (RES / f).exists():
-            for e in pd.read_csv(RES / f)["ensembl_id"].dropna():
-                add("ens", e, src)
+    if (RES / "prior_clinical.csv").exists():
+        for e in pd.read_csv(RES / "prior_clinical.csv")["ensembl_id"].dropna():
+            add("ens", e, "B1")
+    if (RES / "prior_genetics.csv").exists():
+        # prior_genetics.csv covers ~11k genes (~$110 to look up); keep only those that could reach the top 100
+        g = pd.read_csv(RES / "prior_genetics.csv")
+        g = g[(g.genetics_score > 0.3) | (g.ot_overall > 0.2)]
+        for e in g["ensembl_id"].dropna():
+            add("ens", e, "B2")
+    if (RES / "b3_topup_genes.csv").exists():  # Ed's list of genes that can reach the top 100
+        for e in pd.read_csv(RES / "b3_topup_genes.csv")["ensembl_id"].dropna():
+            add("ens", e, "topup")
     if (RES / "candidates.txt").exists():
         for line in (RES / "candidates.txt").read_text().split():
             add("ens" if line.startswith("ENSG") else "sym", line, "A3")
