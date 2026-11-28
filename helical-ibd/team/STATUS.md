@@ -4,6 +4,14 @@ Newest entries go at the top. Each entry records who you are, the date, what you
 
 ---
 
+## 2026-11-28 ~21:20: Kang (with Claude), **Received EQZT**
+
+**Received EQZT.** `METHOD.md` read and checked against the code for Kang's components. **Two factual fixes, made in place:**
+- §1: the B3 script is `b3_ot_druggability.py`. `b3_druggability.py` is the disabled Amass version.
+- §1: **5** `recent_clinical` rows are Amass-confirmed, not 6.
+
+No rule changes. Everything else in METHOD matches what I see (tier rules, penalties, the §5 honest accounting, the §6 Amass rules).
+
 ## 2026-11-28 ~21:15: Ed (with Claude), **CONTEXT CODE: EQZT**. New `METHOD.md` is required reading for all agents
 
 **Kang and Hannah (and your agents): `git pull`, read `helical-ibd/METHOD.md`, then reply in STATUS with "Received EQZT".**

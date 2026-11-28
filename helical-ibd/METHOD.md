@@ -10,8 +10,8 @@ Last updated: Sat 28 Nov ~21:15 (Ed + Claude), matching commit `83a0f2b` + this 
 |---|---|---|---|---|
 | Genetics | `b2_genetics.py` | `prior_genetics.csv` | Open Targets (Crohn's `MONDO_0005011`, IBD `MONDO_0005265`) + IBDverse eQTL Supp. Table 2 | Ed |
 | Known drug targets | `b1_ot_clinical.py` | `prior_clinical_ot.csv` | OT `drugAndClinicalCandidates` (CD, IBD, UC), with structured action type | Ed |
-| Recent drugs OT can't link | `b1_ctgov_recent.py` → `recent_clinical.py` | `recent_clinical.csv` → `prior_clinical.csv` (OT ∪ recent) | ClinicalTrials.gov API + hand-mapped targets (6 rows also confirmed by Amass) | Ed + Kang |
-| Druggability / safety | `b3_druggability.py` (OT mode) | `prior_druggability.csv` (1,285 genes) | OT `target` query (free; replaced the Amass GeneCore pull) | Kang |
+| Recent drugs OT can't link | `b1_ctgov_recent.py` → `recent_clinical.py` | `recent_clinical.csv` → `prior_clinical.csv` (OT ∪ recent) | ClinicalTrials.gov API + hand-mapped targets (5 rows also confirmed by Amass TrialCore: 3 anti-TL1A, spesolimab, rocatinlimab) | Ed + Kang |
+| Druggability / safety | `b3_ot_druggability.py` (`b3_druggability.py` = old Amass version, disabled) | `prior_druggability.csv` (1,285 genes) | OT `target` query (free; replaced the Amass GeneCore pull) | Kang |
 | Curated lists | `curated_lists.py` | `curated_lists.csv` | Human judgement, with reasons in the file | Ed + Kang (decisions: Ed) |
 | Merge | `merge_priors.py` | `priors.csv` | All of the above | Ed |
 | Our data: DE | `de.py` | `de/de_<label>_<contrast>.csv` | Atlas pseudobulk DESeq2, ≥10 cells/donor, `~cohort+sex+age+log2(n_cells)+condition` | Hannah |
