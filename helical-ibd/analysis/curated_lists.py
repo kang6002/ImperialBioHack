@@ -55,6 +55,7 @@ LOF_RISK = {
 # Soft: target was tested in IBD and the drug failed for efficacy. Keep out of Tier 1; don't hard-remove
 # (the hidden list may still count them as "clinical evidence").
 CLINICAL_FAILURE = {
+    "CXCL10": "Eldelumab (anti-IP-10) missed the primary remission endpoint in the phase 2b UC trial (PMID 26721935)",
     "IFNG": "Fontolizumab failed to meet endpoints in Crohn's (no worsening, so soft; Kang review pt 4)",
     "SMAD7": "Mongersen (SMAD7 antisense) phase 3 in Crohn's stopped for futility",
     "CD80": "Abatacept failed in Crohn's and UC (phase 3)", "CD86": "Abatacept failed in Crohn's and UC (phase 3)",

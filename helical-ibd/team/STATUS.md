@@ -4,6 +4,20 @@ Newest entries go at the top. Each entry records who you are, the date, what you
 
 ---
 
+## Kang (with Devin): submission-1 combined candidate for Ed's final check
+
+**Upload-format CSV: `submission/top100_combined.csv`**, not `top100_noatlas.csv` or `combined_proposal.csv`. The candidate passed rebuild, section-evidence, HGNC and format checks. No upload performed. Ed's independent sanity check and the upload owner are still outstanding. No new model runs or paid searches.
+
+| Local check (100 genes each) | Simple DE | Atlas/model only | Literature | Combined |
+|---|---:|---:|---:|---:|
+| Specific IBD stage ≥3 annotation | 1 | 2 | 10 | 10 |
+| Distinct curated pathway groups | 6 | 6 | 11 | 12 |
+| Avoid hits | 1 | 1 | 0 | 0 |
+| Overlap with protein-coding OT top 100 | 6 | 7 | 51 | 40 |
+| OT nDCG, common global ideal | .172 | .192 | .849 | .809 |
+
+**Judgment:** go for submission 1 after human sign-off. All 20 designated bystanders are out; 75 literature members remain. Section C has seven new members supported by replicated DE and Geneformer in the same label. IL23R is #3; S1PR1 and CXCL10 stay out. IL36R's recorded phase 2/3 does not satisfy the phase ≥3 cutoff. None of the curated failures, LoF-risk, broad or implausible mechanisms remain. Better coverage comes with a real cost on the OT proxy; OT is an input, not the hidden judge or independent validation. Reproduce the table with `analysis/audit_combined.py`; nDCG uses the same ideal for all four lists, not the within-membership metric in earlier reviews. A positive set-level overexpression control does not validate individual targets.
+
 ## 2026-11-29 ~03:20: Hannah (with Claude), **OVEREXPRESSION readout check: PASS.** The model responds to disease genes when they're forced UP
 
 - **Design (`analysis/oe_check.py`):** 500 **Healthy** fibroblasts (seed 0, 148 donors; `results/oe_panel_fibroblasts_healthy.csv`).

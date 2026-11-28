@@ -8,6 +8,7 @@ from pathlib import Path
 import pandas as pd
 
 from combined_proposal import propose
+from combined_submission import build, BYSTANDERS, FLAGS, ROLE
 
 ROOT = Path(__file__).resolve().parents[1]
 RES = ROOT / "results"
@@ -20,6 +21,33 @@ class RankingProposalTests(unittest.TestCase):
         cls.data = pd.read_csv(RES / "data_only_rank.csv")
         cls.priors = pd.read_csv(RES / "priors.csv", usecols=["ensembl_id", "ot_animal_model"])
         cls.top = cls.lit[cls.lit["rank"].notna()].sort_values("rank")
+
+    def test_combined_release_rebuild_and_section_contract(self):
+        out = build(RES)
+        pd.testing.assert_frame_equal(out, pd.read_csv(RES / "combined_submission_evidence.csv"))
+        pd.testing.assert_frame_equal(out[["rank", "gene"]], pd.read_csv(ROOT / "submission/top100_combined.csv"))
+        self.assertEqual(out["rank"].tolist(), list(range(1, 101)))
+        self.assertTrue(out.gene.is_unique and out.ensembl_id.is_unique)
+        self.assertEqual(out.section.tolist(), sorted(out.section))
+        a, b, c = (out[out.section.eq(s)] for s in "ABC")
+        self.assertTrue(a.stage.ge(3).all() and "IL23R" in set(a.gene))
+        self.assertTrue((b.genetics_score.ge(.3) & (b.drug_score.ge(.8) | b.gene.isin(ROLE))).all())
+        self.assertTrue(set("BACH2 GPR35 CCL20 SMAD3 CARD9 CYLD PLCG2 PTPN22".split()) <= set(b.gene))
+        self.assertTrue(10 <= len(c) <= 15)
+        self.assertTrue(set("PDE4B IL1B INHBA JAK3 CTSS IL18 ITGAV".split()) <= set(c[c.lit_rank.isna()].gene))
+        self.assertTrue((c.log2FC.gt(0) & c.padj.lt(.05) & c.rho.ge(.3) & c.q.lt(.05) &
+                         c.rho_cd.gt(0) & c.q_cd.lt(.05) & c.drug_score.ge(.8) & c.ot_overall.ge(.1)).all())
+        for lab, rows in c.groupby("label"):
+            f = RES / "de" / f"de_{lab.replace(' ', '_').replace('-', '_')}_inflamed_vs_healthy.csv"
+            de = pd.read_csv(f).set_index("ensembl_id").loc[rows.ensembl_id]
+            self.assertTrue((de.replicated & de.log2FC_discovery.gt(0) & de.log2FC_replication.gt(0)).all())
+        self.assertTrue(out.atlas_bonus.between(0, .05).all())
+        self.assertGreater(out.atlas_bonus.max(), .01)
+        self.assertTrue(all(scores.is_monotonic_decreasing for _, scores in out.groupby("section").score))
+        flags = pd.read_csv(RES / "priors.csv", low_memory=False).set_index("ensembl_id").loc[out.ensembl_id, FLAGS]
+        self.assertFalse(flags.any().any())
+        self.assertFalse(set(out.gene) & (BYSTANDERS | {"CXCL10", "S1PR1"}))
+        self.assertLessEqual(out.pathways.dropna().str.split(";").explode().value_counts().max(), 10)
 
     def test_release_and_proposal_are_in_sync(self):
         out = propose(self.lit, self.data, self.priors)

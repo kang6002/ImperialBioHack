@@ -1,5 +1,7 @@
 # Rationale v2: critique of the current draft + proposed rationale (Ed + Claude, Sun 29 Nov ~01:45)
 
+**Historical planning document.** The implemented submission-1 sections, the negative deletion result and the updated TL1A example are in `rationale_draft.md`. The prospective experiments below are not results.
+
 **Status: framing ADOPTED by Ed (01:55). Example target: TL1A (lead, on existing evidence); CD40 stays a credible backup,
 especially if the analysis finds a strong signal in inflammatory macrophages and fibroblasts** (evidence check below). Part A critiques `rationale_draft.md`. Part B is the proposed half-page; it includes analyses that
 are planned but not yet run, each marked ⏳. **Every ⏳ claim must be run (or removed) before submission 2.** Part C lists the

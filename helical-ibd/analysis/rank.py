@@ -146,6 +146,18 @@ def rnorm(x):
     return x.rank(pct=True).where(x > 0, 0.0)
 
 
+def tractability(p, stage):
+    clinical = p.drug_sm_clinical.notna() | p.drug_ab_clinical.notna()
+    predicted = p.drug_sm_predictive_n.fillna(0) + p.drug_ab_predictive_n.fillna(0) > 0
+    return np.select([p.drug_has_approved_drug.eq(True) | (stage >= 4), clinical | (stage >= 2),
+                      predicted, p.drug_gene_type.isna()], [1., .8, .3, .2], 0.)
+
+
+def core_metabolism(symbols):
+    return symbols.fillna("").str.match(
+        r"^(NDUF|ATP5|COX\d|UQCR|SDH[ABCD]|MRP[LS]|RPL|RPS|EIF\d|PSM[ABCD]|GART|ALAS|IDH[123]|GPD[12]|PGK|ENO\d|LDH[AB]|TPI1|GAPDH|POL[ADE]\d|PRIM\d|RRM\d|TYMS|DHFR)")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--lof", choices=["penalise", "exclude"], default="penalise")
@@ -187,12 +199,7 @@ def main():
     recent = p.clinical_sources.fillna("").str.contains("recent", case=False)
 
     # graded druggability
-    has_clin_tract = p.drug_sm_clinical.notna() | p.drug_ab_clinical.notna()
-    pred = (p.drug_sm_predictive_n.fillna(0) + p.drug_ab_predictive_n.fillna(0)) > 0
-    p["drug_score"] = np.select(
-        [p.drug_has_approved_drug.fillna(False).astype(bool) | (p.stage >= 4), has_clin_tract | (p.stage >= 2), pred,
-         p.drug_gene_type.isna()],
-        [1.0, 0.8, 0.3, 0.2], 0.0)
+    p["drug_score"] = tractability(p, p.stage)
     p["data_support"] = np.maximum.reduce([p.de_score, 0.8 * p.marker_score, p.ko_score.clip(0, 1), p.axis_score.clip(0, 1)])
     # Ed (01:20): the literature list must use the SAME cell-type context as Hannah's data_only_rank.py, so that the only
     # difference between the two lists is literature vs analysis. Gene universe = exactly Hannah's (genes detected in >=5% of
@@ -212,8 +219,7 @@ def main():
     ess = p.drug_frac_dependent_lines.fillna(0)
     # core respiration / housekeeping metabolism: rises with immune activation, "druggable" only via unrelated drugs
     # (metformin, antifolates), not credible IBD targets
-    core = p.hgnc_symbol.fillna("").str.match(
-        r"^(NDUF|ATP5|COX\d|UQCR|SDH[ABCD]|MRP[LS]|RPL|RPS|EIF\d|PSM[ABCD]|GART|ALAS|IDH[123]|GPD[12]|PGK|ENO\d|LDH[AB]|TPI1|GAPDH|POL[ADE]\d|PRIM\d|RRM\d|TYMS|DHFR)")
+    core = core_metabolism(p.hgnc_symbol)
     p["core_metabolism"] = core
     protein = p.locus_group.eq("protein-coding gene") & p.hgnc_symbol.notna()
     base_ok = p.in_hannah_universe & protein & ~p.avoid & ~agon_only & ~p.agonist_idea & ~core & (ess < 0.9)  # agonist ideas go in the rationale, not the list
