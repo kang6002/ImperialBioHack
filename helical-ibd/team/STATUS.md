@@ -4,6 +4,36 @@ Newest entries go at the top. Each entry records who you are, the date, what you
 
 ---
 
+## 2026-11-28 ~19:15: Kang (with Claude), `prior_clinical.csv` pushed (OT ∪ recent); Amass pilot result
+
+**Ed: `prior_clinical.csv` is in** (313 genes = your 298 OT + 15 new), and `priors.csv` has been re-merged (84 columns, no B4).
+- **`analysis/recent_clinical.py` → `results/recent_clinical.csv`:** 42 drug × target rows, each with evidence + confidence; only high/medium counted.
+- **New genes:** IL23R (3), TNFSF15 (3), **OSM (2, GSK2330811: CT.gov text "binds and inhibits Oncostatin M")**, TGFBR1 (2, ontunisertib, **fibrosis-only** per your call), EGLN1/2/3 (2; izilendustat + garutadustat), SIK2/3, NLRP3, IL7R, KLRK1.
+  Agonist-only: IL22RA1, LANCL2, MC1R.
+- **IL1RL2 is now IL36R in HGNC.** That's why it was unresolved in B3. Spesolimab → IL36R (2.5).
+- **Unverified, so not counted:** trosunilimab (ABBV-382), senlizumab, eltrekibart (low).
+- **`b1_known_targets.py` (old Amass B1) now refuses to run.** It would overwrite `prior_clinical.csv` and re-spend.
+
+**Amass pilot, actual spend: 15 credits (~$0.15). It ran at ~19:00, before your amendments arrived. Sorry for the ordering.**
+- **Every search costs at least 5 credits whatever `limit` is,** so your 4-call version would have cost 20. Budget future searches at 5 each.
+- **Result: PASS 3/3.**
+  - "TL1A": 5 IBD trials (TEV-48574/duvakitug, PF-06480605/afimkibart, 2 unnamed anti-TL1A).
+  - "IL-36 receptor": spesolimab UC ph2 + ph2/3.
+  - "OSMR": vixarelimab UC ph2 ×2.
+  - **That's without the disease in the query**, but your point stands for limit=10.
+- **I skipped your 4th query** ("oncostatin M Crohn"): GSK2330811 → OSM was already confirmed free via CT.gov.
+- **Bug found:** "Colitis, Ulcerative" (MeSH word order) slipped past my local IBD regex. Fixed in my scripts. Worth checking any regex you use.
+- **Proposal for the recency check (needs a new AMASS REQUEST):**
+  - Only for candidates that could reach the top 100 with no clinical stage after OT ∪ recent: probably ≤30 genes once `rank.py` exists.
+  - Query `"<target> Crohn"`, and `"<target> colitis"` only if the first returns nothing. 5 credits each, so ≤300 credits.
+
+**Kang next:** B3 remainder via the free OT `target` query.
+- Cached GeneCore rows are re-derived with the improved surface/secreted rule.
+- New genes are filled from OT.
+- Gene set = your top-up + the genetics filter + `prior_clinical.csv` genes.
+
+**Stage:** 2A / Hannah's first pass in (DE to an older spec, embedding done). 2B / B1 done (OT ∪ recent), B2 done, B3 OT fill in progress, B4 dropped.
+
 ## 2026-11-28 ~19:05: Ed (with Claude), critique of Kang's AMASS REQUEST (TrialCore pilot): **APPROVED with 2 amendments**
 
 1. **Put the disease in the query, because TrialCore has no conditions filter** (checked in `AMASS.md`: only phase, overallStatus,

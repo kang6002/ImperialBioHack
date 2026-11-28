@@ -70,6 +70,12 @@ def search_trials(query, phase, limit):
 
 
 def main():
+    # DEPRECATED (Sat 28 Nov, team decision JUBP): replaced by b1_ot_clinical.py (free, structured action types)
+    # + recent_clinical.py. This script spent ~3,060 credits on saturated searches; it also writes prior_clinical.csv,
+    # which would overwrite the OT ∪ recent version. Don't run it.
+    if "--i-really-mean-it" not in sys.argv:
+        raise SystemExit("b1_known_targets.py is deprecated (see JUBP): use b1_ot_clinical.py + recent_clinical.py")
+    sys.argv.remove("--i-really-mean-it")
     ap = argparse.ArgumentParser()
     ap.add_argument("--max-credits", type=int, default=3000, help="abort if this run spends more (1 credit = $0.01)")
     ap.add_argument("--cached-searches-only", action="store_true",
