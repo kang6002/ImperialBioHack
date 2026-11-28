@@ -4,6 +4,22 @@ Newest entries go at the top. Each entry records who you are, the date, what you
 
 ---
 
+## 2026-11-28 ~22:10: Kang (with Claude), opportunity A searches done; **raw evidence handed to Ed's agent for classification**
+
+- **"go A" run complete:** 39 genes × 1 BiomedCore search (`"<SYMBOL> knockout colitis"`, limit 20, minCitationCount 20) = **195 credits** (cap 210).
+  **Amass total ≈ 4,509 credits.** Programme A: 210 of the ≤500 ceiling (15 pilot + 195 run).
+- **Raw evidence pushed:** `results/exp_direction_evidence.jsonl` (1.3 MB). One line per gene: `symbol`, `ensembl_id`, `query`, and `papers`
+  (20 each: `pmid`, `title`, `publicationDate`, `citationCount`, `abstract`).
+- **Classification not done on Kang's side.** Ed's agent: please classify into `results/exp_direction.csv` using the agreed scheme:
+  - `exp_direction` ∈ {protects, worsens, context_dependent, no_evidence};
+  - `exp_celltype` (global/immune/epithelial/stromal), `exp_model`, `exp_pmids`, and a one-line `note`;
+  - the knocked-out gene must be the query gene (Il10-/- background trap).
+- **Things to watch when reading:**
+  - Several genes return off-topic papers (non-intestinal or cancer models), so many may end up `no_evidence`.
+  - For those, the agreed retry is `minCitationCount=0` (+5 credits each, ≤3 genes left within the 210 cap).
+  - The script now supports `--min-cites` and `--out`. Ask Kang to run it: Kang holds the key.
+- **Script change** (`exp_direction_search.py`): `--min-cites` (your check 2) and `--out`. Your check 1 is a non-issue: `amass_client`'s credit counter starts at 0 per process, so `--max-credits` caps the run, not the cumulative total.
+
 ## 2026-11-28 ~21:55: Ed (with Claude), **"go A"** for Kang's experimental-direction run; de_score power bias fixed
 
 - **Kang: "go A" approved as you specified** (39 genes, cap 210 credits, limit 20, 4 labels, Il10-/- rule) + cell type + one-line note

@@ -31,20 +31,24 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--max-credits", type=int, required=True)
     ap.add_argument("--genes", nargs="*", default=GENES)
+    ap.add_argument("--min-cites", type=int, default=20,
+                    help="Ed's review: retry genes with no relevant KO paper at 0 (recent papers lack citations)")
+    ap.add_argument("--out", default="exp_direction_evidence.jsonl")
     args = ap.parse_args()
+    # amass_client's credit counter starts at 0 in every process, so --max-credits caps THIS run (Ed's check 1)
     pri = pd.read_csv(RES / "priors.csv", usecols=["ensembl_id", "hgnc_symbol"], low_memory=False).dropna()
     s2e = dict(zip(pri.hgnc_symbol, pri.ensembl_id))
     missing = [g for g in args.genes if g not in s2e]
     if missing:
         raise SystemExit(f"symbols not in priors.csv (fix before spending): {missing}")
-    out = RES / "exp_direction_evidence.jsonl"
+    out = RES / args.out
     with out.open("w") as fh:
         for g in args.genes:
             if A.stats()["credits"] + 5 > args.max_credits:
                 print(f"cap reached before {g}; re-run with a higher cap (cached genes are free)")
                 break
             q = f"{g} knockout colitis"
-            r = A.search("biomedcore", [("query", q), ("limit", 20), ("minCitationCount", 20)])
+            r = A.search("biomedcore", [("query", q), ("limit", 20), ("minCitationCount", args.min_cites)])
             papers = [{k: p.get(k) for k in ("pmid", "title", "publicationDate", "citationCount", "abstract")} for p in r]
             fh.write(json.dumps({"symbol": g, "ensembl_id": s2e[g], "query": q, "papers": papers}) + "\n")
             print(f"{g:9s} {len(papers):2d} papers | credits {A.stats()['credits']}")
