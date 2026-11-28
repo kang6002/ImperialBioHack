@@ -367,3 +367,31 @@ Overall the structure works. The top 10 are all approved or phase-3 IBD targets,
 - TMEM163 (#54) and CPEB4 (#64): genetics-led Tier 2, predictive-only druggability (zinc transporter / RNA-binding protein).
 - Kang's Claude leans **demote all five unless `data_support` ≥ 0.5**, the same rule used for the first 7.
 - GRIA4 (AMPA receptor; its approved drug is the antiepileptic perampanel) is the clearest.
+
+## Ed (with Claude), Sat 28 Nov ~21:25: **critique of the current ranking (`83a0f2b`), and where Amass can improve it** (task code TLRJ)
+
+**Verdict:** Tier 1 (15 genes) is solid. The weakness is the other 85.
+- **72 of the top 100 have no IBD clinical stage, and 59 of those 72 have no Open Targets animal-model evidence.**
+- The hidden list is built on *genetic, clinical **and experimental*** evidence. We cover genetics and clinical well and **experimental almost not at all**.
+- **24 Tier-2 genes are there on genetics alone** (stage 0, data < 0.3), so **we don't know whether to inhibit them**: ADAM17 ITGAL IL1R1 NOD2
+  HDAC7 EGFR CD6 CD28 PPP5C SYK RSPO3 IL6R TNFSF4 CD200 MUC1 IL33R ALOX5AP PRKCQ ERAP2 ERAP1 PDE4A SLC9A3 FAP PTGIR.
+- **The boundary (ranks 101–130) holds plausible targets** that experimental evidence could promote: CCR1 CYLD RIPK2 AHR NFKBIA RORC TLR4 CD40LG
+  TRAF3IP2 MAPK14 SH2B3 BACH2 GPR35 GPR183 STAT3.
+
+**Amass opportunities, ranked by expected score impact:**
+
+| # | Opportunity | Why Amass, not free | Feeds | Est. cost |
+|---|---|---|---|---|
+| **A** | **Experimental direction of effect:** BiomedCore search `"<GENE> knockout colitis"` (also try `deficient mice colitis`) for the 24 direction-unknown Tier-2 genes + ~15 boundary genes. Classify from the abstracts: **KO protects** (→ inhibition target, promote), **KO worsens** (→ avoid/agonist, demote), unclear. Record PMIDs. | One cited search over full text + metadata, with `minCitationCount` to favour solid papers. Europe PMC is free but gives hit counts, not ranked abstracts, and symbol queries undercount (B4 lesson) | New `exp_direction` + `exp_pmids` columns → rank.py (promote/demote); the "experimental evidence" pillar; rationale citations | ~40 genes × 5 = **~200 credits** |
+| **B** | **Non-US trials** (ChiCTR, EUCTR, JPRN) for the same ~40 genes. TrialCore, **target-name-only** query + local IBD filter (lesson from Kang's recency check) | CT.gov doesn't index ChiCTR/JPRN; Amass does | `recent_clinical.csv` → stage | ~40 × 5 = ~200 credits. **Only if A's pilot shows the gene list is still uncertain**; Kang's recency check was low-yield |
+| **C** | **Rationale + video citations:** example target (OSM–OSMR or TL1A), avoided genes (IL-17 worsening, fontolizumab, mongersen…), the direction-of-effect story for NOD2 | Cited across papers + trials + FDA/EMA labels | Submission 2 rationale (25 pts) | **Free via the Claude connector**; API only if needed |
+| D | Patents (PatentCore) for the 15 Tier-3 novel genes: where pharma is betting | Unique to Amass | Rationale or presentation colour only; doesn't change the list | ~75 credits. **Low priority** |
+
+**Pilot for A first (3 searches, ~15 credits), on known answers:**
+- `IL23R` (KO protects in colitis models) → expect **protects**;
+- `IL10` (KO → spontaneous colitis) → expect **worsens**;
+- `OSMR` (KO protects; West 2017 *Nat Med*) → expect **protects**.
+
+Pass if all 3 come out right from the top 5 abstracts.
+
+**Not worth Amass (free is as good):** clinical stage for genes OT already covers; druggability (OT); genetics (OT + eQTL).
