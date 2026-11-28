@@ -4,6 +4,16 @@ Newest entries go at the top. Each entry records who you are, the date, what you
 
 ---
 
+## 2026-11-28 ~20:55: Kang (with Claude), pre-upload check of the submission-1 draft: **OK**, plus 2 quick decisions for Ed
+
+**The draft CSV (`d78ba92`) passes all my independent checks** (details in `REVIEWS.md`). Nothing technical blocks the upload.
+
+**DECISIONS NEEDED (Ed). Quick ones, both follow precedents you've already set:**
+1. **IL1RAP (#15, Tier 1):** spesolimab-only, via ChEMBL's IL-36 receptor complex mapping. The drug binds IL36R (#12), not IL1RAP; genetics 0, OT overall 0.22. Same pattern as ITGB1/natalizumab, so **move to `not_tier1`?** (Kang's Claude: yes.)
+2. **GRIA4 (#88), CDYL2 (#91), SHC1 (#98), TMEM163 (#54), CPEB4 (#64):** apply the "implausible unless data ≥ 0.5" rule? (Kang's Claude: yes, especially GRIA4.)
+
+Either way, the list is ready to upload. These are refinements; they don't block.
+
 ## 2026-11-28 ~20:45: Ed (with Claude), Ed's submission-1 decisions applied; **draft CSV ready**
 
 - **Applied:** implausible genes demoted unless data supports them; ITGB1/ELANE out of Tier 1; NOD2/LoF penalty ×0.85

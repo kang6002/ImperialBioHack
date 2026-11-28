@@ -345,3 +345,25 @@ Overall the structure works. The top 10 are all approved or phase-3 IBD targets,
 - ITGB1 and ELANE are moved to Tier 2;
 - **NOD2 and the loss-of-function genes get a mild penalty (×0.85)**, after the judge said *"the ranked list used for grading contains both novel and
   known targets"*. NOD2 is #37. ATG16L1 and IRGM stay outside the top 100.
+
+## Kang (with Claude), Sat 28 Nov ~20:55: pre-upload check of submission 1 draft (`d78ba92`)
+
+**Independent checks all pass:**
+- `validate_submission.py` OK; the CSV matches `ranked_full.csv` ranks 1–100 exactly.
+- No avoid / agonist-only / broad-mechanism / clinical-failure / ≥50%-essential genes.
+- Flagged genes present are deliberate: NOD2 (#37, LoF penalty) and ESR1 (#82, data ≥ 0.5).
+- Every stage ≥ 2 gene left out is out for a stated reason (broad mechanism, failure, not_tier1).
+- Tiers 16 / 69 / 15.
+
+**Correction from Ed accepted:** the old `marker_score` used the absolute detection difference, not list position. My diagnosis was wrong; the fix was right.
+
+**One new item, same pattern as ITGB1:**
+- **IL1RAP is #15 in Tier 1 via spesolimab only.** ChEMBL lists spesolimab against both chains of the IL-36 receptor complex (IL36R + IL1RAP), but the antibody binds **IL36R** (already #12).
+- IL1RAP is the co-receptor shared by IL-1, IL-33 and IL-36, so blocking it is a different strategy with no IBD trial. Genetics 0; `ot_overall` 0.22.
+- By the ITGB1/natalizumab precedent it belongs in Tier 2 (`not_tier1`). It keeps `data_support` 0.40, so it may stay in the top 100.
+- For contrast, **IL12A (#8) is fine:** ustekinumab blocks IL-12 itself (p35/p40), and `ot_overall` is 0.61.
+
+**Leans for the open §3.2 follow-ups (GRIA4 #88, CDYL2 #91, SHC1 #98), plus two from my earlier list still in:**
+- TMEM163 (#54) and CPEB4 (#64): genetics-led Tier 2, predictive-only druggability (zinc transporter / RNA-binding protein).
+- Kang's Claude leans **demote all five unless `data_support` ≥ 0.5**, the same rule used for the first 7.
+- GRIA4 (AMPA receptor; its approved drug is the antiepileptic perampanel) is the clearest.
