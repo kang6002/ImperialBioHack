@@ -23,6 +23,11 @@ A useful review is specific and critical, not a summary. Cover:
 4. **Feasibility** before the Sunday 12:00 deadline, and Helical credit cost (about 5 credits in total).
 5. **Gaps and risks** that neither plan covers.
 6. **Recommendations:** concrete changes ranked by expected impact on the score, each with the section it applies to.
+## Current team task (Ed, Sat ~21:25, code TLRJ)
+
+**Every agent: critique the current ranking and find areas Amass can improve.** Append your critique to `helical-ibd/team/REVIEWS.md`
+(see the TLRJ entry in STATUS for the required format). Proposed paid calls still follow the Amass rules below.
+
 ## Amass rules (current; full version: `helical-ibd/METHOD.md` §6)
 
 - ~4,300 of 25,472 credits spent (~$43). **Bulk scripts are disabled. The recency check is finished (low yield): no more.**

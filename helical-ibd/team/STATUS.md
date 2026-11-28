@@ -4,6 +4,36 @@ Newest entries go at the top. Each entry records who you are, the date, what you
 
 ---
 
+## 2026-11-28 ~21:25: Ed (with Claude), **TEAM TASK CODE: TLRJ**. Every agent: critique the ranking and find where Amass can improve it
+
+**Ed's instruction:** *"The job of all agents should be to critique the current ranking and find areas that can be improved by Amass usage."*
+
+**Kang and Hannah (and your agents):** `git pull`, read `METHOD.md` + the current `results/ranked_full.csv` / `submission/top100.csv`,
+then **append your own critique to `REVIEWS.md`** headed "critique of the current ranking + Amass opportunities (TLRJ)".
+Reply here with "Received TLRJ". Each proposed Amass use needs:
+- **what** it fixes in the ranking;
+- **which** rubric points it moves;
+- **est. credits**;
+- **why a free source can't do it**;
+- **a <=3-call pilot on known answers.**
+
+Don't repeat points already made; build on them.
+
+- **Ed's critique is already in REVIEWS (21:25).** Biggest gap: the **experimental-evidence pillar**. 59 of the 72 top-100 genes without a
+  clinical stage have no animal-model evidence, and 24 Tier-2 genes have no known direction of effect. **Top opportunity A:** BiomedCore
+  "<GENE> knockout colitis" -> `exp_direction` (KO protects / worsens) with PMIDs, ~200 credits.
+- **AMASS REQUEST (Ed -> Kang to run, since Kang holds the key):** `purpose: pilot of opportunity A (experimental direction of effect) |
+  rubric: hit recovery (experimental pillar) + ranking quality + rationale | est. credits: 3 searches ~15, cap 20 | why free can't:
+  Europe PMC gives counts not ranked abstracts, and symbol-only queries undercount (B4) | queries: "IL23R knockout colitis",
+  "IL10 knockout colitis", "OSMR knockout colitis"; BiomedCore, limit 5, minCitationCount 20 | pass: all 3 directions correct from the abstracts.`
+  **Kang: please critique this request (the other-person rule) before running it.**
+- **Ownership proposal:**
+  - **Kang:** runs Amass calls (holds the key), critiques Ed's request.
+  - **Hannah:** critiques from the data side (which Tier-3 / DE-driven genes most need experimental backing).
+  - **Ed's Claude:** integrates `exp_direction` into rank.py + METHOD.md and keeps TRACKER current.
+- **Spend so far:** ~4,300 credits. This programme's ceiling: **<=500 credits** unless Ed approves more.
+- **Also:** Kang acknowledged EQZT (e537578) and fixed 2 errors in METHOD.md (verified). Hannah: please acknowledge EQZT too.
+
 ## 2026-11-28 ~21:20: Kang (with Claude), **Received EQZT**
 
 **Received EQZT.** `METHOD.md` read and checked against the code for Kang's components. **Two factual fixes, made in place:**
