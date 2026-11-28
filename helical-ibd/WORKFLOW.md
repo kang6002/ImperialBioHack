@@ -9,6 +9,14 @@
 > The original v1 is commit `ac92cda` (`git show ac92cda:helical-ibd/WORKFLOW.md`). Kang's companion plan is `PIPELINE_PLAN.md`.
 >
 > **Confirmed with the organisers:** external databases (Open Targets, Amass, GWAS) **are allowed** for ranking.
+>
+> **Organiser answer, Sat ~17:00:**
+> - Genes are scored on **how good each one is as an IBD target, not on which cell type it comes from**. Monocyte targets are fine
+>   (e.g. through monocyte recruitment and turnover in the gut) if the rationale explains why. Fibroblasts and macrophages are
+>   a suggested focus, not a requirement.
+> - The leaderboard only takes **1–5 scores**, so the real /100 scores (three categories) may come **privately by email or
+>   message** after submitting. A live spreadsheet will follow once a handful of teams have submitted.
+> - **Attach the biological rationale to every submission.** The organisers flagged a team that submitted without one.
 
 Two evidence streams run **in parallel** and merge into one gene × evidence matrix. This is not a funnel: a known target with weak DE signal must not be cut early.
 
@@ -194,9 +202,11 @@ One script reads `results/matrix.csv` so it can be rerun quickly between submiss
 
 1. Rank-normalise each evidence column to 0–1.
 2. **Tiers**, because ranking quality rewards true targets placed high:
-   - **Tier 1 (ranks 1–~30):** clinical-stage IBD targets (phase ≥2, not failed) that also have data support (DE, expansion marker
-     or KO in focus cells). Sorted by data + model score.
-   - **Tier 2 (to ~70):** strong genetics (Open Targets or eQTL with the right direction) + data support + druggable.
+   - **Tier 1 (ranks 1–~30):** clinical-stage IBD targets (phase ≥3, or phase 2 with a specific drug, not failed, not
+     `broad_mechanism`), **unconditionally**: no focus-cell data support is required. Organisers score genes as IBD targets
+     regardless of cell type, so ITGB7, IL23R, S1PR1 and MADCAM1 belong here even though they sit on lymphocytes or endothelium.
+     Data + model scores only **order** genes within the tier. (Adopts Kang's review point 1.)
+   - **Tier 2 (to ~70):** strong genetics (`genetics_score`) + druggable, ordered by data support (any cell type, monocytes included).
    - **Tier 3 (~70–100):** novel candidates driven by data and the model (KO hits, expansion markers, cross-talk), druggable, not penalised.
 3. Within each tier, take a weighted sum and apply the penalties from Step 4.
 4. **Pathway cap:** at most ~10 genes per pathway. The top 100 must span TNF/NF-κB, IL-23/Th17, JAK–STAT, IL-1/IL-6, OSM–OSMR,
@@ -221,11 +231,16 @@ Output: `results/ranked_full.csv`
 - Supporting citation: the IBDverse paper (Nature Genetics 2026) found that genes specific to S100A8/9+ and SOD2+ monocytes,
   CXCL9/10+ macrophages and CD163+ macrophages are enriched for Crohn's heritability.
 
-**Submissions (plan them as an experiment):**
-1. **Saturday evening:** weighted **heavily toward the prior** (genetics + clinical, with DE and expansion markers as modifiers; no KO yet).
-2. Use the leaderboard score to decide how much weight to move to data and model. If submission 2 just tweaks submission 1, the
-   leaderboard teaches us nothing.
-3. **Sunday ~11:00:** final submission, with KO and novel angles, re-weighted.
+**Submissions:**
+Feedback will be slow and coarse: a 1–5 leaderboard score, with the /100 breakdown sent privately at some point. Don't
+plan on fine-tuning weights from it. Plan for it like this:
+1. **Saturday evening, as early as possible:** prior-weighted ranking (genetics + clinical, with DE and expansion markers as
+   modifiers; no KO yet), **with a draft rationale attached**. Submitting early gives the private /100 breakdown the most time
+   to arrive before submission 2.
+2. **Ask the organisers to send our three category scores for submission 1 privately**, since those say which part to fix.
+   If they haven't arrived by Sunday 09:00, go with our own judgement.
+3. **Sunday ~11:00:** final submission with KO, novel angles and the final rationale. Make it our best guess, not an experiment:
+   only the better score counts, and we may never learn what the experiment would have shown.
 
 ---
 
