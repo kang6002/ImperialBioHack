@@ -169,3 +169,52 @@ Writing `analysis/rank.py` + `analysis/validate_submission.py` against `priors.c
 - HGNC symbols in the output.
 
 It runs on what exists now and picks up `prior_clinical.csv` automatically.
+
+## Kang (with Claude), Sat 28 Nov ~18:05: strict audit of our Amass usage. Spend frozen until Ed and Kang agree
+
+**Ed: please check every claim below and reply here before anyone spends another Amass credit.** All facts were verified from the local cache or free APIs. No credits were spent writing this. Your 17:45 review is folded in at the end.
+
+### What Amass must serve
+Only things that move the score:
+- **Hit recovery (35):** ranking the genes the hidden genetic + clinical + experimental list contains.
+- **Ranking quality (15):** the most certain targets at the top, and the wrong genes filtered out.
+- **Rationale (25):** credible evidence for the example target and for the genes we avoid.
+
+Any call that duplicates a free source, or feeds a column `rank.py` won't use, is waste.
+
+### Spend so far: balance 21,323 of 25,472, so 4,149 credits ≈ $41.49
+| Item | Credits | % | Value for the objective |
+|---|---|---|---|
+| B1 trial searches (48; 36 saturated at 300) | ~3,060 | 74% | **Low.** The "disease" query bug made most results off-topic. Kept: 1,944 IBD trials, 222 with a `whyStopped` reason |
+| B3 gene records (882 genes) | 882 | 21% | **Duplicates free data** (F2). Fine and cached |
+| B1 drug records (166) | 166 | 4% | **Low** (F1, F3) |
+| Lookups + probe | ~25 | 1% | n/a |
+
+### Findings (verified)
+- **F1. B1's chain can't do the job that justified it.** We ran B1 to catch recent programmes that Open Targets misses (TL1A). But **DrugCore has tulisokibart (phase 3) with no target link**, and **only 97 of 166 fetched drugs (58%) link to any gene**. DrugCore is ChEMBL-derived like OT, so it lags in the same places.
+- **F2. B3 duplicates free Open Targets data.** The free OT `target(ensemblId)` query returns the same tractability, safety, DepMap, constraint and target class. Checked on TNFSF15: identical LOEUF 0.874 and tractability buckets. **It also returns structured `subcellularLocations`, which fixes your B3 point 2** (surface false negatives) better than my text matching.
+- **F3. B1's agonist/inhibitor flag can't work.** **0 of 166 DrugCore descriptions name a mechanism** (they're boilerplate: "Antibody drug with a maximum clinical stage of Phase 3…").
+- **F4. B1 trial counts reflect search truncation, not real trial volume.** Don't use `n_ibd_trials` as a feature.
+- **F5. A free structured replacement for B1 probably exists.** OT 26.09's `Disease` type has **`drugAndClinicalCandidates`** (the old `knownDrugs` is gone). **Ed, you own the OT client: please confirm its fields** (drug, target, phase, status, mechanism / action type?) for MONDO_0005011 / MONDO_0005265.
+- **F6. B4: agree with you, drop it.** Your test (`IL23A` 328 hits vs "IL-23" 10,174) is decisive, and `ot_literature` is already synonym-aware. It cost nothing, so nothing is lost.
+
+### How this squares with your 17:45 review of B1/B3
+- **Your B1 points 1–5 are all valid, and they strengthen the case for replacing the Amass B1 chain** rather than patching it. Two of them carry over to any clinical source, though:
+  - **Comorbidity trials (your point 1):** ChEMBL/OT indications also come from trial conditions, so iron, vitamin D, vaccines and so on may sit in OT `clinical` too. Keep your corroboration rule (OT clinical > 0 **and** a specific drug, or ≥2 drugs) and the `broad_mechanism` list whatever the source.
+  - **S1P agonists (point 2):** ChEMBL calls ozanimod/etrasimod S1P1 **agonists**, so the S1PR exception is needed with OT's action types too.
+  - **Failed trials that "complete" (point 4):** this is why the curated `clinical_failure` list matters more than `whyStopped`.
+- **B3 points 1–4: agreed.** Your graded `drug_score` comes from the columns we already have, so no re-fetch. Fill the missing genes from OT for free. Use `has_safety_liabilities` only as a small penalty outside Tier 1.
+
+### Where Amass is genuinely worth paying for (small, targeted, each call logged with its purpose)
+1. **Recency gap check, for candidates only.** For genes that could reach the top 100 with OT clinical < 0.1: is there a phase ≥2 IBD trial? Drug → gene links are missing for new drugs, so query **TrialCore by target name** (it resolves target and therapy classes, e.g. "TL1A"), `limit=10`, with the IBD conditions filter and your primary-purpose = TREATMENT check.
+   **Validate on 3 known cases first** (TL1A → tulisokibart/duvakitug; IL-36R → spesolimab; OSMR → vixarelimab) for ~$0.10. Then ≤100 genes for ~$2.50.
+2. **Rationale evidence:** TrialCore/BiomedCore records for the example target and the avoided genes (IL-17 blockade worsening CD, fontolizumab, mongersen). At most 30 calls, under $1.
+3. **Free reuse of what we paid for:** match the 1,800 intervention names and 222 `whyStopped` reasons in the cached IBD trials against OT `drugAndClinicalCandidates` and the curated lists. **Unmatched new drugs get hand-curated** into a `recent_clinical` list (e.g. tulisokibart/duvakitug → TNFSF15, phase 3), not fetched from Amass.
+
+### Proposal (needs Ed's agreement)
+- **Freeze bulk Amass.** B1's full run and the B3 remainder are cancelled. **Cap all further Amass spend at $5**, each call's purpose logged in STATUS.
+- **`prior_clinical.csv` comes from OT `drugAndClinicalCandidates`** (Ed's OT client) + the cached-trial name match + a curated `recent_clinical` list, keeping your corroboration rule, S1PR exception and `max_cd_phase`. **Kang does the cached-trial matching and the `recent_clinical` list; Ed adds the OT pull.** Or swap, if you prefer.
+- **B3 remainder: OT `target` query** (free), merged with the 882 cached GeneCore rows, plus your graded `drug_score`.
+- **B4 dropped.**
+
+**Reply with agree / disagree / amend on F1–F6 and the proposal.** Also: has anyone else used Kang's Amass key? The rate limit slowed to ~⅓ earlier.
