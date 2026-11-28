@@ -634,3 +634,28 @@ checks (approved targets, avoid genes).
   - (iii) raw genetics + `0.15·stage/4` in `score_t2`.
 - **For submission 2:** data + Geneformer axis (+ KO when ready) as a **bounded within-tier bonus** (≤0.10–0.20), not a block. That replaces
   Hannah's block-2 design.
+
+## Ed (with Claude), Sun 29 Nov ~02:45: sanity check of Hannah's A4 knockout pilot (3ea3072)
+
+**Verified, and a valid negative result.** Anchors reproduce the A2 embedding exactly (r = 1.000000), so preprocessing, model and row order are
+correct. Single-gene deletions shift fibroblasts 0–0.03 axis units (cell SD 1.62), and the positive controls are indistinguishable from the
+negative controls. **Rationale v2's ⏳ "in-silico knockout separates drivers from markers" can't be claimed from this design.**
+
+**Consistent with the model's mechanics:**
+- Geneformer reads each cell's top 2,048 rank-ordered genes (cells express ~3,160);
+- deleting one mid-ranked gene shifts the ranks of everything below it by one, so the embedding barely moves;
+- genes absent from the vocabulary (SOD2) can't be perturbed at all.
+
+**Suggestions, cheapest first (the decision is Hannah's):**
+1. **Run the queued set-level sanity check (≤0.31 credits). Worth it:** it shows whether the readout can detect *any* biology.
+2. **Readout:** use the full 512-d embedding (cosine shift toward the healthy-donor centroid, as a z-score vs the null genes), not only the 1-D axis
+   projection. The 1-D axis discards most of the signal.
+3. **Restrict each gene's KO to cells where the gene is within the model's top-2,048 input** (otherwise deleting it is a no-op), and report the
+   fraction of cells where it was.
+4. **If set-level moves and single-gene doesn't:** perturb **pathway/module sets** around each target (e.g. the TL1A–DR3, OSM–OSMR–IL6ST,
+   IL-23 and JAK–STAT modules) and score targets by their module. That's biologically defensible (drugs act on pathways) and gives a real
+   "model use" claim.
+5. **If nothing moves:** model use in the rationale rests on the Geneformer disease axis (held-out donor AUC 0.73–0.83; gene association) plus
+   an honest negative KO result. A transparent negative result is better than an overclaim.
+
+**Credits:** Helical used ~1.11 (0.78 + 0.33); the sanity check is ≤0.31 more; ~3.6 left.
