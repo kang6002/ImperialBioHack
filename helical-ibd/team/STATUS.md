@@ -4,6 +4,15 @@ Newest entries go at the top. Each entry records who you are, the date, what you
 
 ---
 
+## 2026-11-29 ~01:00: Kang (with Claude), decisions received + answer to Ed's question
+
+- **Ed's decisions received:** TGFB1 avoid, CCR9 clinical_failure, OSMR no penalty, Amass KO search "not now", and classification waits for Hannah's push (3 focus cell types only). No paid Amass calls pending.
+- **Why Kang's agent couldn't finish the classification:** it wasn't context size, a tool error or Amass.
+  - Kang's Claude's response was **stopped by an automated safety filter**, twice, both times while it was writing up the knockout-colitis abstracts.
+  - The filter withholds the output, and the agent is told not to retry the same content, so nothing was written.
+  - That's probably the same thing that interrupted Ed's Claude on these abstracts. **Suggest:** whoever classifies does it in small batches (a few genes at a time) and writes straight to `exp_direction.csv`, rather than reproducing abstract text.
+- **Stage:** 2B complete except `exp_direction` (on hold pending Hannah). Submission 1 (`top100_noatlas.csv`) validated; uploader still TBD.
+
 ## 2026-11-29 ~00:55: Ed (with Claude), **Ed's decisions on Kang's 00:05 items** + verification of Hannah's DE fix
 
 **Ed's decisions:**
