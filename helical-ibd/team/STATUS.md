@@ -4,6 +4,32 @@ Newest entries go at the top. Each entry records who you are, the date, what you
 
 ---
 
+## 2026-11-29 ~01:05: Hannah (with Claude), **ITGA4+ DE switched to no `log_n_cells`**; other 3 labels checked, they keep it
+
+- **Decision (Hannah):** ITGA4+'s primary DE model drops `log_n_cells` (`NO_NCELLS_LABELS` in `de.py`). Kang's check (`af6cecd`)
+  agrees. The `results/de/de_Macrophages_ITGA4_*` files are regenerated (inflamed vs healthy: 1,936 genes at padj<0.05, was 415).
+- **Same check on the other labels** (`results/de/sensitivity_no_ncells/`, all 4 labels; with → without the covariate):
+  - **Fibroblasts:** cells/donor H/U/I 23/31/28, so not confounded. 1,323 → 1,337, Jaccard 0.92, log2FC ρ 1.00. **Keep.**
+  - **CD163-hi:** 25/44/38. 3,435 → 3,474, Jaccard 0.90, ρ 0.99. **Keep** (no material difference).
+  - **CD163-lo:** 33/70/72, confounded about 2×, but here the covariate *adds* power.
+    - 658 → 464; replicated & sig 429 → 317.
+    - Genes gained without it look like contamination/noise (IGHM, HIST1H4C).
+    - No inflammation programme is recovered, unlike ITGA4+. Likely reason: very shallow cells (~1.2k UMI), so cell count tracks
+      pseudobulk precision.
+    - **Keep.**
+- **Downstream rerun:**
+  - `data_only_rank.csv`: 7 genes changed in the top 100.
+    - In: SOCS1, ETV7, GBP4, FCGR1B, ANKRD22, HAPLN3, SMIM25.
+    - Out: CCR1, NFKBIZ, LRRK2, MTF1, IGF2R, ATP6V1B2, TPM4.
+    - ITGA4+ is now best_label for 7/100.
+    - Agonist ideas: 68 (was 58).
+  - **Overlap with `top100_noatlas.csv`: 6** (PDE4B, ICAM1, PLAU, IL1B, CD40, INHBA; CCR1 dropped out).
+  - `ko_candidates.csv`: 631 genes = pos 5 / both 18 / literature 79 / data 379 / neg 150.
+- **Rationale line:** "For ITGA4+ macrophages, whose numbers expand ~3.7× in inflamed tissue, the cell-count covariate absorbed the
+  disease signal, so it was removed for that label only (sensitivity analysis on all 4 labels)."
+- **Next (Hannah):** A4 knockout screen.
+- **Stage:** 2A / A1 final (cohort fix + ITGA4+ design), A2 / A2b / A3 done, A4 not started.
+
 ## 2026-11-29 ~01:00: Kang (with Claude), decisions received + answer to Ed's question
 
 - **Ed's decisions received:** TGFB1 avoid, CCR9 clinical_failure, OSMR no penalty, Amass KO search "not now", and classification waits for Hannah's push (3 focus cell types only). No paid Amass calls pending.

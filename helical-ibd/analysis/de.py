@@ -12,6 +12,7 @@ They must NOT feed the primary DE column of the gene x evidence matrix (Step 3):
 Per label:
   * pseudobulk = sum of raw counts per individual_id, keeping donors with >= MIN_CELLS cells of that label
   * primary model: all donors pooled, design ~ cohort + sex + age_num + log_n_cells + condition
+    (EXCEPT labels in NO_NCELLS_LABELS = ITGA4+, which drop log_n_cells; see that constant)
     (log_n_cells = log2 of the donor's cell count for that label, centred: adjusts for pseudobulk depth/precision)
   * cohort models: Discovery and Replication separately, same design without cohort
     (cohort is constant within a cohort, so the term is removed by construction, and that is logged)
@@ -70,6 +71,10 @@ MIN_COUNT, ALPHA = 10, 0.05
 REPL_P = 0.1  # nominal p threshold in each cohort for `replicated`
 DESIGN_POOLED = "~ cohort + sex + age_num + log_n_cells + condition"
 DESIGN_COHORT = "~ sex + age_num + log_n_cells + condition"
+# Labels whose primary model drops log_n_cells: there the donor's cell count is itself a disease readout (ITGA4+ median
+# cells/donor H 18 / U 30 / I 66), so adjusting for it removes real signal. Sensitivity run (29 Nov ~00:35): without it,
+# 1,936 vs 415 genes at padj < 0.05, per-cohort 609/647 vs 42/40. Decided by Hannah, ~00:50.
+NO_NCELLS_LABELS = {"Macrophages ITGA4+"}
 N_CPUS = os.cpu_count()
 
 # --- technical genes removed before any modelling ---------------------------------------------
@@ -213,14 +218,17 @@ def run_tier(adata, tier: str, out: Path):
             n_models[coh.lower()] = (meta.loc[meta["cohort"] == coh, "condition"]
                                      .value_counts().reindex(CONDITIONS, fill_value=0))
         gene_set = select_genes(counts, meta)
-        pooled = fit(counts, meta, DESIGN_POOLED, f"{label} | pooled", log, genes=gene_set)
+        dp, dc = DESIGN_POOLED, DESIGN_COHORT
+        if label in NO_NCELLS_LABELS:
+            dp, dc = dp.replace(" + log_n_cells", ""), dc.replace(" + log_n_cells", "")
+        pooled = fit(counts, meta, dp, f"{label} | pooled", log, genes=gene_set)
         by_cohort = {}
         for coh in ["Discovery", "Replication"]:
             m = meta["cohort"] == coh
             sub_meta = meta[m].copy()
             for c in ["age_num", "log_n_cells"]:
                 sub_meta[c] -= sub_meta[c].mean()
-            by_cohort[coh] = fit(counts[m], sub_meta, DESIGN_COHORT, f"{label} | {coh}", log, genes=gene_set)
+            by_cohort[coh] = fit(counts[m], sub_meta, dc, f"{label} | {coh}", log, genes=gene_set)
 
         for cname in CONTRASTS:
             if cname not in pooled:

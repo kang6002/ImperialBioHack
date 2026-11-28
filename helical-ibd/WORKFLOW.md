@@ -97,10 +97,20 @@ Two evidence streams run **in parallel** and merge into one gene × evidence mat
   donors per cohort and drops real targets.
 - **Both cohort models test the pooled model's gene set** (fixed 29 Nov ~00:35). `replicated` is **NA** when a cohort can't give a
   p-value (`testable_both_cohorts=False`), which is not the same as "not replicated".
-- **Sensitivity check:** `de.py --labels "Macrophages ITGA4+" --no-ncells --out results/de/sensitivity_no_ncells`.
-  - For ITGA4+, `log2(n_cells)` is confounded with condition (median 18 vs 66 cells per donor, healthy vs inflamed).
-  - Dropping it gives 1,936 vs 415 genes (padj<0.05), per-cohort 609/647 vs 42/40, and recovers SOCS1/3, JAK2/3, TAP1.
-  - The primary ITGA4+ files still include the covariate pending a decision (see STATUS 00:35).
+- **Sensitivity check (all 4 labels):**
+  `de.py --labels <4 labels> --no-ncells --out results/de/sensitivity_no_ncells`.
+
+  | Label | Median cells/donor H/U/I | Sig. genes, inflamed vs healthy (with → without) | Overlap | Decision |
+  |---|---|---|---|---|
+  | Fibroblasts | 23/31/28 | 1,323 → 1,337 | Jaccard 0.92 | keep |
+  | CD163-hi | 25/44/38 | 3,435 → 3,474 | Jaccard 0.90 | keep |
+  | CD163-lo | 33/70/72 | 658 → 464 | Jaccard 0.56; covariate gives more replicated genes, 429 vs 317 | keep |
+  | **ITGA4+** | **18/30/66** | **415 → 1,936** | Jaccard 0.15; per-cohort 42/40 → 609/647; recovers SOCS1/3, JAK2/3, TAP1 | **dropped** |
+
+- **ITGA4+'s primary model now drops `log_n_cells`** (`NO_NCELLS_LABELS` in `de.py`; Hannah ~00:50, Kang's check `af6cecd`
+  agrees). The other 3 keep it.
+- Rationale line: *"For ITGA4+ macrophages, whose numbers expand ~3.7× in inflamed tissue, the cell-count covariate absorbed the
+  disease signal, so it was removed for that label only."*
 - Output: `results/de/de_<label>_<contrast>.csv` (ensembl_id, atlas_symbol, log2FC, padj, log2FC/p/padj per cohort,
   replicated, testable_both_cohorts, n_donors per condition per model, label); `results/de/models.csv` has donors, genes tested and
   status per model.

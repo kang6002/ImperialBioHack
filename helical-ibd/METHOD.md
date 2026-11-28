@@ -14,7 +14,7 @@ Last updated: Sat 28 Nov ~23:40 (Ed + Claude): focus weighting added; current li
 | Druggability / safety | `b3_ot_druggability.py` (`b3_druggability.py` = old Amass version, disabled) | `prior_druggability.csv` (1,285 genes) | OT `target` query (free; replaced the Amass GeneCore pull) | Kang |
 | Curated lists | `curated_lists.py` | `curated_lists.csv` | Human judgement, with reasons in the file | Ed + Kang (decisions: Ed) |
 | Merge | `merge_priors.py` | `priors.csv` | All of the above | Ed |
-| Our data: DE | `de.py` | `de/de_<label>_<contrast>.csv` | Atlas pseudobulk DESeq2, ≥10 cells/donor, `~cohort+sex+age+log2(n_cells)+condition` | Hannah |
+| Our data: DE | `de.py` | `de/de_<label>_<contrast>.csv` | Atlas pseudobulk DESeq2, ≥10 cells/donor, `~cohort+sex+age+log2(n_cells)+condition`; **ITGA4+ without `log2(n_cells)`** (its cell count ≈ condition; see WORKFLOW A1); cohort models share the pooled gene set | Hannah |
 | Our data: expansion markers | `abundance_markers.py` | `markers.csv`, `abundance.csv` | Atlas | Hannah |
 | Helical embedding | `subset_focus.py`, `attach_embedding.py` | `embeddings_gf12L.h5ad` (local) | Helical platform, `gf-12L-40M-i2048-CZI-CellxGene`, 69k focus cells | Hannah |
 | Disease axis (A2) | `axis.py` | `axis_scores_sct.csv` (+ `axis_gene_assoc.csv`, `axis_validation.csv`, …) | The embedding above + raw counts; score from Fibroblasts / CD163-hi / CD163-lo (ITGA4+ excluded). **Not read by rank.py** (the name is deliberately not `axis_scores.csv`) | Hannah |

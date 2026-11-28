@@ -18,8 +18,8 @@ without the original chat. Written Sat 28 Nov 2026 ~22:30. **Read with:** `../ME
 - **Not done (Hannah's stream), in priority order:**
   1. A4 knockout screen (input ready);
   2. ~~per-cohort NaN fix in `de.py`~~ **done (00:35)**;
-  3. ~~ITGA4+ sensitivity run without `log_n_cells`~~ **done (00:35)**: the covariate absorbs signal. **Decide whether to swap
-     the primary ITGA4+ files** and check the other 3 labels the same way;
+  3. ~~ITGA4+ sensitivity run without `log_n_cells`~~ **done, and swapped (01:05)**: ITGA4+'s primary model drops the covariate.
+     Fibro / CD163-hi / CD163-lo were checked and keep it (§7 item 5);
   4. `ambient_suspect` flag inside `de.py` outputs (it exists in `data_only_rank.py` only);
   5. focus-only abundance denominator;
   6. biology filters on the data-only list.
@@ -436,11 +436,15 @@ To run it in another checkout, symlink `data/` there.
    - only without the covariate: SOCS1/3, JAK2/3, TAP1, PARP9, FCGR1A, TNFSF10, PDCD1LG2, TNFSF13B;
    - only with it: housekeeping-like (OGDH, TAF10, MRPS28).
 
-   **Verdict: the no-covariate model is better for ITGA4+.** By Ed's rule it should become primary and be mentioned in the
-   rationale.
-   - **Not swapped yet:** that needs a decision.
-   - **To do:** run the same check for Fibroblasts / CD163-hi / CD163-lo (inflamed donors have fewer fibroblasts and CD163 cells;
-     the confounding may go the other way).
+   **Verdict: the no-covariate model is better for ITGA4+.**
+   - **Swapped at 01:05:** `NO_NCELLS_LABELS = {"Macrophages ITGA4+"}` in `de.py`. Kang's check `af6cecd` agrees.
+   - **Other labels checked** (`sensitivity_no_ncells/` now holds all 4):
+     - Fibroblasts: cells/donor 23/31/28; Jaccard 0.92, ρ 1.00. Keep.
+     - CD163-hi: 25/44/38; Jaccard 0.90, ρ 0.99. Keep.
+     - CD163-lo: 33/70/72; 658 → 464 without it, replicated 429 → 317. The genes gained look like noise (IGHM, HIST1H4C), so the
+       covariate adds power for these shallow (~1.2k UMI) cells. Keep.
+   - **Downstream after the swap:** data-only top 100 changed by 7 genes; overlap with `top100_noatlas.csv` is now 6 (CCR1 out);
+     `ko_candidates.csv` has 631 genes; 68 agonist ideas.
 6. **Abundance denominator → focus cells only** (Ed's decision), then build **A1b `results/state_marker_scores.csv`**: specificity
    vs all 57 labels × log fold-expansion (cells per donor, inflamed vs healthy), max over expanding labels.
 7. ~~A3 shortlist~~ **done** as `results/ko_candidates.csv`.
