@@ -14,9 +14,14 @@ without the original chat. Written Sat 28 Nov 2026 ~22:30. **Read with:** `../ME
   - Helical Geneformer embedding of the 69k focus cells;
   - A2 disease-axis scores (standalone file; **ITGA4+ excluded from the score** since ~23:50);
   - **A2b data-only ranking** (`data_only_rank.csv`, no priors);
-  - **A3 KO candidate list** (`ko_candidates.csv`, 629 genes).
+  - **A3 KO candidate list** (`ko_candidates.csv`);
+  - **A4:** deletion pilot + readout check **negative**; overexpression gate **passed**; per-gene OE screen in healthy fibroblasts
+    (§5.13);
+  - **Three-section proposal** for the submission-1 combination (§5.14): A clinical (10) / B Ed's list minus bystanders (70) /
+    C data + model novelty (20).
 - **Not done (Hannah's stream), in priority order:**
-  1. A4 knockout screen (input ready);
+  1. ~~A4 knockout screen~~: deletion doesn't work zero-shot. Optional: an OE screen in CD163-hi macrophages, where most OE hits'
+     biology lives;
   2. ~~per-cohort NaN fix in `de.py`~~ **done (00:35)**;
   3. ~~ITGA4+ sensitivity run without `log_n_cells`~~ **done, and swapped (01:05)**: ITGA4+'s primary model drops the covariate.
      Fibro / CD163-hi / CD163-lo were checked and keep it (§7 item 5);
@@ -403,6 +408,35 @@ To run it in another checkout, symlink `data/` there.
 - The lists differ because drug targets often act on protein activity without mRNA change (ITGA4, TNF, JAK1, ITGB7 flat), while the
   data top is rich in interferon-response consequence genes (21/100).
 - Not a bug.
+
+### 5.13 A4 in-silico perturbation (all on Helical, gf-12L-40M-i2048-CZI-CellxGene; anchors exact in every run, r = 1.000000)
+
+| Run | Script | Cells | Credits | Result |
+|---|---|---|---|---|
+| KO pilot, 20 genes, CD_inflamed fibroblasts | `ko_pilot.py` | 4,300 | 0.33 | negative: shifts ≤0.03; OSMR/STAT3 positive controls not separated |
+| KO readout check, up50/down50/random50 | `ko_sanity.py` | 2,000 | 0.31 | negative: up50 vs random50 +0.009, p 0.73 |
+| OE readout check, healthy fibroblasts | `oe_check.py` | 2,000 | 0.31 | **PASS**: up50 +1.73, down50 −0.52, random50 +0.04 (p 3e-83) |
+| OE per-gene screen: data top 200 + 150 negatives | `oe_screen.py` | 70,600 | 0.79 | 16/190 z>2 vs 2.5% of negatives; top ETV7, FTH1, CSF2RB, SRGN, CXCL10 |
+
+Run ids are in STATUS.
+- 41 genes are invisible to the model (e.g. SOD2, WARS, PSMB9); flagged `model_invisible`.
+- OE hits measure sufficiency to "look inflamed" and are mostly IFN / immune genes; they are not targets on their own.
+
+### 5.14 Three-section proposal (~20:05, for Kang/Ed)
+- **`data_only_druggability.py`** (OT tractability, top 1,000):
+  - grades 1.0 / 0.8 / 0.5 / 0.2 / 0;
+  - antibody access = Kang's surface logic + OT "UniProt SigP or TMHMM" (excludes cytosolic MEFV, LITAF, BASP1, GBP1).
+- **`section_c.py`:** data, model, drug ≥ 0.5 and exclusion gates (incl. agonist_idea, so CSF2RB is out). 308 pass, 290 not in Ed's top 100.
+- **`three_section_proposal.py`:**
+  - A = Ed Tier 1 at phase ≥3 + IL23R;
+  - B = Ed's list minus the 20 approved bystanders;
+  - C = top 20 of section_c.
+  - Order A → B → C.
+- **`check_three_section.py`:** validator OK on a scratch copy; nDCG proxy 0.773 (Ed 0.849, Kang's combined 0.805).
+- C genes: NAMPT, LIMK2, PDE4B, SRGN, LILRA5, SLC2A3, IFITM2, DYSF, FCGR2A, CXCL9, NFKBIA, SLC1A3, PLAUR, STAT1, LILRB3, PLAU,
+  HBEGF, GLUL, CASP4, ACSL1.
+- Judgement calls left open: STAT1, CXCL9 and IFITM2 are IFN-pathway genes; GLUL is metabolic.
+- The validator needs `../data/external/hgnc_complete_set.txt` (HGNC public download, gitignored).
 
 ---
 
