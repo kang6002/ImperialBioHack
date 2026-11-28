@@ -34,7 +34,7 @@ QUERIES = ["Crohn's disease", "ulcerative colitis", "inflammatory bowel disease"
 PHASES = ["PHASE2", "PHASE2/PHASE3", "PHASE3", "PHASE4"]
 PHASE_NUM = {"PHASE2": 2.0, "PHASE2/PHASE3": 2.5, "PHASE3": 3.0, "PHASE4": 4.0}
 DATE_WINDOWS = [(None, "2009-12-31"), ("2010-01-01", "2015-12-31"), ("2016-01-01", "2020-12-31"), ("2021-01-01", None)]
-IBD_RE = re.compile(r"crohn|ulcerative colitis|inflammatory bowel|\bibd\b|ileitis|ileocolitis", re.I)
+IBD_RE = re.compile(r"crohn|ulcerative colitis|colitis,\s*ulcerative|inflammatory bowel|\bibd\b|ileitis|ileocolitis", re.I)
 FAILED_RE = re.compile(r"efficac|futil|lack of (benefit|effect|response)|did not meet|primary endpoint|"
                        r"safety|adverse|toxic|worsen|exacerbat|death|risk.benefit|benefit.risk", re.I)
 SANITY = ["TNF", "IL12B", "IL23A", "ITGA4", "ITGB7", "JAK1", "S1PR1", "TNFSF15"]

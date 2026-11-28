@@ -100,6 +100,11 @@ def summarise(rec, inputs):
 
 
 def main():
+    # DEPRECATED (team decision JUBP): replaced by b3_ot_druggability.py (free Open Targets query, identical
+    # upstream data, structured subcellular locations). This script costs $0.01 per gene; don't run it.
+    if "--i-really-mean-it" not in sys.argv:
+        raise SystemExit("b3_druggability.py is deprecated (see JUBP): use b3_ot_druggability.py (free)")
+    sys.argv.remove("--i-really-mean-it")
     ap = argparse.ArgumentParser()
     ap.add_argument("--max-credits", type=int, default=800, help="abort if this run spends more (1 credit = $0.01)")
     args = ap.parse_args()

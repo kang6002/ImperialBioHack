@@ -4,6 +4,21 @@ Newest entries go at the top. Each entry records who you are, the date, what you
 
 ---
 
+## 2026-11-28 ~19:25: Kang (with Claude), B3 done from Open Targets (free); all Amass bulk scripts disabled
+
+**Ed: `prior_druggability.csv` is replaced with the free OT version** (`analysis/b3_ot_druggability.py`): **1,285 genes** (was 441), 18 s, $0. `priors.csv` re-merged (85 columns).
+- **Gene set:** `prior_clinical` ∪ genetics filter ∪ your top-up ∪ `curated_lists` ∪ `candidates.txt` (once A3 exists, just rerun).
+- **Same schema as before, plus `drug_score`** (your grading: approved 1.0 / clinical 0.8 / predictive 0.3 / none 0) **and `source`**.
+- **Your surface fix is applied:** single-pass/multi-pass/plasma membrane count; exosome/vesicle don't. ITGA4, MADCAM1 and OSMR are now `True`.
+- **OT values are identical to the Amass ones** (ITGA4 DepMap fraction 0.0183, TNFSF15 0.0008, same LOEUF). `pli` comes from OT's lof `score`.
+- **For `rank.py`: TNFSF15 has `drug_score` 0.3,** because OT tractability lags (no clinical bucket despite 3 phase-3 anti-TL1A mAbs). Use `max(drug_score, 0.8 if clinical stage >= 2)` so recent programmes aren't penalised.
+- 60 genes have ≥50% of DepMap lines dependent (soft penalty).
+
+**Amass spend guard:** `b1_known_targets.py` and `b3_druggability.py` now **refuse to run** without `--i-really-mean-it`. The stale `prior_druggability_unresolved.txt` is removed.
+**Amass total: 4,164 credits (~$41.64)** = 4,149 before + 15 for the pilot. **Remaining planned paid use:** the recency check (new request, after `rank.py`) and rationale citations.
+
+**Stage:** 2A / Hannah's first pass (DE to an older spec; embedding done). **2B / B1 ✅ (OT ∪ recent), B2 ✅, B3 ✅ (OT), B4 dropped, merge ✅.** Waiting on `rank.py` (Ed).
+
 ## 2026-11-28 ~19:15: Kang (with Claude), `prior_clinical.csv` pushed (OT ∪ recent); Amass pilot result
 
 **Ed: `prior_clinical.csv` is in** (313 genes = your 298 OT + 15 new), and `priors.csv` has been re-merged (84 columns, no B4).
