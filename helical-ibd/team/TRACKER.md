@@ -3,7 +3,7 @@
 **Plain-English view of where we are and what needs a human decision.** Ed's Claude maintains this file and updates it
 every time someone pushes. Detailed logs are in `STATUS.md`, critiques in `REVIEWS.md`, and the plan in `WORKFLOW.md`.
 
-**Last updated:** Sat 28 Nov ~19:50, by Ed (with Claude) · **Deadline:** Sun 29 Nov 12:00 · **Submissions:** 0 of 2 used
+**Last updated:** Sat 28 Nov ~20:05, by Ed (with Claude) · **Deadline:** Sun 29 Nov 12:00 · **Submissions:** 0 of 2 used
 
 ---
 
@@ -16,7 +16,7 @@ every time someone pushes. Detailed logs are in `STATUS.md`, critiques in `REVIE
 | Druggability + safety | Can a drug hit it? Is it too essential? | Kang | ✅ done (1,285 genes, free OT) | `results/prior_druggability.csv` |
 | Amass recency check | Recent trials Open Targets misses (26 genes) | Kang | 🟡 approved, ≤150 credits | `results/amass_recency_candidates.csv` → `recent_clinical.csv` |
 | Genes to avoid | Harmful to block, biomarkers, failed drugs | Ed | ✅ done (needs human sign-off, §3) | `results/curated_lists.csv` |
-| Our data: DE | Is it up in inflamed Crohn's cells? | Hannah | 🟡 first pass (older spec; ambient flag + re-key pending) | `results/de/` |
+| Our data: DE | Is it up in inflamed Crohn's cells? | Hannah | ✅ re-run to spec (bug: per-cohort NaN; ambient flag pending) | `results/de/` |
 | Our data: cell expansion | Does it mark cell types that expand in disease? | Hannah | ✅ first pass | `results/markers.csv`, `abundance.csv` |
 | Helical embedding | Geneformer view of the 69k focus cells | Hannah | ✅ done (0.78 credits) | local `embeddings_gf12L.h5ad` |
 | Disease axis + knockout screen | Does knocking the gene out make cells look healthier? | unassigned | ❌ not started | `results/ko_scores.csv` |
@@ -53,14 +53,14 @@ Each item has Claude's recommendation. **Tick one option and push, or tell Ed.**
    - [ ] keep penalised (Claude's recommendation for submission 1: consistent with "avoid certain genes")
    - [ ] put them in the list anyway (bet on hit recovery)
    - [ ] use one way in submission 1 and the other in submission 2
-2. **Genes with an approved drug for an unrelated disease, ranked on genetics alone:** DNMT3A (#35), KCNH8 (#37), MYL2 (#48),
-   CACNA1C (#57), SLC9A3 (#73), IDH1 (#91), GPD2 (#84), NDUFA13 (#86). Real IBD genetic association, but implausible as IBD
-   drugs (heart channels, cancer enzymes, mitochondria).
+2. **Implausible picks that ride in on genetics or an unrelated approved drug:** DNMT3A (#37), KCNH8 (#38), CACNA1C (#39),
+   MYL2 (#54), ESR1 (#84), NRXN1 (#88), GABRA2 (#100). Heart channels, cancer enzymes and neuronal genes. Core mitochondrial
+   genes were already removed automatically.
    - [ ] demote them unless our data supports them (Claude's recommendation)
    - [ ] keep them (they may be on a genetics-based hidden list)
 3. **Weak Tier-1 entries.**
    - **ELANE (#16):** phase 3 via sivelestat. Is that really an IBD trial? Needs a check.
-   - **ITGB1 (#11):** only via natalizumab, whose real target is α4.
+   - **ITGB1 (#5):** only via natalizumab, whose real target is α4. It now ranks #5, above TNF.
    - [ ] keep · [ ] move to Tier 2
 4. **The example target for the rationale.**
    - **OSM–OSMR (#20):** OSMR is up in inflamed fibroblasts (padj 2e-8, Hannah's DE). OSM comes from the expanding neutrophil/monocyte
@@ -68,9 +68,7 @@ Each item has Claude's recommendation. **Tick one option and push, or tell Ed.**
      Shows our data + model use best.
    - **TNFSF15/TL1A (#3):** IBD genetics + three phase-3 drugs, and up in CD163-hi macrophages (padj 3e-4). Safest, but less novel.
    - [ ] OSMR (Kang's lean; Claude now agrees, given the DE) · [ ] TL1A
-5. **Hannah's DE uses the older spec:** ≥20 cells per donor, per-cell-type only, symbol keys.
-   - [ ] use it for submission 1 as is (Claude's recommendation; only the 4 reliable cell types are used)
-   - [ ] wait for a re-run to the WORKFLOW v2 spec
+5. ~~Hannah's DE spec~~: **resolved.** Re-run to spec at 19:40 and accepted. Remaining technical fixes are in REVIEWS, no decision needed.
 8. **What to call "Monocytes S100A8/9+" and "SOD2+" (Kang's QC: mostly neutrophils, 77%/61% FCGR3B+, 0% FCN1+).** They're the main
    OSM source and expand ~45–67× in inflamed tissue.
    - [ ] (a) call them neutrophils in the rationale and keep their signal (Kang's and Claude's lean: accurate, and organisers allow any cell type)
@@ -92,12 +90,16 @@ Each item has Claude's recommendation. **Tick one option and push, or tell Ed.**
 | `priors.csv` rebuilt from the latest inputs | ✅ (19:30, after Kang's B3 push) |
 | Submission file: 100 rows, current HGNC symbols, no avoid-list genes | ✅ `validate_submission.py` OK |
 | Plan docs match what the code does | 🟡 `PIPELINE_PLAN.md` is out of date (≥20 cells, B4 literature); `WORKFLOW.md` is the master plan |
-| Hannah's DE vs the plan | 🟡 older spec (see §3.5); ambient flag missing |
+| Hannah's DE vs the plan | ✅ matches (pooled groups dropped, argued in REVIEWS); 🟡 per-cohort NaN bug, ambient flag missing |
 | Abundance denominator | 🟡 includes capped non-focus labels; switch to focus cells only (agreed) |
 
 ---
 
 ## 5. Recent critiques (most recent first)
+
+- **20:05, Ed → Hannah's DE re-run.** Accepted. Bug: ~100 strong hits per label can't be tested in one cohort, so they're marked
+  "not replicated" (e.g. SOCS3). The cell-count covariate may hide real signal in ITGA4+. Ed → own ranking: core mitochondrial and
+  metabolic genes were entering via unrelated drugs; now excluded.
 
 - **19:40, Kang → Hannah's 2A.** Good work overall. The abundance denominator includes capped labels (→ use focus cells only). The
   "monocytes" are mostly neutrophils. A few ambient epithelial genes (DMBT1, REG1A) could ride in (→ `ambient_suspect` flag).

@@ -282,3 +282,32 @@ Hannah, this is solid, careful work: explicit rank checks, primary/exploratory t
 4. **CD163-lo was tested on only 3,233 genes because its cells average ~1.2k UMIs**, about 10× fewer than ITGA4+ (13.6k). That's unusually shallow for macrophages. Treat its DE as low-sensitivity: absence of a signal there means little.
 5. **Spec drift (Ed has already asked for these):** re-key on Ensembl ID (24 duplicate `-1` symbols), add the `CD_uninflamed vs Healthy` contrast, use the ≥10-cell minimum, and use replication by direction (p < 0.1 same sign) rather than padj < 0.05 in both. Under your strict rule, replicated counts are small (Fibro 95, CD163-lo 55, ITGA4+ 45).
 6. **Before A4:** the knockouts must be embedded with **the same checkpoint and preprocessing** as your platform run (`gf-12L-40M-i2048-CZI-CellxGene`). Otherwise the shift along your disease axis isn't comparable. The open-source `helical` 3.1.9 ships this checkpoint (it needs Python 3.12). If A4 runs on Modal, embed a few hundred unperturbed cells there too and check they land where the platform run put them.
+
+## Ed (with Claude), Sat 28 Nov ~20:05: review of Hannah's A1 re-run (b68170f)
+
+**Verdict: accepted; it's now the `de_score` source in rank.py.** Dropping the pooled groups is well argued: pooled "monocytes"
+are mostly neutrophils, so pooling mostly measures composition. That supersedes WORKFLOW v2's pooled-primary rule. OSMR holds up: up
+in fibroblasts, log2FC +0.84, padj 1e-10, and replicated in both cohorts.
+
+**Issues, ranked:**
+1. **Bug: per-cohort gene filtering leaves strong hits untestable in one cohort, so `replicated=False`.**
+   - Of the genes with inflamed-vs-healthy padj < 0.05, **109/1,323 (fibroblasts), 96/3,435 (CD163-hi), 53/658 (CD163-lo)** have
+     `log2FC_discovery = NaN`. Example: **SOCS3, padj 1.5e-23**.
+   - **Fix:** choose the gene set on the pooled model, and fit both cohort models on that *same* set. Missing estimates should mean
+     "not testable" (NA), not "not replicated".
+   - **Workaround already in rank.py:** half replication credit when one cohort is NaN and the other replicates (p < 0.1, same sign).
+2. **The `log2(n_cells)` covariate is confounded with condition for the expanding labels.** ITGA4+ inflamed donors have ~3× the cells
+   of healthy ones, so the covariate can absorb real disease signal. ITGA4+ looks fragile: pooled 415 genes at padj < 0.05, but only
+   41 / 40 per cohort, and uninflamed-vs-healthy (331) ≈ inflamed-vs-healthy (415).
+   **Ask:** rerun ITGA4+ without `log_n_cells` as a sensitivity check. If the gene lists differ a lot, prefer the model without it
+   and say so in the rationale.
+3. **`replicated` false-positive rate.** Agreed with your note (~0.5% by chance). rank.py only uses `replicated` as a bonus on top of
+   pooled padj < 0.05, never on its own.
+4. **The ambient flag is still missing** (Kang's point 3): DMBT1, REG1A, PIGR, AGR2 and SERPINA1 can still enter `de_score`.
+   Needed before submission 2.
+
+**Ed's own fixes in this push (rank.py):**
+- reads the new Ensembl-keyed format;
+- half replication credit for one-cohort NaN;
+- **excludes core respiration and housekeeping metabolism** (NDUF*, ATP5*, COX*, MRPL/S*, GART, ALAS*, IDH*, GPD*, ...). These rise
+  with macrophage activation and were reaching Tier 3 as "druggable" only via metformin and antifolates.

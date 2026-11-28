@@ -45,11 +45,20 @@ def de_score(s2e):
         if not f.exists():
             continue
         d = pd.read_csv(f)
+        if "ensembl_id" not in d:  # old symbol-keyed format
+            d["ensembl_id"] = d.gene.map(s2e)
         up = d[(d.log2FC > 0) & (d.padj < 0.05)].copy()
         sig = np.clip(-np.log10(up.padj.clip(lower=1e-30)) / 10, 0, 1)
         eff = np.clip(up.log2FC / 2, 0, 1)
-        up["s"] = 0.5 * sig + 0.5 * eff + 0.25 * up.replicated.astype(float)
-        up["ensembl_id"] = up.gene.map(s2e)
+        # replication: full credit if same sign + p<0.1 in both cohorts; half credit if one cohort couldn't test the
+        # gene (per-cohort gene filtering leaves NaN) but the other cohort replicates it
+        rep = up.replicated.fillna(False).astype(float)
+        if "pvalue_discovery" in up:
+            one_missing = up.log2FC_discovery.isna() ^ up.log2FC_replication.isna()
+            other_ok = ((up.log2FC_discovery > 0) & (up.pvalue_discovery < 0.1)) | ((up.log2FC_replication > 0) & (up.pvalue_replication < 0.1))
+            rep = rep.where(~(one_missing & other_ok), 0.5)
+        up["replicated"] = rep
+        up["s"] = 0.5 * sig + 0.5 * eff + 0.25 * rep
         up["label"] = lab
         rows.append(up[["ensembl_id", "s", "label", "log2FC", "padj", "replicated"]])
     d = pd.concat(rows).dropna(subset=["ensembl_id"]).sort_values("s", ascending=False).drop_duplicates("ensembl_id")
@@ -120,8 +129,13 @@ def main():
     p["data_support"] = np.maximum.reduce([p.de_score, 0.8 * p.marker_score, p.ko_score.clip(0, 1), p.axis_score.clip(0, 1)])
 
     ess = p.drug_frac_dependent_lines.fillna(0)
+    # core respiration / housekeeping metabolism: rises with immune activation, "druggable" only via unrelated drugs
+    # (metformin, antifolates), not credible IBD targets
+    core = p.hgnc_symbol.fillna("").str.match(
+        r"^(NDUF|ATP5|COX\d|UQCR|SDH[ABCD]|MRP[LS]|RPL|RPS|EIF\d|PSM[ABCD]|GART|ALAS|IDH[123]|GPD[12]|PGK|ENO\d|LDH[AB]|TPI1|GAPDH)")
+    p["core_metabolism"] = core
     protein = p.locus_group.eq("protein-coding gene") & p.hgnc_symbol.notna()
-    base_ok = protein & ~p.avoid & ~agon_only & ~p.agonist_idea & (ess < 0.9)  # agonist ideas go in the rationale, not the list
+    base_ok = protein & ~p.avoid & ~agon_only & ~p.agonist_idea & ~core & (ess < 0.9)  # agonist ideas go in the rationale, not the list
     if a.lof == "exclude":
         base_ok &= ~p.lof_risk
 
