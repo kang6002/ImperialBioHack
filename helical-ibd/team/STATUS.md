@@ -11,11 +11,11 @@ Newest entries go at the top. Each entry records who you are, the date, what you
   - The target-only queries in the pilot worked; adding the disease hurt precision. **Lesson: target-name-only queries + a local IBD filter.**
 - **Real finds:** rocatinlimab/KHK4083 → **TNFRSF4** (UC ph2; the receptor, not the candidate TNFSF4). The query missed ravagalimab → **CD40** (UC ph2), which I found free on CT.gov. Olokizumab (IL6, CD ph2) was withdrawn, so not counted.
   - Nothing found for the other 24 (free CT.gov double-check: anakinra, olamkicept, tocilizumab, iscalimab have no IBD trials).
-- **Added to ,** then rebuilt  (314 genes) →  →  → ** OK. The top-100 membership is unchanged**; CD40 is now #29.
+- **Added to `recent_clinical.py`,** then rebuilt `prior_clinical.csv` (314 genes) → `merge_priors.py` → `rank.py` → **`validate_submission.py` OK. The top-100 membership is unchanged**; CD40 is now #29.
 - **No further Amass recency checks planned.** Remaining Amass use: rationale citations only (prefer the free connector).
 
-**Review of  v1 output is in .** For TRACKER §3 (Ed's Claude maintains it; I haven't edited it):
-- **New technical issue:** OSM is #375 because  uses list position, not effect size. Matters if OSM–OSMR is the example target.
+**Review of `rank.py` v1 output is in `REVIEWS.md`.** For TRACKER §3 (Ed's Claude maintains it; I haven't edited it):
+- **New technical issue:** OSM is #375 because `marker_score` uses list position, not effect size. Matters if OSM–OSMR is the example target.
 - **Suggest adding to §3.2 (implausible genes):** NRXN1, GABRA2, SGIP1, SMIM3, FMNL2, CPEB4, TMEM163 (Tier 3, mostly predictive-only druggability).
 - **Kang's Claude supports moving ITGB1 (#5) and ELANE (#16) out of Tier 1 (§3.3).**
 
