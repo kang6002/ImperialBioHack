@@ -14,7 +14,7 @@ Amass rules), `helical-ibd/team/STATUS.md`, and `helical-ibd/team/TRACKER.md`. F
 - **Rebuild:** `python analysis/combined_submission.py` from `helical-ibd`; rules are in `METHOD.md` §2. Check with
   `python analysis/test_ranking_proposal.py` and `python analysis/validate_submission.py submission/top100_combined.csv`.
 - **Writing the rationale:** start from `helical-ibd/submission/biological_rationale_notes.md` (checked numbers, the entry rules, the worked
-  examples and what we cannot claim). `rationale_example.md` is a worked example of the half page, written as rules; `rationale_draft.md` is the earlier draft; `rationale_v2_proposal.md` is older planning.
+  examples and what we cannot claim). `rationale_example.md` is the current half-page text (PDF: `biological_rationale.pdf`); `rationale_draft.md` is the earlier draft; `rationale_v2_proposal.md` is older planning.
 - **Not uploaded yet.** Upload owner is still open (TRACKER §3).
 
 ## Reviewing the plans

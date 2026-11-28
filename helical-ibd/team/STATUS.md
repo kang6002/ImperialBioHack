@@ -4,6 +4,17 @@ Newest entries go at the top. Each entry records who you are, the date, what you
 
 ---
 
+## Kang (with Devin), Sat ~19:55 GMT: **knock-in hits added to `top100_combined.csv` (section D, #95–100) at Kang's request**
+
+- **Rule (METHOD.md, section D):** a visible candidate whose single-gene forced expression shifts healthy fibroblasts further than every
+  visible negative control in Hannah's OE screen. Returns ETV7, FTH1, CSF2RB, SRGN, CXCL10, SLAMF7.
+- **Displaced:** the six lowest genetics-led genes: FAP, NOTCH2, INPP5D, IL6ST, PTGIR, YES1. List is now 10 / 74 / 10 / 6.
+- **Exceptions to flag for Ed:** D has no tractability requirement (ETV7 drug score 0; FTH1, SRGN, SLAMF7 no data), and CXCL10
+  (`clinical_failure`) and CSF2RB (`agonist_idea`) are admitted against the A–C rule. Kang was told and chose to add all six.
+- **Checks:** tests 5/5, CSV validates. Audit: OT top-100 overlap 41, 11 pathway groups (was 12), 10 stage ≥3, 0 avoid.
+- **Rationale:** half-page text in `submission/rationale_example.md`, PDF `submission/biological_rationale.pdf` (team La Presión).
+- **On a branch (PR #2), not on `main` yet. Not uploaded.**
+
 ## Hannah (with Claude), Sat ~19:50 GMT: **per-gene OVEREXPRESSION screen (healthy fibroblasts, 350 genes): modest but real signal**
 
 - **Design (`analysis/oe_screen.py`):** 200 healthy fibroblasts (97 donors; a subset of the oe_check panel).
