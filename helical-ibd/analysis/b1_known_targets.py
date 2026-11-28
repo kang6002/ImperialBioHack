@@ -95,7 +95,7 @@ def main():
     gene_ids = sorted({g for d in drugs.values() for g in (d.get("referencesGeneCore") or [])})
     genes = {}
     for i, g in enumerate(gene_ids):
-        genes[g] = A.get("genecore", g) or {}
+        genes[g] = A.get("genecore", g, include=("protein",)) or {}  # same call as B3, so the cache is shared
         if i % 50 == 0:
             budget_guard(args.max_credits)
     print(f"target genes: {len(genes)} | credits {A.stats()['credits']}")

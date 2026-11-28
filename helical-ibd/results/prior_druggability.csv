@@ -1,0 +1,442 @@
+ensembl_id,symbol,gene_amass_id,gene_type,target_class,target_class_path,sm_clinical,ab_clinical,sm_predictive_n,ab_predictive_n,has_approved_drug,is_druggable,secreted_or_surface,is_essential_any_line,frac_dependent_lines,mean_gene_effect,has_safety_liabilities,n_safety_events,safety_events,loeuf,pli,input_sources
+ENSG00000188897,APOLTP,AMGC_8yYgJhijyZEHDTfwv56iqS6BoIz,PROTEIN_CODING,,,,,0,0,False,False,True,,,,False,0,,1.3846,0.0,eQTL
+ENSG00000249236,ANKRD55-AS1,AMGC_BL3b4OE9Oxb0iH88Wm4dydphXm7,NCRNA,,,,,0,0,False,False,False,,,,False,0,,,,eQTL
+ENSG00000251076,EPB41L4A-AS3,AMGC_Uj6MVinzieFYQ6ZQ8cptjWdzrWx,NCRNA,,,,,0,0,False,False,False,,,,False,0,,,,eQTL
+ENSG00000267764,CTIF-AS1,AMGC_QwVIIOsr6puvotY63ehdpRxJaaR,NCRNA,,,,,0,0,False,False,False,,,,False,0,,,,eQTL
+ENSG00000269667,LNCRMP,AMGC_3kLrjct6PpCt9AGr393p9JGWpuy,,,,,,0,0,False,False,False,,,,False,0,,,,eQTL
+ENSG00000023839,ABCC2,AMGC_NgVFbV8qvxRzUsXJ1XBoq7J5K0H,PROTEIN_CODING,Transporter,Transporter > Primary active transporter > ATP-binding cassette > ABCC subfamily,,,3,3,False,True,True,False,0.0008,-0.0145,True,20,adverse reactions;anemia;be resistant to treatment;cardiotoxicity;creatinine clearance;diarrhea;drug toxicity;hepatotoxicity;kidney tubular dysfunction;leukopenia;nausea;nausea and neutropenia;neurological adverse drug reactions;neurotoxicity syndromes;neutropenia;regulation of transcription factor ,1.0337,0.0,eQTL
+ENSG00000106077,ABHD11,AMGC_9FUgji2ImUB6XBeP9nFbywQ2mIO,PROTEIN_CODING,Enzyme,Enzyme > Hydrolase,,,1,0,False,True,False,False,0.2552,-0.3798,False,0,,1.2449,0.0,eQTL
+ENSG00000175164,ABO,AMGC_7HitEVbGhf0CRUwEUTvaZsWsAfJ,PROTEIN_CODING,Enzyme,Enzyme,,,0,0,False,False,True,,,,True,3,Cough;angiotensin-converting enzyme inhibitors-induced cough;venous thrombosis,1.2805,0.0,eQTL
+ENSG00000131584,ACAP3,AMGC_DPWMu71mbSL4S2jrGIqDg0nbub6,PROTEIN_CODING,,,,,0,0,False,False,False,False,0.0111,-0.1513,False,0,,0.672,0.0,eQTL
+ENSG00000182827,ACBD3,AMGC_ONomrk6w34xwKRgkvIhE8i0u6JY,PROTEIN_CODING,Unclassified protein,Unclassified protein,,,0,1,False,True,False,False,0.0008,-0.008,False,0,,0.6082,0.0167,eQTL
+ENSG00000234478,ACBD3-AS1,AMGC_T8A0gm9G4vfwinJ783uFgPGw7NO,NCRNA,,,,,0,0,False,False,False,,,,False,0,,,,eQTL
+ENSG00000087085,ACHE,AMGC_AqcEbKuB9ddUF2U6Xgfq5JQloVt,PROTEIN_CODING,Enzyme,Enzyme > Hydrolase,Approved Drug,,4,3,True,True,True,False,0.0955,-0.2335,True,33,"Decrease, Population growth rate;Increased Mortality;apnea;ataxia;autonomic dysfunction;blurred vision;bronchoconstriction;cognitive deficit;coma;convulsions;death;decreased blood pressure;decreased gastrointestinal motility;decreased heart rate;decreased pupil diameter;diarrhea;foot drop;increased ",0.5177,0.9483,eQTL
+ENSG00000143537,ADAM15,AMGC_14cfwwngx5dgNt14uPSD6MdYHI,PROTEIN_CODING,Enzyme,Enzyme > Protease > Metallo protease > Metallo protease MAM clan > Metallo protease M12B subfamily,,,0,2,False,True,False,False,0.0024,-0.0764,False,0,,0.8181,0.0,eQTL
+ENSG00000138031,ADCY3,AMGC_KD8yf0bYeOha99sMSYCpMbklfju,PROTEIN_CODING,Enzyme,Enzyme > Lyase,,,1,3,False,True,True,False,0.035,-0.173,False,0,,0.7152,0.0,eQTL
+ENSG00000121281,ADCY7,AMGC_PF6DiAI8JQsmndMd8GtX1W6mc5E,PROTEIN_CODING,,,,,0,3,False,True,False,False,0.0,0.163,False,0,,0.7265,0.0,eQTL
+ENSG00000181915,ADO,AMGC_6KsenVHhN4PzLXGh4Gt1VipijwF,PROTEIN_CODING,,,,,0,0,False,False,False,False,0.004,-0.0726,False,0,,0.9469,0.0303,eQTL
+ENSG00000239900,ADSL,AMGC_KG4PjZG0dFHaPaEhUICpAWPLKwT,PROTEIN_CODING,Enzyme,Enzyme > Lyase,,,2,0,False,True,False,True,0.7607,-1.0694,False,0,,0.9103,0.0,eQTL
+ENSG00000172650,AGAP5,AMGC_H9GBqVKOUB0ism9vtANFjQx3xkr,PROTEIN_CODING,,,,,0,0,False,False,False,True,0.8102,-0.6819,False,0,,0.5203,0.9669,eQTL
+ENSG00000106546,AHR,AMGC_aEOOzG4s8i179P93jjWnl8kx691,PROTEIN_CODING,Transcription factor,Transcription factor,Approved Drug,,3,0,True,True,False,False,0.0461,0.0259,True,6,"Accumulation, Liver lipid;Formation, Hepatocellular and Bile duct tumors;Increase, Early Life Stage Mortality;N/A, Breast Cancer;Uroporphyria;regulation of transcription factor activity",0.5996,0.0017,eQTL
+ENSG00000023516,AKAP11,AMGC_NGyXdguafeqFmLxQyCeNC0J43BH,PROTEIN_CODING,,,,,0,1,False,True,False,False,0.0,0.0266,False,0,,0.3255,1.0,eQTL
+ENSG00000145020,AMT,AMGC_4CuC03CWW6fdfDOuSbpGkYBd95m,PROTEIN_CODING,,,,,2,0,False,True,False,False,0.0008,0.0716,False,0,,0.8555,0.0,eQTL
+ENSG00000174945,AMZ1,AMGC_AZK8VjjJQbq4qDJbboh0Dl3gIWe,PROTEIN_CODING,,,,,0,0,False,False,False,False,0.004,0.0214,False,0,,1.7023,0.0,eQTL
+ENSG00000164512,ANKRD55,AMGC_2KL7qocyZu21QJNXPQcZDNaWxs8,PROTEIN_CODING,,,,,0,0,False,False,False,False,0.0016,0.0076,False,0,,0.878,0.0,eQTL
+ENSG00000235098,ANKRD65,AMGC_TNQCaJWXCAFHV729UppJzNYD0D3,PROTEIN_CODING,,,,,0,0,False,False,False,False,0.0207,-0.2039,False,0,,2.0926,0.0,eQTL
+ENSG00000106367,AP1S1,AMGC_8swPSYuAW0EFyuMZi8X1huUVCQo,PROTEIN_CODING,Unclassified protein,Unclassified protein,,,0,1,False,True,False,False,0.0087,-0.0771,False,0,,0.8648,0.009,eQTL
+ENSG00000164062,APEH,AMGC_UbA2UYQV49ngomjdytEhAn7eBic,PROTEIN_CODING,Enzyme,Enzyme > Protease > Serine protease > Serine protease SC clan > Serine protease S9C subfamily,,,0,1,False,True,False,False,0.0064,-0.161,False,0,,0.8852,0.0,eQTL
+ENSG00000184730,APOBR,AMGC_OIohAPAxV1bb8uoyDJ1E93tBV19,PROTEIN_CODING,,,,,0,3,False,True,True,False,0.0016,-0.0326,False,0,,0.8033,0.0,eQTL
+ENSG00000163466,ARPC2,AMGC_2uZuzDLxKGvojB9Z3jVmnC7EKcg,PROTEIN_CODING,Unclassified protein,Unclassified protein,,,1,1,False,True,False,True,0.3895,-0.4439,False,0,,0.2374,1.0,eQTL
+ENSG00000111229,ARPC3,AMGC_BmhjIXTqEHIP8gg7KO0lo7MKPw0,PROTEIN_CODING,Unclassified protein,Unclassified protein,,,1,0,False,True,False,True,0.7472,-0.6621,False,0,,0.7037,0.1687,eQTL
+ENSG00000100325,ASCC2,AMGC_B2t50OHMZGRdWFjLgs8W91byklx,PROTEIN_CODING,,,,,0,0,False,False,False,False,0.0048,0.0173,False,0,,0.5809,0.004,eQTL
+ENSG00000171456,ASXL1,AMGC_7yWqX4UFUodlSdw9nzjZYFhtE6l,PROTEIN_CODING,,,,,0,0,False,False,False,False,0.0056,-0.0097,False,0,,0.8964,0.0,eQTL
+ENSG00000085978,ATG16L1,AMGC_1wiAg50WQZx3FMoQdipzavBuBEv,PROTEIN_CODING,,,,,1,1,False,True,False,False,0.0016,-0.0206,False,0,,0.5502,0.1294,eQTL;seed
+ENSG00000168010,ATG16L2,AMGC_UpSN8uNNylXcHgx85kD5Yypj2jA,PROTEIN_CODING,,,,,0,0,False,False,False,False,0.0008,-0.0173,False,0,,1.0987,0.0,eQTL
+ENSG00000196296,ATP2A1,AMGC_METWW9BTcPVS49mqjUbIq9Bdls4,PROTEIN_CODING,Enzyme,Enzyme > Hydrolase,Advanced Clinical,,2,1,False,True,False,False,0.0024,-0.0772,True,1,elevations of LDL cholesterol concentrations,0.9096,0.0,eQTL
+ENSG00000143515,ATP8B2,AMGC_LQlswmVTFXCrHux3tBiVoGoVDjb,PROTEIN_CODING,,,,,0,4,False,True,True,False,0.0064,-0.0667,False,0,,0.64,0.0,eQTL
+ENSG00000148090,AUH,AMGC_Q3xmo1BnfYeTQ8y8yEgvCtYAWsr,PROTEIN_CODING,,,,,1,0,False,True,False,False,0.0016,-0.0354,False,0,,0.9344,0.0,eQTL
+ENSG00000176022,B3GALT6,AMGC_MC0hOVfWeFJ9z3LgSUG6KJJ7Ual,PROTEIN_CODING,,,,,0,1,False,True,False,False,0.0231,-0.0289,False,0,,1.5985,0.0,eQTL
+ENSG00000170340,B3GNT2,AMGC_8re1PDCvXTJSEixRxAhBOJBPlz7,PROTEIN_CODING,Enzyme,Enzyme > Transferase,,,1,1,False,True,False,False,0.0501,-0.142,False,0,,0.705,0.1651,eQTL
+ENSG00000123810,B9D2,AMGC_OSGxMHHgtNwROkNAKKOlpCd6BBm,PROTEIN_CODING,,,,,0,0,False,False,False,False,0.0008,-0.0293,False,0,,1.576,0.0,eQTL
+ENSG00000112182,BACH2,AMGC_JDoXQATieCdzb4FzFrMR3l76wsI,PROTEIN_CODING,Transcription factor,Transcription factor,,,1,0,False,True,False,False,0.0048,0.035,False,0,,0.17,1.0,eQTL
+ENSG00000186174,BCL9L,AMGC_EUuUCaE1xhY6bh8J5MY91h6L0Et,PROTEIN_CODING,,,,,1,0,False,True,False,False,0.0445,-0.1065,False,0,,0.2804,1.0,eQTL
+ENSG00000136717,BIN1,AMGC_ILJq2yl86wFaRrKLZIz5ACr8XX4,PROTEIN_CODING,,,,,1,2,False,True,True,False,0.0127,-0.119,False,0,,0.8125,0.0,eQTL
+ENSG00000138688,BLTP1,AMGC_BAmycqai0Rj1g0m0Tpz11luJuHy,PROTEIN_CODING,,,,,0,3,False,True,True,False,0.0072,-0.0347,False,0,,0.6162,0.0,eQTL
+ENSG00000152430,BOLL,AMGC_E1o7QIrPEOR9xdYoEkLgJ2rQm7m,PROTEIN_CODING,,,,,0,0,False,False,False,False,0.0,0.08,False,0,,0.7331,0.0012,eQTL
+ENSG00000166164,BRD7,AMGC_DsUGvTqsFfe3BccyYnapH9RdlGe,PROTEIN_CODING,Epigenetic regulator,Epigenetic regulator > Reader > Bromodomain,,,2,0,False,True,False,False,0.1725,-0.3203,False,0,,0.2813,1.0,eQTL
+ENSG00000180425,C11orf71,AMGC_KTxQwIjrM3IesaLg4BIwLlKgXc9,PROTEIN_CODING,,,,,0,0,False,False,False,False,0.0056,-0.0539,False,0,,,,eQTL
+ENSG00000214226,C17orf67,AMGC_YwcvxbF8Ms5K0NwL0Kx5Wo88Di7,PROTEIN_CODING,,,,,0,3,False,True,True,False,0.0009,-0.0037,False,0,,1.7293,0.0,eQTL
+ENSG00000188820,CALHM6,AMGC_Ilnc9ynZTS1685r5qhMCHrTkODo,PROTEIN_CODING,,,,,0,3,False,True,True,False,0.0,0.1249,False,0,,1.8181,0.0,eQTL
+ENSG00000160014,CALM3,AMGC_MOef3munkbL9WgJ3Na6xUyjADBL,PROTEIN_CODING,,,,,2,1,False,True,False,False,0.004,-0.0166,False,0,,0.5225,0.9625,eQTL
+ENSG00000070808,CAMK2A,AMGC_G0QnnnAlOBqpKhYImnRiOIrIpEV,PROTEIN_CODING,Enzyme,Enzyme > Kinase > Protein Kinase > CAMK protein kinase group > CAMK protein kinase CAMK2 family,,,4,0,False,True,True,False,0.0,0.0339,True,1,heart disease,0.166,1.0,eQTL
+ENSG00000148660,CAMK2G,AMGC_CCTRU0HwzcfyJq4LJL986fVmyB4,PROTEIN_CODING,Enzyme,Enzyme > Kinase > Protein Kinase > CAMK protein kinase group > CAMK protein kinase CAMK2 family,,,4,2,False,True,False,False,0.0032,-0.0678,False,0,,0.3674,1.0,eQTL
+ENSG00000260942,CAPN10-DT,AMGC_3jlRpsnJGg7VwDzeszpRU5CNP6g,NCRNA,,,,,0,0,False,False,False,,,,False,0,,,,eQTL
+ENSG00000187796,CARD9,AMGC_N53xkZXuOpTatA88KT2cNi8Exfd,PROTEIN_CODING,,,,,1,1,False,True,False,False,0.0,-0.0106,False,0,,1.0095,0.0,eQTL;seed
+ENSG00000175602,CCDC85B,AMGC_FZxH2sbVKitiZNy0fP3c5cCjAoy,PROTEIN_CODING,,,,,0,0,False,False,False,False,0.0143,-0.1041,False,0,,1.0613,0.0228,eQTL
+ENSG00000168071,CCDC88B,AMGC_6jkFdpS7jKh3ulx6V9Bddby4wHF,PROTEIN_CODING,,,,,0,1,False,True,False,False,0.0437,-0.222,False,0,,0.8652,0.0,eQTL
+ENSG00000108691,CCL2,AMGC_I71x7sav0ll0LBj8yI6ijZS3H7e,PROTEIN_CODING,Secreted protein,Secreted protein,,Advanced Clinical,1,3,False,True,True,False,0.0,0.0982,True,1,regulation of gene expression,0.9438,0.5368,seed
+ENSG00000115009,CCL20,AMGC_8xkTOZ8hOhphFKkF8fVbYozKYGY,PROTEIN_CODING,,,,,1,3,False,True,True,False,0.0,0.1616,False,0,,1.3426,0.0051,eQTL
+ENSG00000112576,CCND3,AMGC_YP2B8H7YTJND7J4dXzBGwYIaDmB,PROTEIN_CODING,Other cytosolic protein,Other cytosolic protein,,,3,0,False,True,False,False,0.1701,-0.3459,False,0,,0.5466,0.9334,eQTL
+ENSG00000163823,CCR1,AMGC_HFRLD3RONbknYS8jyH2rm148amg,PROTEIN_CODING,Membrane receptor,Membrane receptor > Family A G protein-coupled receptor > Peptide receptor (family A GPCR) > Chemokine receptor > CC chemokine receptor,Advanced Clinical,,3,3,False,True,True,False,0.0008,0.0584,False,0,,17.54,0.1142,eQTL
+ENSG00000121807,CCR2,AMGC_OG4eft8TT3MCIVkogqCA1SJMu7w,PROTEIN_CODING,Membrane receptor,Membrane receptor > Family A G protein-coupled receptor > Peptide receptor (family A GPCR) > Chemokine receptor > CC chemokine receptor,Advanced Clinical,Advanced Clinical,3,4,False,True,True,False,0.0024,-0.0833,False,0,,,,seed
+ENSG00000112486,CCR6,AMGC_ICWQlEM6I63NUhWP5jPmgKBFopR,PROTEIN_CODING,Membrane receptor,Membrane receptor > Family A G protein-coupled receptor > Peptide receptor (family A GPCR) > Chemokine receptor > CC chemokine receptor,,,1,3,False,True,True,False,0.0,0.0489,False,0,,2.0705,0.143,eQTL;seed
+ENSG00000173585,CCR9,AMGC_SudbBqZYejb3DCoc8TTqZIuunCA,PROTEIN_CODING,Membrane receptor,Membrane receptor > Family A G protein-coupled receptor > Peptide receptor (family A GPCR) > Chemokine receptor > CC chemokine receptor,Advanced Clinical,,3,4,False,True,True,False,0.0,0.0574,False,0,,1.0566,0.2108,seed
+ENSG00000101017,CD40,AMGC_VuAd8nmXm61t9jenKC8Cyx0MOF2,PROTEIN_CODING,Membrane receptor,Membrane receptor,,Advanced Clinical,0,3,False,True,True,False,0.0,0.008,True,1,regulation of gene expression,0.7243,0.0085,eQTL;seed
+ENSG00000102245,CD40LG,AMGC_FfOLqNan1Jc1OpN8mFoadN8GXqZ,PROTEIN_CODING,Secreted protein,Secreted protein,,Advanced Clinical,2,3,False,True,True,False,0.0008,0.0716,False,0,,0.2756,0.9988,seed
+ENSG00000062038,CDH3,AMGC_WDFepNSDL1UqGptzM7ddOp7ah4Q,PROTEIN_CODING,Adhesion,Adhesion,,Phase 1 Clinical,1,4,False,True,True,False,0.0032,-0.0055,False,0,,0.8256,0.0,eQTL
+ENSG00000117266,CDK18,AMGC_SISpiiFPTAqKnMedWEth8pmO1Lx,PROTEIN_CODING,Enzyme,Enzyme > Kinase > Protein Kinase > CMGC protein kinase group > CMGC protein kinase CDK family > CMGC protein kinase PCTAIRE,Advanced Clinical,,2,0,False,True,False,False,0.0032,-0.0323,False,0,,1.0564,0.0,eQTL
+ENSG00000113722,CDX1,AMGC_TKge7XZWF1AoVcJpjLevfPFutHM,PROTEIN_CODING,,,,,0,0,False,False,False,False,0.0008,0.0939,False,0,,0.9304,0.0351,eQTL
+ENSG00000188312,CENPP,AMGC_ZKcYNLGUZ28skPDDH6dptxFmfCM,PROTEIN_CODING,,,,,0,0,False,False,False,False,0.2671,-0.3402,False,0,,0.9486,0.0,eQTL
+ENSG00000213066,CEP43,AMGC_RJY9vWGu00NZ01IrbPbbrC9vfLy,PROTEIN_CODING,,,,,0,0,False,False,False,False,0.3442,-0.3772,False,0,,0.9043,0.0,eQTL
+ENSG00000153774,CFDP1,AMGC_FuND2rOIPw4eIJFHR8peqg6KX19,PROTEIN_CODING,,,,,0,0,False,False,False,True,0.3672,-0.4453,False,0,,1.0438,0.0,eQTL
+ENSG00000143375,CGN,AMGC_BuJLF4sl7wrh6uSlwSecXChfA75,PROTEIN_CODING,,,,,0,2,False,True,False,False,0.0072,-0.1186,False,0,,0.8959,0.0,eQTL
+ENSG00000122873,CISD1,AMGC_9aP5omNklM8KRqt7myfQnoCAdss,PROTEIN_CODING,Unclassified protein,Unclassified protein,,,3,1,False,True,False,False,0.0,0.0314,False,0,,1.2044,0.0099,eQTL
+ENSG00000176444,CLK2,AMGC_VovFX1ThoY4HSHwAkIDPxuO3vng,PROTEIN_CODING,Enzyme,Enzyme > Kinase > Protein Kinase > CMGC protein kinase group > CMGC protein kinase CLK family,,,4,0,False,True,False,True,0.3405,-0.4446,False,0,,0.2646,1.0,eQTL
+ENSG00000188603,CLN3,AMGC_OGpehx0W7WD0aSX6PLKsCz5EHk2,PROTEIN_CODING,,,,,0,3,False,True,True,False,0.0008,-0.0568,False,0,,1.0243,0.0,eQTL
+ENSG00000163050,COQ8A,AMGC_2MVnxS03548m5yUIVH23DbX0xIs,PROTEIN_CODING,Enzyme,Enzyme > Kinase > Protein Kinase > Atypical protein kinase group,,,3,1,False,True,False,False,0.004,-0.0142,False,0,,0.9905,0.0,eQTL
+ENSG00000123815,COQ8B,AMGC_H6NjAhdt28GxwKJN9kwMfvPsox6,PROTEIN_CODING,Enzyme,Enzyme > Kinase > Protein Kinase > Atypical protein kinase group > Atypical protein kinase ABC1 family > Atypical protein kinase ABC1-A subfamily,,,2,3,False,True,True,False,0.0095,-0.1002,False,0,,0.9123,0.0,eQTL
+ENSG00000176340,COX8A,AMGC_AMiKOXgPzMnfAiwamBEd2IhB0MF,PROTEIN_CODING,,,,,1,1,False,True,False,False,0.0382,-0.1652,False,0,,2.6815,0.0019,eQTL
+ENSG00000169169,CPT1C,AMGC_OQfq0MesTbySxPwd8oU0AwtKhrJ,PROTEIN_CODING,,,,,0,1,False,True,False,False,0.0016,-0.0158,False,0,,0.776,0.0,eQTL
+ENSG00000095794,CREM,AMGC_Tb1LEm9MmYosgGMG7eRJa1JQerw,PROTEIN_CODING,,,,,0,0,False,False,False,False,0.0016,0.2069,False,0,,0.5542,0.8814,eQTL
+ENSG00000167193,CRK,AMGC_PwDEKaucoYYtEtI7VgoqtWFnXQ9,PROTEIN_CODING,Unclassified protein,Unclassified protein,,,0,3,False,True,True,False,0.1184,-0.2041,False,0,,0.307,0.9999,eQTL
+ENSG00000164400,CSF2,AMGC_9GGrQLwCH99lt0E64KDCuSu1Cx9,PROTEIN_CODING,Secreted protein,Secreted protein,,Advanced Clinical,0,3,False,True,True,False,0.0016,-0.0454,False,0,,0.4659,0.974,seed
+ENSG00000100368,CSF2RB,AMGC_UaWAmFSPDR2zLyuJ4Thokljel8S,PROTEIN_CODING,,,,Advanced Clinical,1,2,False,True,False,False,0.0064,-0.0847,False,0,,0.4678,0.9972,seed
+ENSG00000163131,CTSS,AMGC_5BYoqi87SolU7G7h8tVefYQNBvn,PROTEIN_CODING,Enzyme,Enzyme > Protease > Cysteine protease > Cysteine protease CA clan > Cysteine protease C1A family,Advanced Clinical,,4,3,False,True,True,False,0.0056,-0.0731,False,0,,0.5795,0.6967,eQTL
+ENSG00000172543,CTSW,AMGC_LoKQoAeR18TiRcSp5JVsVswigSf,PROTEIN_CODING,,,,,0,2,False,True,False,False,0.008,-0.1066,False,0,,1.2406,0.0,eQTL
+ENSG00000077063,CTTNBP2,AMGC_ASepTbJ7CL2fDLTa5cIUtacjrq6,PROTEIN_CODING,,,,,0,0,False,False,False,False,0.0016,0.0269,False,0,,0.8077,0.0,eQTL
+ENSG00000055130,CUL1,AMGC_D8QmMKTViDl8APb2ObUS9XKjbC5,PROTEIN_CODING,Unclassified protein,Unclassified protein,,,2,1,False,True,False,True,0.849,-0.8005,False,0,,0.2859,1.0,eQTL
+ENSG00000108094,CUL2,AMGC_TpoUxrHTo1ArLd84MEGnbG15T2f,PROTEIN_CODING,Unclassified protein,Unclassified protein,,,1,0,False,True,False,True,0.6431,-0.6214,False,0,,0.285,1.0,eQTL
+ENSG00000169429,CXCL8,AMGC_YeetXp2h8xTypfxLU7xk8ZjkNaM,PROTEIN_CODING,Secreted protein,Secreted protein,,Advanced Clinical,4,3,False,True,True,False,0.0,0.0246,True,2,hypertension;regulation of gene expression,1.7883,0.0,seed
+ENSG00000163464,CXCR1,AMGC_a1IvRIyShuTOViAISNGpiGrKYwD,PROTEIN_CODING,Membrane receptor,Membrane receptor > Family A G protein-coupled receptor > Peptide receptor (family A GPCR) > Chemokine receptor > CXC chemokine receptor,Advanced Clinical,,2,3,False,True,True,False,0.0008,0.0199,False,0,,,,seed
+ENSG00000180871,CXCR2,AMGC_X7RCIEQIvb8lW9PUw9ylT10XKdK,PROTEIN_CODING,Membrane receptor,Membrane receptor > Family A G protein-coupled receptor > Peptide receptor (family A GPCR) > Chemokine receptor > CXC chemokine receptor,Advanced Clinical,,3,3,False,True,True,False,0.0008,0.0025,False,0,,1.7235,0.1893,seed
+ENSG00000083799,CYLD,AMGC_Vxj0kyXylVBOBWrYRzb2kNAAnXl,PROTEIN_CODING,Enzyme,Enzyme > Hydrolase,,,1,2,False,True,True,False,0.0191,-0.1087,False,0,,0.3451,1.0,eQTL
+ENSG00000108669,CYTH1,AMGC_5NEnoOJGl3P1HMKVUlv6M1xK1Sa,PROTEIN_CODING,,,,,0,2,False,True,True,False,0.0064,-0.0621,False,0,,0.432,0.9997,eQTL
+ENSG00000173402,DAG1,AMGC_OpYsE3RHbHR0PPjqGCY7FQpIo8x,PROTEIN_CODING,Unclassified protein,Unclassified protein,,,1,5,False,True,True,False,0.0008,-0.029,False,0,,0.3131,1.0,eQTL
+ENSG00000112977,DAP,AMGC_TNfJr0o0PB2AfGZpf9ou1GTV4IC,PROTEIN_CODING,,,,,0,0,False,False,False,False,0.0159,-0.1482,False,0,,1.0452,0.0253,eQTL
+ENSG00000272324,DAP-DT,AMGC_MpTNS9v810du7zJRI8389afpAYK,NCRNA,,,,,0,0,False,False,False,,,,False,0,,,,eQTL
+ENSG00000132676,DAP3,AMGC_S1LF853TXYTUe8x5u3Prlg3uzfq,PROTEIN_CODING,Other cytosolic protein,Other cytosolic protein,,,1,0,False,True,False,True,0.7679,-0.7079,False,0,,0.7397,0.0001,eQTL
+ENSG00000164465,DCBLD1,AMGC_KfxUrE2xzptUwpF0LWa52rIpvAw,PROTEIN_CODING,,,,,0,2,False,True,False,False,0.0,0.1022,False,0,,0.9941,0.0,eQTL
+ENSG00000132912,DCTN4,AMGC_FJoEnzOioP0OTT18JYLsACYkxxq,PROTEIN_CODING,,,,,0,0,False,False,False,True,0.8927,-0.7269,False,0,,0.5198,0.9175,eQTL
+ENSG00000213047,DENND1B,AMGC_C6W8bIJqisKHFkNpfTS9tyVgxkE,PROTEIN_CODING,,,,,0,0,False,False,False,False,0.0024,0.0031,False,0,,0.8135,0.0,eQTL
+ENSG00000153933,DGKE,AMGC_En8jy0GQ1abIdRrXHygQdxT9AAV,PROTEIN_CODING,Enzyme,Enzyme > Transferase,,,0,2,False,True,False,False,0.0048,-0.0605,False,0,,0.9513,0.0,eQTL
+ENSG00000224165,DNAJC27-AS1,AMGC_8eSbmAyWy5Nt7IbovqlINglH7O,NCRNA,,,,,0,0,False,False,False,,,,False,0,,,,eQTL
+ENSG00000213221,DNLZ,AMGC_IXaIMd2bMVYF2kw9yBNcuZGbMp3,PROTEIN_CODING,,,,,0,0,False,False,False,False,0.4269,-0.4827,False,0,,2.9477,0.0,eQTL
+ENSG00000107099,DOCK8,AMGC_XIQQv4vMjwvwIsHz0Q7aWMGOk0i,PROTEIN_CODING,,,,,0,3,False,True,True,False,0.0032,-0.0275,True,1,thrombocytopenia,0.6603,0.0,eQTL
+ENSG00000183784,DOCK8-AS1,AMGC_MRNgDxckmtmB1syqufndf6iGsHu,NCRNA,,,,,0,0,False,False,False,,,,False,0,,,,eQTL
+ENSG00000227155,DOCK8-AS2,AMGC_T7MLCTvD7fiAe0Akh2MEQQwy7i5,NCRNA,,,,,0,0,False,False,False,,,,False,0,,,,eQTL
+ENSG00000197635,DPP4,AMGC_F0p7diW6W6erxbSIikCOhBepJEH,PROTEIN_CODING,Enzyme,Enzyme > Protease > Serine protease > Serine protease SC clan > Serine protease S9B subfamily,Approved Drug,Advanced Clinical,4,3,True,True,True,False,0.0,0.0495,False,0,,0.9025,0.0,eQTL
+ENSG00000117505,DR1,AMGC_HQTHOXlILO94xlD6wypqpVIRowp,PROTEIN_CODING,,,,,0,0,False,False,False,True,0.872,-0.8095,False,0,,0.6606,0.6638,eQTL
+ENSG00000169242,EFNA1,AMGC_6s8mVS6FqRVKOdOWNe8FC7ehpxu,PROTEIN_CODING,,,,,0,3,False,True,True,False,0.0,-0.0062,False,0,,0.6217,0.7523,eQTL
+ENSG00000184110,EIF3C,AMGC_KuJSvZQOgy4feCsXiKheeir5Z7X,PROTEIN_CODING,Unclassified protein,Unclassified protein,,,1,0,False,True,False,,,,False,0,,0.5658,0.9187,eQTL
+ENSG00000205609,EIF3CL,AMGC_KbMfuT3LyXKZgtfIDpgcPtGh9PW,PROTEIN_CODING,,,,,0,0,False,False,False,,,,False,0,,,,eQTL
+ENSG00000100129,EIF3L,AMGC_1ZGGk99MqCN9zN2KYYW0P2vvUNq,PROTEIN_CODING,Unclassified protein,Unclassified protein,,,1,0,False,True,False,True,0.3529,-0.4371,False,0,,0.576,0.0644,eQTL
+ENSG00000242372,EIF6,AMGC_NqZCtIg2piXubRh8X9oYZSPisU4,PROTEIN_CODING,Unclassified protein,Unclassified protein,,,1,0,False,True,False,True,0.9817,-1.2546,False,0,,0.6643,0.4536,eQTL
+ENSG00000074800,ENO1,AMGC_4LU6iDMdFCYmIYolYGmUx8subaJ,PROTEIN_CODING,Enzyme,Enzyme,,,3,3,False,True,True,False,0.5445,-0.5785,False,0,,0.954,0.0,eQTL
+ENSG00000143420,ENSA,AMGC_VasrFQAHx8Y1OCPC6rJ7IXSiL81,PROTEIN_CODING,,,,,0,0,False,False,False,False,0.2067,-0.3568,False,0,,0.7819,0.2947,eQTL
+ENSG00000165689,ENTR1,AMGC_GKzEID1TVmjIkCbMEwRT7t4VZIr,PROTEIN_CODING,,,,,0,0,False,False,False,False,0.0072,-0.1247,False,0,,1.2501,0.0,eQTL
+ENSG00000129595,EPB41L4A,AMGC_8u0qRMkZpTpAfXZKo5WZQhlkmhT,PROTEIN_CODING,,,,,0,1,False,True,False,False,0.0016,-0.0116,False,0,,1.0869,0.0,eQTL
+ENSG00000164308,ERAP2,AMGC_EAQ9DqlMHFVsMwk1B9RgYT2Oxju,PROTEIN_CODING,Enzyme,Enzyme > Protease > Metallo protease > Metallo protease MAE clan > Metallo protease M1 family,Advanced Clinical,,2,1,False,True,False,False,0.0,0.0291,False,0,,1.238,0.0,eQTL
+ENSG00000134954,ETS1,AMGC_ToFTQzv3LAischB0oJoefiTt7Nh,PROTEIN_CODING,,,,,1,0,False,True,False,False,0.0095,0.0751,True,1,regulation of transcription factor activity,0.3942,1.0,eQTL
+ENSG00000149485,FADS1,AMGC_K40JL4766cyHj4ztt4XUstdd30L,PROTEIN_CODING,Enzyme,Enzyme,,,1,1,False,True,False,False,0.0024,-0.0198,False,0,,0.4139,0.9999,eQTL
+ENSG00000134824,FADS2,AMGC_BvkjfcN1qV0HjGqDeWJXiGarAgM,PROTEIN_CODING,Enzyme,Enzyme > Oxidoreductase,,,0,3,False,True,False,False,0.0095,-0.0842,False,0,,0.4364,0.9996,eQTL
+ENSG00000101311,FERMT1,AMGC_5rd4mWILSZoim6XmuVhCHhfjvH6,PROTEIN_CODING,Unclassified protein,Unclassified protein,,,0,2,False,True,False,False,0.0461,-0.0886,False,0,,0.8718,0.0,eQTL
+ENSG00000182511,FES,AMGC_6l6lHQu2tCJpgbxirwvuXYRWyFB,PROTEIN_CODING,Enzyme,Enzyme > Kinase > Protein Kinase > TK protein kinase group > Tyrosine protein kinase Fer family,,,4,2,False,True,True,False,0.0024,-0.0624,False,0,,0.9092,0.0,eQTL
+ENSG00000160867,FGFR4,AMGC_Jz9FQ7SonAgrN7F4Fm8RMakTwVd,PROTEIN_CODING,Enzyme,Enzyme > Kinase > Protein Kinase > TK protein kinase group > Tyrosine protein kinase FGFR family,Approved Drug,,3,3,True,True,True,False,0.0064,-0.0049,False,0,,0.864,0.0,eQTL
+ENSG00000125848,FLRT3,AMGC_17AooATODnuXaKxBEMM83EDabAy,PROTEIN_CODING,,,,,0,4,False,True,True,False,0.0008,0.1354,False,0,,0.5986,0.4369,eQTL
+ENSG00000251493,FOXD1,AMGC_UItGHQQsVcUzAIijzdvYc8IXlxt,PROTEIN_CODING,,,,,0,0,False,False,False,False,0.0125,0.2078,False,0,,4.6444,0.0063,eQTL
+ENSG00000150907,FOXO1,AMGC_DDe7afkkOxdNhgWLGh4nAmvRvVi,PROTEIN_CODING,Transcription factor,Transcription factor,,,1,0,False,True,False,False,0.0294,-0.1079,True,1,regulation of transcription factor activity,0.2682,1.0,eQTL
+ENSG00000162613,FUBP1,AMGC_11oOKOgR0SmvUChDanswGUVQncW,PROTEIN_CODING,Transcription factor,Transcription factor,,,0,0,False,False,False,False,0.07,-0.1921,False,0,,0.256,1.0,eQTL
+ENSG00000176920,FUT2,AMGC_T0geKsbRXgdG20SWWUAKtjd0juP,PROTEIN_CODING,Enzyme,Enzyme > Transferase,,,0,1,False,True,False,False,0.0199,-0.1519,True,1,alcoholism,,,eQTL;seed
+ENSG00000160221,GATD3,AMGC_7FFdkrXuoGxGPzL9dFS3tUCf5mb,PROTEIN_CODING,Unclassified protein,Unclassified protein,,,0,0,False,False,False,False,0.0056,-0.0785,False,0,,,,eQTL
+ENSG00000177628,GBA1,AMGC_6uBYPBWNmInmN7jLx5qIy8yGqwu,PROTEIN_CODING,Enzyme,Enzyme,Advanced Clinical,,4,2,False,True,False,False,0.0048,-0.0606,False,0,,0.6814,0.0003,eQTL
+ENSG00000183208,GDPGP1,AMGC_IkKIouBsPJaB6w7YylLdfSoszqK,PROTEIN_CODING,,,,,0,0,False,False,False,False,0.0016,0.0785,False,0,,1.3887,0.0,eQTL
+ENSG00000146830,GIGYF1,AMGC_QOcf1rEQPyrtMqs8kp15PLP4zxO,PROTEIN_CODING,,,,,0,0,False,False,False,False,0.0278,-0.1366,False,0,,0.6847,0.0,eQTL
+ENSG00000146535,GNA12,AMGC_5wzOYSyPH63JhkJPSjVvyOZ57Pm,PROTEIN_CODING,Other membrane protein,Other membrane protein,,,0,2,False,True,True,False,0.0,0.0981,False,0,,0.6034,0.7839,eQTL
+ENSG00000087460,GNAS,AMGC_N4GOg4h32A7z0aXz5GvlynBp2uy,PROTEIN_CODING,Other membrane protein,Other membrane protein,,,0,0,False,False,True,False,0.0064,-0.0385,False,0,,0.2648,1.0,eQTL
+ENSG00000167414,GNG8,AMGC_N55ztyfJuTZHanymKkwi2i8WasI,PROTEIN_CODING,,,,,0,2,False,True,True,False,0.0025,-0.0678,False,0,,1.6698,0.1001,eQTL
+ENSG00000143457,GOLPH3L,AMGC_G7t0xSFYRpr2yDopdXKVYW98ubi,PROTEIN_CODING,,,,,0,1,False,True,False,False,0.0103,-0.1243,False,0,,1.0374,0.0,eQTL
+ENSG00000169508,GPR183,AMGC_Z60JP9DG2miyYv6ct6GqqEx3SFS,PROTEIN_CODING,Membrane receptor,Membrane receptor > Family A G protein-coupled receptor,,,3,4,False,True,True,False,0.0008,0.125,False,0,,0.7992,0.1291,eQTL
+ENSG00000158055,GRHL3,AMGC_16TiPaYdQW4MJOh7CTQm6Hqlf65,PROTEIN_CODING,,,,,0,0,False,False,False,False,0.0,0.0601,False,0,,0.4132,0.9999,eQTL
+ENSG00000167914,GSDMA,AMGC_IsgLAzeeeLnobtOMBGXyigSx2fg,PROTEIN_CODING,,,,,0,4,False,True,True,True,0.1657,-0.3737,False,0,,1.2672,0.0,eQTL
+ENSG00000073605,GSDMB,AMGC_AdBpE2141csU4hn8Bbgdcn0yOnF,PROTEIN_CODING,,,,,0,3,False,True,False,False,0.0342,-0.1819,False,0,,1.0008,0.0,eQTL
+ENSG00000196275,GTF2IRD2,AMGC_Z0DwNoak6J0iT5myprgn9CdG092,PROTEIN_CODING,,,,,0,0,False,False,False,False,0.0,0.0185,False,0,,0.2933,1.0,eQTL
+ENSG00000174428,GTF2IRD2B,AMGC_1WO6QxqsGIleNOyYqg11z0vqzV4,PROTEIN_CODING,,,,,0,0,False,False,False,False,0.0,0.1012,False,0,,0.3051,1.0,eQTL
+ENSG00000115207,GTF3C2,AMGC_8zwS9BiBlIhgPCRa1azSSh6yMrl,PROTEIN_CODING,Unclassified protein,Unclassified protein,,,0,0,False,False,False,True,0.6351,-0.556,False,0,,0.2173,1.0,eQTL
+ENSG00000234072,GTF3C2-AS2,AMGC_SxVPPFE1fdZPEDuu4FdBACCM69p,NCRNA,,,,,0,0,False,False,False,,,,False,0,,,,eQTL
+ENSG00000152804,HHEX,AMGC_OVNKKSM09qiAM4sL1NwzG8kOQsw,PROTEIN_CODING,,,,,0,0,False,False,False,False,0.0151,-0.0599,False,0,,0.5354,0.9518,eQTL
+ENSG00000101076,HNF4A,AMGC_PLuvSaSE5b4YTn24BVQi8hXQpOD,PROTEIN_CODING,Unclassified protein,Unclassified protein,Approved Drug,,4,0,True,True,False,False,0.0064,0.0259,True,2,anemia;regulation of transcription factor activity,0.4408,0.9992,seed
+ENSG00000143452,HORMAD1,AMGC_Ei682Gf7cONuj9nyJI0KOdb37GH,PROTEIN_CODING,,,,,0,0,False,False,False,False,0.0121,-0.1512,False,0,,0.7578,0.0,eQTL
+ENSG00000120093,HOXB3,AMGC_Cpv7wyrahHGbYYNpr3eY6piY9RD,PROTEIN_CODING,,,,,0,0,False,False,False,False,0.0462,-0.0492,False,0,,0.8744,0.0009,eQTL
+ENSG00000120075,HOXB5,AMGC_ZA17HwFoVQOXwZwGzTsXDkzhjrq,PROTEIN_CODING,,,,,0,0,False,False,False,False,0.0088,-0.1554,False,0,,0.8675,0.0394,eQTL
+ENSG00000105371,ICAM4,AMGC_wXp1h5YlWpHoIEJsatwQRmYLvK,PROTEIN_CODING,,,,,0,4,False,True,True,False,0.004,-0.0214,False,0,,1.295,0.0,eQTL
+ENSG00000111537,IFNG,AMGC_Pl18mUS9HJfnU8FeWzbER6u41Fi,PROTEIN_CODING,Secreted protein,Secreted protein,,Approved Drug,2,3,True,True,True,False,0.0008,0.115,False,0,,1.0042,0.0336,seed
+ENSG00000159128,IFNGR2,AMGC_WssgivgJR9KWg6dLjCVhlv28vDN,PROTEIN_CODING,,,,,1,3,True,True,True,False,0.0,0.1017,False,0,,0.5626,0.8067,eQTL
+ENSG00000146674,IGFBP3,AMGC_2776o307T4VLBcigapiuQYxiZOU,PROTEIN_CODING,Secreted protein,Secreted protein,,,1,3,False,True,True,False,0.0088,-0.1082,False,0,,0.5491,0.9292,eQTL
+ENSG00000104365,IKBKB,AMGC_LaKvUiqg33WXBKsuLXkFt4KEOAq,PROTEIN_CODING,Enzyme,Enzyme > Kinase > Protein Kinase > Other protein kinase group,Advanced Clinical,,3,0,False,True,False,False,0.035,-0.0768,True,1,skin rash,0.4783,0.9889,seed
+ENSG00000161405,IKZF3,AMGC_V42FEPwovIn3wRpRUUqqYUpjGeX,PROTEIN_CODING,Transcription factor,Transcription factor,,,1,0,False,True,False,False,0.0311,-0.1016,False,0,,0.3465,1.0,eQTL
+ENSG00000136634,IL10,AMGC_RNbtBd9YVhhoOuZ4mmwa0DPrkqW,PROTEIN_CODING,Secreted protein,Secreted protein,,Advanced Clinical,1,3,False,True,True,False,0.0,-0.0145,True,3,Drug Hypersensitivity;a hypersensitivity reaction to NSAIDs;hypersensitivity reaction to NSAIDs,0.6259,0.7745,seed
+ENSG00000110324,IL10RA,AMGC_3czCxZcr3l3QKY054akpo6nBEWl,PROTEIN_CODING,,,,,0,4,False,True,True,False,0.0024,0.0098,False,0,,0.9027,0.0003,seed
+ENSG00000243646,IL10RB,AMGC_21e6RRDhvnuCyM6Gt6LziE43Rsp,PROTEIN_CODING,,,,,0,2,False,True,False,False,0.0008,0.032,False,0,,1.0516,0.0,seed
+ENSG00000095752,IL11,AMGC_AKnym7Qz1t2lJXo9L7l0253Cuyg,PROTEIN_CODING,Unclassified protein,Unclassified protein,,,1,3,False,True,True,False,0.0127,-0.1215,False,0,,1.4118,0.0,seed
+ENSG00000137070,IL11RA,AMGC_9WrYXWodl7LK990FA92UjZF4Bm9,PROTEIN_CODING,Membrane receptor,Membrane receptor,,,0,4,True,True,True,False,0.0016,-0.0077,False,0,,1.1298,0.0,seed
+ENSG00000113302,IL12B,AMGC_WYC7h8hc4AOQJVsFppAzUCrdzy5,PROTEIN_CODING,Secreted protein,Secreted protein,,Approved Drug,2,3,True,True,True,False,0.0,0.1261,False,0,,0.9489,0.0,seed
+ENSG00000096996,IL12RB1,AMGC_JBCl7fHgLveponsOgMTRo4JmbDi,PROTEIN_CODING,Membrane receptor,Membrane receptor,,,0,3,False,True,False,False,0.0072,-0.1104,False,0,,0.8347,0.0,seed
+ENSG00000169194,IL13,AMGC_DHkn8dV22nLOEgOAdlEHBRoz8HG,PROTEIN_CODING,Secreted protein,Secreted protein,,Approved Drug,1,3,True,True,True,False,0.0008,0.0009,True,1,drug toxicity,1.4161,0.0017,seed
+ENSG00000112115,IL17A,AMGC_3PgKXqEz2heqAcCozNrVecNKkuI,PROTEIN_CODING,Secreted protein,Secreted protein,,Approved Drug,2,3,True,True,True,False,0.0,0.016,False,0,,0.6587,0.8413,seed
+ENSG00000177663,IL17RA,AMGC_YSaYDd0UWfSBBXF0btSCynMk4Oe,PROTEIN_CODING,Membrane receptor,Membrane receptor,,Approved Drug,0,3,True,True,True,False,0.0,-0.055,False,0,,0.8979,0.0,seed
+ENSG00000188263,IL17REL,AMGC_Cv6cJLxLUqaVmzIq1N54dQaRDcU,PROTEIN_CODING,,,,,0,3,False,True,True,False,0.0008,0.0245,False,0,,0.9695,0.0,eQTL
+ENSG00000150782,IL18,AMGC_EGKMBxIt5DxyToqMVXYqGvChtd2,PROTEIN_CODING,Secreted protein,Secreted protein,,Advanced Clinical,0,2,False,True,True,False,0.0263,-0.1146,False,0,,1.0134,0.0315,seed
+ENSG00000115604,IL18R1,AMGC_XdKDXalP78mcNRzkJ8DhTsUlZg0,PROTEIN_CODING,,,,,0,2,False,True,False,False,0.0016,0.0254,False,0,,1.0733,0.0,eQTL;seed
+ENSG00000115607,IL18RAP,AMGC_KIoX3NdIqk928Hd8xoun1MOz5qi,PROTEIN_CODING,,,,,0,3,False,True,True,False,0.0016,0.0005,False,0,,0.8379,0.0,eQTL;seed
+ENSG00000115008,IL1A,AMGC_Hxa64qslMejXn1gGKLv4HWs2ozV,PROTEIN_CODING,Secreted protein,Secreted protein,,Advanced Clinical,0,2,False,True,True,False,0.0143,-0.0611,True,1,regulation of gene expression,1.0945,0.0001,seed
+ENSG00000125538,IL1B,AMGC_9hCod5kq1h6RMONsTH3EmXFVyJs,PROTEIN_CODING,Secreted protein,Secreted protein,,Approved Drug,2,3,True,True,True,False,0.0008,0.0057,True,3,drug toxicities;peptic ulcer;weight gain,0.6953,0.2519,seed
+ENSG00000115594,IL1R1,AMGC_M2QlroMxETUf3tuToMNAiaNXAzr,PROTEIN_CODING,Membrane receptor,Membrane receptor,,Advanced Clinical,1,4,True,True,True,False,0.008,0.0223,False,0,,0.6256,0.07,seed
+ENSG00000115590,IL1R2,AMGC_5DkF5gmpZe4ReZXVk08QdlvPgP3,PROTEIN_CODING,,,,,0,4,False,True,True,False,0.0008,0.02,False,0,,1.4892,0.0,eQTL
+ENSG00000127318,IL22,AMGC_6IsRSayW0u9uMUjWdGEUetG9Y4f,PROTEIN_CODING,Secreted protein,Secreted protein,,Advanced Clinical,1,3,False,True,True,False,0.0008,0.0219,False,0,,1.4919,0.0,seed
+ENSG00000142677,IL22RA1,AMGC_Gbl0dUHyVaDV2L3KIsDQ0R82Evs,PROTEIN_CODING,,,,,1,3,False,True,True,False,0.004,-0.1112,False,0,,1.0632,0.0,seed
+ENSG00000110944,IL23A,AMGC_WElPyh9oPFubjhotvgEyryGses2,PROTEIN_CODING,,,,Approved Drug,1,3,True,True,True,False,0.0024,-0.0264,False,0,,1.1716,0.0,seed
+ENSG00000162594,IL23R,AMGC_TA676fcAfFxm9eDIaolWyBazomr,PROTEIN_CODING,Membrane receptor,Membrane receptor,,,0,3,False,True,True,False,0.0032,0.045,True,2,Adenoma;paradoxical psoriasiform reactions,0.7959,0.0,seed
+ENSG00000134460,IL2RA,AMGC_7N74O7qHislm9A4WWE86lJTAq4Q,PROTEIN_CODING,Membrane receptor,Membrane receptor,,Approved Drug,0,2,True,True,False,False,0.0032,0.0381,False,0,,0.8921,0.0,seed
+ENSG00000136694,IL36A,AMGC_PL1EaI0IAaFRlfXDY3RowknsT8s,PROTEIN_CODING,,,,,0,2,False,True,True,False,0.0486,-0.2046,False,0,,1.6259,0.0,seed
+ENSG00000136688,IL36G,AMGC_WkW3p6zQBtE9l9F46rqr8k1G5r9,PROTEIN_CODING,Secreted protein,Secreted protein,,,1,2,False,True,True,False,0.0153,-0.0987,False,0,,1.2566,0.0018,seed
+ENSG00000077238,IL4R,AMGC_5kPERdXGTyN6azv1wTy2shrr0f6,PROTEIN_CODING,Secreted protein,Secreted protein,,Approved Drug,0,4,True,True,True,False,0.004,-0.0497,False,0,,0.6147,0.3076,seed
+ENSG00000136244,IL6,AMGC_9oyouKF2TwaNDdKx9iAOzYKGVF,PROTEIN_CODING,Secreted protein,Secreted protein,,Approved Drug,3,3,True,True,True,False,0.0,0.0972,True,3,depression;regulation of gene expression;regulation of transcription factor activity,0.5837,0.8995,seed
+ENSG00000160712,IL6R,AMGC_75syWRNnPfNOZlXgvTVPVr2N0IY,PROTEIN_CODING,Secreted protein,Secreted protein,,Approved Drug,1,4,True,True,True,False,0.0087,-0.0906,True,1,regulation of transcription factor activity,1.0306,0.0,seed
+ENSG00000134352,IL6ST,AMGC_H4RwjxQWYLY2zJyUPoAsUWbxxdR,PROTEIN_CODING,Membrane receptor,Membrane receptor,,Approved Drug,1,4,True,True,True,False,0.0263,-0.1294,False,0,,0.3697,1.0,eQTL;seed
+ENSG00000168685,IL7R,AMGC_CYCRnAGwT4Lbyz3FQodMmPVHj9K,PROTEIN_CODING,,,,,0,4,False,True,True,False,0.0008,0.0553,False,0,,1.0591,0.0,seed
+ENSG00000163362,INAVA,AMGC_JB55xwFv0rxqfXsRMM96z7l4kEq,PROTEIN_CODING,,,,,0,0,False,False,False,False,0.0032,-0.0693,False,0,,0.7769,0.0,eQTL
+ENSG00000168918,INPP5D,AMGC_DiljZ58GZD9L5rpWeALUuBaa3QZ,PROTEIN_CODING,Enzyme,Enzyme > Phosphatase,Advanced Clinical,,1,3,False,True,True,False,0.0,0.2223,False,0,,0.359,1.0,eQTL
+ENSG00000127054,INTS11,AMGC_BXY8NcAGUeKtRilFs0jcj7wrKHJ,PROTEIN_CODING,,,,,0,0,False,False,False,True,1.0,-2.2879,False,0,,1.1837,0.0,eQTL
+ENSG00000151151,IPMK,AMGC_XiO26bL5M9auxHm5sOxNv918jgo,PROTEIN_CODING,Enzyme,Enzyme > Transferase,,,2,0,False,True,False,False,0.035,-0.1191,False,0,,0.5568,0.7927,eQTL
+ENSG00000128604,IRF5,AMGC_YjfjXq7MnITfftnNmIxRjroHI65,PROTEIN_CODING,,,,,0,0,False,False,False,False,0.004,-0.0231,False,0,,0.6129,0.068,eQTL
+ENSG00000117595,IRF6,AMGC_Oz2vqVnLnGyPWKbQF37k8UKkg5a,PROTEIN_CODING,,,,,0,0,False,False,False,False,0.008,-0.0672,False,0,,0.2304,1.0,eQTL
+ENSG00000140968,IRF8,AMGC_JOjckq4swcj0noojqe0mVHrosNK,PROTEIN_CODING,,,,,0,0,False,False,False,False,0.0112,0.037,False,0,,0.4496,0.9984,eQTL
+ENSG00000237693,IRGM,AMGC_8J9dklr5x4ybuuArCBT0HOfVkGC,PROTEIN_CODING,Enzyme,Enzyme > Hydrolase,,,0,2,False,True,True,False,0.0,0.0796,False,0,,,,eQTL;seed
+ENSG00000105655,ISYNA1,AMGC_W4RZxSJd6VkwUSl0LWzD59Uswvr,PROTEIN_CODING,,,,,0,0,False,False,False,False,0.0938,-0.2952,False,0,,0.9006,0.0,eQTL
+ENSG00000115232,ITGA4,AMGC_LF7WPSRqFwD54Xy8YKbjCWyA1OM,PROTEIN_CODING,Membrane receptor,Membrane receptor,Advanced Clinical,Approved Drug,3,3,True,True,False,False,0.0183,-0.1387,False,0,,0.5815,0.0,eQTL;seed
+ENSG00000083457,ITGAE,AMGC_4Wa2DhIzN7ZFjyWClDoy7RlbFj0,PROTEIN_CODING,,,,,0,2,False,True,False,False,0.0,0.0955,False,0,,0.8572,0.0,seed
+ENSG00000005844,ITGAL,AMGC_3XIIbRKRkpvuMcjb4hsvjMaXvdU,PROTEIN_CODING,Adhesion,Adhesion,Approved Drug,Approved Drug,4,3,True,True,True,False,0.0016,0.0116,False,0,,0.6012,0.0,eQTL
+ENSG00000150093,ITGB1,AMGC_SE3v2NA2YMHefUSdCBysDqrU8LQ,PROTEIN_CODING,Membrane receptor,Membrane receptor,Advanced Clinical,Advanced Clinical,3,5,False,True,True,False,0.1757,-0.2058,False,0,,0.39,1.0,seed
+ENSG00000139626,ITGB7,AMGC_RS8GwQPC6dUOGohECUq2X88bO21,PROTEIN_CODING,Membrane receptor,Membrane receptor,Advanced Clinical,Approved Drug,3,4,True,True,True,False,0.0112,-0.1089,False,0,,0.8253,0.0,seed
+ENSG00000143772,ITPKB,AMGC_Pt1WRz0QKatff5bcR8sei92Ep2E,PROTEIN_CODING,Enzyme,Enzyme,,,1,0,False,True,False,False,0.0024,0.0281,False,0,,0.2977,1.0,eQTL
+ENSG00000086544,ITPKC,AMGC_NXdq2NoCwKJFi6VvTMoLXxpHkWD,PROTEIN_CODING,,,,,0,0,False,False,False,False,0.0016,0.0175,False,0,,0.6571,0.0005,eQTL
+ENSG00000162434,JAK1,AMGC_JQybJpCAfXcz5FcxYYOZNKhQvnd,PROTEIN_CODING,Enzyme,Enzyme > Kinase > Protein Kinase > TK protein kinase group > Tyrosine protein kinase JakA family,Approved Drug,,3,2,True,True,False,False,0.027,-0.07,False,0,,0.1779,1.0,seed
+ENSG00000096968,JAK2,AMGC_Zt30exnxYcFPTYmZfn2OEngmyEy,PROTEIN_CODING,Enzyme,Enzyme > Kinase > Protein Kinase > TK protein kinase group > Tyrosine protein kinase JakA family,Approved Drug,,4,2,True,True,False,False,0.0072,0.1272,True,2,heart disease;regulation of catalytic activity,0.7387,0.0,eQTL;seed
+ENSG00000105639,JAK3,AMGC_Nv1aKCu5NWYQ7IhgBqZTacKklCZ,PROTEIN_CODING,Enzyme,Enzyme > Kinase > Protein Kinase > TK protein kinase group > Tyrosine protein kinase JakA family,Approved Drug,,4,3,True,True,False,False,0.0056,-0.096,False,0,,0.8698,0.0,seed
+ENSG00000153814,JAZF1,AMGC_5ZwNwIfRsGs4GSgGiFQorc0spYH,PROTEIN_CODING,,,,,0,0,False,False,False,False,0.2774,-0.3954,False,0,,0.546,0.9383,eQTL
+ENSG00000108773,KAT2A,AMGC_TeJ80SVEkGoj7qx5xzxa0yId0WP,PROTEIN_CODING,Epigenetic regulator,Epigenetic regulator > Writer > Histone acetyltransferase > GNAT family,,,3,0,False,True,False,False,0.0994,-0.2357,False,0,,0.5706,0.0092,eQTL
+ENSG00000135253,KCP,AMGC_QII8VQQZhpJPshOxfuGXajUbuEh,PROTEIN_CODING,,,,,0,3,False,True,True,False,0.0,0.1044,False,0,,1.0272,0.0,eQTL
+ENSG00000136240,KDELR2,AMGC_3jWbNFE0iabpl5NkvdGfB6ICeoa,PROTEIN_CODING,Unclassified protein,Unclassified protein,,,0,1,False,True,False,False,0.0167,-0.0672,False,0,,0.9675,0.0008,eQTL
+ENSG00000132680,KHDC4,AMGC_T7lxoc8oQbs5RYejxkC1vRtUnGd,PROTEIN_CODING,,,,,0,0,False,False,False,False,0.0819,-0.2057,False,0,,0.3744,1.0,eQTL
+ENSG00000138160,KIF11,AMGC_HsM8w1SQueLPaQXb6qq4P2payty,PROTEIN_CODING,Other cytosolic protein,Other cytosolic protein,Advanced Clinical,,4,0,False,True,False,True,0.9984,-2.8193,False,0,,0.1297,1.0,eQTL
+ENSG00000101350,KIF3B,AMGC_6vQ5TvcWGAZLKS7ba3CrOepX3ao,PROTEIN_CODING,Other cytosolic protein,Other cytosolic protein,,,2,0,False,True,False,False,0.0032,-0.0082,False,0,,0.6704,0.0,eQTL
+ENSG00000163463,KRTCAP2,AMGC_L6pv78d3JAcqtGXqVGvYjYVcwCK,PROTEIN_CODING,Unclassified protein,Unclassified protein,,,0,1,False,True,False,False,0.0612,-0.2012,False,0,,1.025,0.0087,eQTL
+ENSG00000141068,KSR1,AMGC_5IRUod5jf3Po9frkmrGLfibyFBU,PROTEIN_CODING,Enzyme,Enzyme > Kinase > Protein Kinase > TKL protein kinase group,,,3,3,False,True,True,False,0.0024,-0.0139,False,0,,0.4997,0.9398,eQTL
+ENSG00000179630,LACC1,AMGC_F0XjGmy7OTSfRKFfgMWKu8b4WNu,PROTEIN_CODING,,,,,0,0,False,False,False,False,0.0032,0.0414,False,0,,1.0031,0.0,eQTL
+ENSG00000187116,LILRA5,AMGC_6GGUX3vrDobIaRSDf89B1xEhxQ1,PROTEIN_CODING,,,,,0,3,False,True,True,False,0.0033,-0.0551,False,0,,1.1532,0.0,eQTL
+ENSG00000235641,LINC00484,AMGC_RGWEWC5lUJ31L8CiRooYQa1ntOM,NCRNA,,,,,0,0,False,False,False,,,,False,0,,,,eQTL
+ENSG00000265313,LINC01476,AMGC_Htb9Y0WromAiBCWYhoxDZqneZ98,NCRNA,,,,,0,0,False,False,False,,,,False,0,,,,eQTL
+ENSG00000260302,LINC01882,AMGC_91MPxB3ujhGvMPsTYuKayGb2WNh,NCRNA,,,,,0,0,False,False,False,,,,False,0,,,,eQTL
+ENSG00000230537,LINC02937,AMGC_W7RsXDJkjNWmtPya7ciZRzQ7OgP,NCRNA,,,,,0,0,False,False,False,,,,False,0,,,,eQTL
+ENSG00000169223,LMAN2,AMGC_PPKzIxTWJqpbnComF41pFZlH0dC,PROTEIN_CODING,Unclassified protein,Unclassified protein,,,0,2,False,True,False,False,0.0103,-0.1167,False,0,,0.7996,0.0003,eQTL
+ENSG00000113441,LNPEP,AMGC_CV0Xk9o9nPM2rDQGfg0NXqSugF3,PROTEIN_CODING,Enzyme,Enzyme > Protease > Metallo protease > Metallo protease MAE clan > Metallo protease M1 family,Advanced Clinical,,3,4,False,True,True,False,0.0048,-0.0608,False,0,,0.6537,0.0,eQTL
+ENSG00000132793,LPIN3,AMGC_U833cJ9OlycD50vkM3gluukZRT9,PROTEIN_CODING,,,,,0,0,False,False,False,False,0.0008,0.0671,False,0,,1.04,0.0,eQTL
+ENSG00000110031,LPXN,AMGC_HDar3N5Q8Qetgp2EQqYDoLrjGYG,PROTEIN_CODING,Unclassified protein,Unclassified protein,,,0,2,False,True,True,False,0.0,0.0819,False,0,,0.8411,0.0,eQTL
+ENSG00000188906,LRRK2,AMGC_34b6M2vLZklQ4FQGMNvNdVkDlEE,PROTEIN_CODING,Enzyme,Enzyme > Kinase > Protein Kinase > TKL protein kinase group > TKL protein kinase LRRK family,,,3,2,False,True,False,False,0.004,-0.0788,False,0,,0.7537,0.0,seed
+ENSG00000225342,LRRK2-DT,AMGC_EC6E3Tff02uQhSqDjarARXA5Eq0,NCRNA,,,,,0,0,False,False,False,,,,False,0,,,,eQTL
+ENSG00000130592,LSP1,AMGC_6H5iiD6weCIGIcdZFiiYGsKpFue,PROTEIN_CODING,,,,,0,2,False,True,True,False,0.0032,0.0045,False,0,,0.8715,0.0,eQTL
+ENSG00000099866,MADCAM1,AMGC_GWdGQlsxsjpOPsqYb8fuhoBVLaA,PROTEIN_CODING,Adhesion,Adhesion,,Advanced Clinical,0,2,False,True,False,False,0.0231,-0.0704,False,0,,1.0697,0.0,seed
+ENSG00000184384,MAML2,AMGC_1J1Z7O1tyzWs9xVFwPV4daiSa2o,PROTEIN_CODING,,,,,0,0,False,False,False,False,0.0087,-0.0126,False,0,,0.3269,1.0,eQTL
+ENSG00000107968,MAP3K8,AMGC_YcTipAdzuOUAbR3otctJAlGpuml,PROTEIN_CODING,Enzyme,Enzyme > Kinase > Protein Kinase > STE protein kinase group > STE protein kinase STE11 family,Advanced Clinical,,3,0,False,True,False,False,0.004,0.0379,False,0,,0.6858,0.0083,seed
+ENSG00000102882,MAPK3,AMGC_NoXpumx4FUod5DdApNA0j5nzw0Q,PROTEIN_CODING,Enzyme,Enzyme > Kinase > Protein Kinase > CMGC protein kinase group > CMGC protein kinase MAPK family > CMGC protein kinase ERK subfamily,Advanced Clinical,,3,1,False,True,False,False,0.0095,-0.0846,True,2,heart disease;regulation of catalytic activity,0.9736,0.0,eQTL
+ENSG00000143384,MCL1,AMGC_9eNQGooHJq75UcIWkFt6PQ32DvK,PROTEIN_CODING,Other cytosolic protein,Other cytosolic protein,Advanced Clinical,,4,1,False,True,False,True,0.6415,-0.7739,False,0,,0.3786,0.9985,eQTL
+ENSG00000082212,ME2,AMGC_IbAImkdDTNgQNboHyAJTDuH9N8W,PROTEIN_CODING,Enzyme,Enzyme > Oxidoreductase,,,2,0,False,True,False,False,0.0151,-0.0676,False,0,,1.0093,0.0,eQTL
+ENSG00000225783,MIAT,AMGC_TXo8ZGGShkCQTK5K565x59KWnmJ,NCRNA,,,,,0,0,False,False,False,,,,False,0,,,,eQTL
+ENSG00000244625,MIATNB,AMGC_5Zbv0LrhJQ4H42e2i8VA3NdAKiw,NCRNA,,,,,0,0,False,False,False,,,,False,0,,,,eQTL
+ENSG00000142606,MMEL1,AMGC_QiHsSyjzrpEpxVfp0Ed1yCfSgOw,PROTEIN_CODING,Enzyme,Enzyme > Hydrolase,,,0,3,False,True,True,False,0.0032,-0.088,False,0,,0.9899,0.0,eQTL
+ENSG00000125966,MMP24,AMGC_SKZXlAkAPZlwuZxkLyohpaDRkRA,PROTEIN_CODING,Enzyme,Enzyme > Protease > Metallo protease > Metallo protease MAM clan > Metallo protease M10A subfamily,,,1,4,False,True,True,False,0.0048,-0.1318,False,0,,0.5561,0.5013,eQTL
+ENSG00000126005,MMP24OS,AMGC_12xTciSTvPXXaIckKkR9cwunH1F,PROTEIN_CODING,,,,,0,0,False,False,False,False,0.0,0.2307,False,0,,,,eQTL
+ENSG00000100985,MMP9,AMGC_OVAcnPQszrxrl9UZ2VqM2Rnd8TX,PROTEIN_CODING,Enzyme,Enzyme > Protease > Metallo protease > Metallo protease MAM clan > Metallo protease M10A subfamily,Advanced Clinical,Advanced Clinical,4,3,False,True,True,False,0.0008,-0.0114,True,2,regulation of catalytic activity;regulation of gene expression,1.1613,0.0,seed
+ENSG00000106330,MOSPD3,AMGC_WgrtGxKlQiBUcWn35bq8eFQVUp0,PROTEIN_CODING,,,,,0,1,False,True,False,False,0.0,0.0299,False,0,,1.2496,0.0,eQTL
+ENSG00000242485,MRPL20,AMGC_ZVKo6HsMsnYDf7Xfpk7LbT7rEKn,PROTEIN_CODING,,,,,1,0,False,True,False,False,0.3728,-0.4211,False,0,,1.5113,0.0,eQTL
+ENSG00000214026,MRPL23,AMGC_MA8qJpFVG5Vk5o7lPlVYpAyME29,PROTEIN_CODING,,,,,1,0,False,True,False,False,0.3156,-0.3736,False,0,,,,eQTL
+ENSG00000125459,MSTO1,AMGC_48fOd7zEiDOjDWq4yawgI8g6TdH,PROTEIN_CODING,,,,,0,0,False,False,False,True,0.8037,-0.9622,False,0,,0.6064,0.0892,eQTL
+ENSG00000163738,MTHFD2L,AMGC_8v1MPXYwQRpqAZ5JKoUJvjtxs9L,PROTEIN_CODING,Enzyme,Enzyme > Oxidoreductase,,,1,1,False,True,False,False,0.0135,-0.0721,False,0,,1.1342,0.0,eQTL
+ENSG00000185499,MUC1,AMGC_WLHS4HLEpfnA0sUMDMLs1Ssimag,PROTEIN_CODING,Unclassified protein,Unclassified protein,,Advanced Clinical,2,5,False,True,True,False,0.0048,-0.138,False,0,,0.9428,0.0,eQTL
+ENSG00000205277,MUC12,AMGC_CrjjrmHAhzvFcG3GgxgQZjkgFOX,PROTEIN_CODING,,,,,0,2,False,True,False,False,0.0,0.1581,False,0,,0.8456,0.0,eQTL
+ENSG00000213347,MXD3,AMGC_WJpf1OFlOAYSBVryWDC5CqAfMIh,PROTEIN_CODING,,,,,0,0,False,False,False,False,0.004,-0.0261,False,0,,1.0565,0.0,eQTL
+ENSG00000136997,MYC,AMGC_HfdWsxp8wdydskv6rPwpcj81sb3,PROTEIN_CODING,Transcription factor,Transcription factor,,,2,0,False,True,False,True,0.9515,-1.9892,True,1,regulation of transcription factor activity,0.1555,1.0,eQTL
+ENSG00000197879,MYO1C,AMGC_HizYlxkRF8sKljitngjbXRv6Gyi,PROTEIN_CODING,,,,,1,2,False,True,False,False,0.0056,-0.0322,False,0,,0.8116,0.0,eQTL
+ENSG00000134369,NAV1,AMGC_Qdo2f09doJmlRFEoSucUaOOT9SX,PROTEIN_CODING,,,,,0,0,False,False,False,False,0.0612,-0.2164,False,0,,0.1524,1.0,eQTL
+ENSG00000158517,NCF1,AMGC_GJYjTyaohNuirLin1KZYgtNQqBh,PROTEIN_CODING,Unclassified protein,Unclassified protein,,,2,2,False,True,False,False,0.0018,0.0176,False,0,,0.4139,0.999,eQTL
+ENSG00000100365,NCF4,AMGC_6ALO31AwcwrZVjfpHnGcUvOXftc,PROTEIN_CODING,,,,,1,1,False,True,False,False,0.0,0.0401,True,1,cardiotoxicity,0.9748,0.0,eQTL
+ENSG00000188211,NCR3LG1,AMGC_L5xzBmW34G03Vo9hijhk4fMAcoG,PROTEIN_CODING,,,,,0,3,False,True,True,False,0.0,-0.0764,False,0,,1.3339,0.0,eQTL
+ENSG00000080986,NDC80,AMGC_OF13SVlmLUXgVMjNW2ezi164CIi,PROTEIN_CODING,Unclassified protein,Unclassified protein,,,1,0,False,True,False,True,0.9968,-1.3883,False,0,,0.9439,0.0,eQTL
+ENSG00000131507,NDFIP1,AMGC_8X77mqu9Rk5ABTvxxBAYNc0li2A,PROTEIN_CODING,,,,,0,3,False,True,True,False,0.0,0.0279,False,0,,0.4559,0.9942,eQTL
+ENSG00000137806,NDUFAF1,AMGC_Y4cokmZTN2nPWUkRhynsaMuBGGl,PROTEIN_CODING,,,Approved Drug,,0,0,True,True,False,True,0.3649,-0.4586,False,0,,0.9294,0.0002,eQTL
+ENSG00000176953,NFATC2IP,AMGC_gx5MifjYV8TQM8zLOo53ZRyuCf,PROTEIN_CODING,,,,,0,0,False,False,False,True,0.2305,-0.3906,False,0,,0.8688,0.0,eQTL
+ENSG00000260853,NFATC2IP-AS1,AMGC_ILdSANsYa9ET7wDjHMW9AlWo5Nd,NCRNA,,,,,0,0,False,False,False,,,,False,0,,,,eQTL
+ENSG00000165030,NFIL3,AMGC_MWOfIvJpSyUyXnuoSVPdJxYBQw4,PROTEIN_CODING,,,,,0,0,False,False,False,False,0.0032,-0.0258,False,0,,1.0557,0.1303,eQTL
+ENSG00000109320,NFKB1,AMGC_XNs0VBstEBKpDkKZ5sPHesHipv8,PROTEIN_CODING,Other cytosolic protein,Other cytosolic protein,Advanced Clinical,,3,1,False,True,False,False,0.0159,0.0247,True,1,regulation of transcription factor activity,0.1495,1.0,seed
+ENSG00000114021,NIT2,AMGC_ZY86ZJbOVorcJf6gSti8f9LUKUF,PROTEIN_CODING,Enzyme,Enzyme > Hydrolase,,,0,1,False,True,False,False,0.0103,-0.0919,False,0,,1.3767,0.0,eQTL
+ENSG00000167207,NOD2,AMGC_YfFedCKErGkww3uV6C2RfW8R6oD,PROTEIN_CODING,Unclassified protein,Unclassified protein,Approved Drug,,2,2,True,True,True,False,0.0,0.1069,False,0,,1.132,0.0,seed
+ENSG00000197183,NOL4L,AMGC_9roqVVMbZNzpgqxkEFWppsRaeIS,PROTEIN_CODING,,,,,0,0,False,False,False,False,0.0072,-0.0685,False,0,,0.2038,1.0,eQTL
+ENSG00000007171,NOS2,AMGC_JB3ARIUtAB0fEmJUY4zvaZF8FrA,PROTEIN_CODING,Enzyme,Enzyme,Advanced Clinical,,4,1,False,True,False,False,0.0008,0.0018,True,1,Toxic liver disease,0.8362,0.0,eQTL
+ENSG00000198064,NPIPB13,AMGC_4lTu4rZq8HSHxDGrpNX86uvBTLB,PROTEIN_CODING,,,,,0,1,False,True,False,,,,False,0,,,,eQTL
+ENSG00000198156,NPIPB6,AMGC_9roekD7MNeQRolrH8Cp8vIG67ZO,PROTEIN_CODING,,,,,0,0,False,False,False,,,,False,0,,0.3144,0.999,eQTL
+ENSG00000196993,NPIPB9,AMGC_6kAL72RErjB4MeOYBFKxpw75i8D,PROTEIN_CODING,,,,,0,0,False,False,False,,,,False,0,,0.8438,0.7014,eQTL
+ENSG00000113580,NR3C1,AMGC_FjL9kONRVa3piGP1chx4HWa4XWs,PROTEIN_CODING,Transcription factor,Transcription factor > Nuclear receptor > Nuclear hormone receptor subfamily 3 > Nuclear hormone receptor subfamily 3 group C > Nuclear hormone receptor subfamily 3 group C member 1,Approved Drug,,4,0,True,True,False,False,0.0087,-0.0064,True,42,"Decrease, Population growth rate;Decreased sperm quantity / quality in the adult, Decreased fertility;Decreased sperm quantity or quality in the adult, Decreased fertility;Increase, hypertension;Increased, Liver Steatosis;Increased, agitation;Increased, depression;Increased, seizure;cardiac arrhythm",0.2956,1.0,seed
+ENSG00000142233,NTN5,AMGC_AIolUaDOsa0z3aujX0Dn3XMRgYA,PROTEIN_CODING,,,,,0,3,False,True,True,False,0.0024,-0.0404,False,0,,1.4021,0.0,eQTL
+ENSG00000105245,NUMBL,AMGC_aGYBhSlYCSElybdjpjH6yC2V0T,PROTEIN_CODING,,,,,0,0,False,False,False,False,0.0016,-0.0318,False,0,,0.5946,0.3093,eQTL
+ENSG00000176046,NUPR1,AMGC_WhyXemQ6up8Y6sv8ustQAOV7wCM,PROTEIN_CODING,,,,,0,0,False,False,False,False,0.0008,0.0291,False,0,,1.969,0.0007,eQTL
+ENSG00000137804,NUSAP1,AMGC_KAVoq1XDE5a5eft0VaCLpes33dE,PROTEIN_CODING,,,,,0,0,False,False,False,False,0.0111,-0.1339,False,0,,0.8147,0.0,eQTL
+ENSG00000095110,NXPE1,AMGC_2EWjGaraZMhs6XG4bZ7rKA2hebk,PROTEIN_CODING,,,,,0,3,False,True,True,False,0.0016,0.0741,False,0,,1.2564,0.0,eQTL
+ENSG00000204361,NXPE2,AMGC_TOsAh8CRbgZRS1Pua8Yz0jHOk3G,PROTEIN_CODING,,,,,0,1,False,True,False,False,0.0008,0.016,False,0,,1.3148,0.0,eQTL
+ENSG00000137634,NXPE4,AMGC_4wSstktBm016AwQCcI6Tmjg8mEH,PROTEIN_CODING,,,,,0,3,False,True,True,False,0.0008,0.055,False,0,,1.6298,0.0,eQTL
+ENSG00000109180,OCIAD1,AMGC_Q904bGF5qT0NksQtAdzQzgqNpMS,PROTEIN_CODING,Unclassified protein,Unclassified protein,,,0,0,False,False,False,False,0.0064,0.0138,False,0,,1.0152,0.0,eQTL
+ENSG00000106809,OGN,AMGC_OdBP4DdxgzsvtyOAeFGIW6Phpeb,PROTEIN_CODING,,,,,0,3,False,True,True,False,0.0,0.142,False,0,,0.9042,0.0002,eQTL
+ENSG00000104147,OIP5,AMGC_Vpi8vE2crfVGDRWvwkwzA1S3BlD,PROTEIN_CODING,,,,,0,0,False,False,False,True,0.8943,-0.9362,False,0,,1.6643,0.0,eQTL
+ENSG00000172057,ORMDL3,AMGC_CUJyDbEJNCoeA3PUzFt5idvtopr,PROTEIN_CODING,Unclassified protein,Unclassified protein,,,1,2,False,True,False,False,0.0167,-0.1333,False,0,,0.9412,0.1432,eQTL
+ENSG00000132823,OSER1,AMGC_W2Tc25gNJIGgLyKfOH0pIGkqKnk,PROTEIN_CODING,,,,,0,0,False,False,False,False,0.0127,-0.0308,False,0,,0.8784,0.0026,eQTL
+ENSG00000099985,OSM,AMGC_Dd5SSETZhFyKbPfyfFimylvujMa,PROTEIN_CODING,,,,,0,3,False,True,True,False,0.0065,-0.0547,False,0,,0.7581,0.7655,seed
+ENSG00000145623,OSMR,AMGC_CGgPOTqmEo0HsyqXtt6P2YlNFGi,PROTEIN_CODING,Unclassified protein,Unclassified protein,,Advanced Clinical,0,2,False,True,False,False,0.0,0.1187,False,0,,0.975,0.0,seed
+ENSG00000072682,P4HA2,AMGC_LuRvo68QCNk6YWut72VAnAapsDt,PROTEIN_CODING,Enzyme,Enzyme > Oxidoreductase,,,1,1,False,True,False,False,0.0016,-0.0391,False,0,,0.765,0.0,eQTL
+ENSG00000116288,PARK7,AMGC_LKbTqVmMFcRjbrLnd7mlNAUhfhM,PROTEIN_CODING,Enzyme,Enzyme > Hydrolase,,,3,2,False,True,True,False,0.0048,-0.0722,False,0,,1.0675,0.0005,eQTL
+ENSG00000065989,PDE4A,AMGC_JN3QJs4Z2UBCLb05otslKP7x2SC,PROTEIN_CODING,Enzyme,Enzyme > Phosphodiesterase > Phosphodiesterase 4 > Phosphodiesterase 4A,Approved Drug,,4,3,True,True,False,False,0.004,-0.1323,True,1,regulation of catalytic activity,0.4094,1.0,eQTL
+ENSG00000184588,PDE4B,AMGC_MvoRyyZWoLzlAxmMOQOHauYilXK,PROTEIN_CODING,Enzyme,Enzyme > Phosphodiesterase > Phosphodiesterase 4 > Phosphodiesterase 4B,Approved Drug,,4,2,True,True,True,False,0.0016,-0.0316,True,1,alcoholism,0.3537,1.0,seed
+ENSG00000224397,PELATON,AMGC_Aqa3f4UcTMiLfjXL8Qy4EREFsXv,NCRNA,,,,,0,0,False,False,False,,,,False,0,,,,eQTL
+ENSG00000170525,PFKFB3,AMGC_8qhgBd0MJX0hPYyx6IhetTkBoNe,PROTEIN_CODING,Enzyme,Enzyme,,,3,0,False,True,False,False,0.0,0.0861,False,0,,0.6486,0.0007,eQTL
+ENSG00000198355,PIM3,AMGC_5GctA6WuTwZwRClM43voXOCCO07,PROTEIN_CODING,Enzyme,Enzyme > Kinase > Protein Kinase > CAMK protein kinase group > CAMK protein kinase PIM family,Phase 1 Clinical,,2,0,False,True,False,False,0.0167,-0.0527,False,0,,0.7515,0.0528,eQTL
+ENSG00000224186,PITX1-AS1,AMGC_2UySyYdIOhWgRj0TpFPRLaVVMkw,NCRNA,,,,,0,0,False,False,False,,,,False,0,,,,eQTL
+ENSG00000126003,PLAGL2,AMGC_IeXrZXqbXNbinqex3ATPUUX6wXu,PROTEIN_CODING,,,,,0,0,False,False,False,False,0.0358,-0.1539,False,0,,0.4532,0.9947,eQTL
+ENSG00000124181,PLCG1,AMGC_GCtk2aNnCKQb4ch2op1Qc6ZBFQ6,PROTEIN_CODING,Enzyme,Enzyme,,,1,2,False,True,False,False,0.0103,0.0096,True,1,Angioedema,0.4866,0.721,eQTL
+ENSG00000115896,PLCL1,AMGC_NEOC4EpQgHHhOoNaE4a3kEOxFII,PROTEIN_CODING,,,,,0,0,False,False,False,False,0.0,0.1072,False,0,,0.6301,0.0001,eQTL
+ENSG00000162407,PLPP3,AMGC_Y0ZPa107YRwgRE4RdZzppnF1ucU,PROTEIN_CODING,,,,,0,3,False,True,True,False,0.004,-0.0475,False,0,,0.4004,0.9988,eQTL
+ENSG00000100979,PLTP,AMGC_NeDqn0LePU8KKKNZCkV92sDoJKo,PROTEIN_CODING,Ion channel,Ion channel > Other ion channel > Pore-forming toxins (proteins and peptides),,,0,3,False,True,True,False,0.0072,-0.0492,False,0,,1.0244,0.0,eQTL
+ENSG00000165688,PMPCA,AMGC_HcmuqoZPR7IsWT6jW3W86T1PgdQ,PROTEIN_CODING,Unclassified protein,Unclassified protein,,,0,0,False,False,False,True,0.9921,-1.4077,False,0,,1.01,0.0,eQTL
+ENSG00000125534,PPDPF,AMGC_6XkTDYRH7cPehhSLaecl45e1UVD,PROTEIN_CODING,,,,,0,0,False,False,False,False,0.0008,0.0034,False,0,,2.9075,0.0,eQTL
+ENSG00000108179,PPIF,AMGC_N0OuucAaVdOtsBlEJEL6dW8I0gx,PROTEIN_CODING,Enzyme,Enzyme > Isomerase,,,1,0,False,True,False,False,0.0032,-0.0375,False,0,,1.6136,0.0,eQTL
+ENSG00000173457,PPP1R14B,AMGC_PaR0Pcdum46nOsXxswcPDK9zqZD,PROTEIN_CODING,,,,,0,0,False,False,False,True,0.6081,-0.5719,False,0,,0.6239,0.8513,eQTL
+ENSG00000107758,PPP3CB,AMGC_J1VaJgcquYkBi0mUeEDHPZEbKw9,PROTEIN_CODING,Enzyme,Enzyme > Phosphatase > Protein Phosphatase > Serine/threonine protein phosphatase,,,0,1,False,True,False,False,0.0167,-0.0304,False,0,,0.2175,1.0,eQTL
+ENSG00000011485,PPP5C,AMGC_2nkREhz3TRWC7eapvHbPhRyfr45,PROTEIN_CODING,Enzyme,Enzyme > Phosphatase > Protein Phosphatase > Serine/threonine protein phosphatase,Advanced Clinical,,4,2,False,True,True,False,0.0127,-0.05,False,0,,0.4531,0.999,eQTL
+ENSG00000126432,PRDX5,AMGC_OVK0NKoWpvP47atpa70odVtNE7Y,PROTEIN_CODING,Enzyme,Enzyme > Oxidoreductase,,,2,0,False,True,False,False,0.0056,-0.1115,False,0,,1.2725,0.0,eQTL
+ENSG00000111725,PRKAB1,AMGC_HUTWMk10b7X1Y6IPCevLjN5dgN1,PROTEIN_CODING,Enzyme,Enzyme > Kinase > Protein kinase regulatory subunit,Advanced Clinical,,3,0,False,True,False,False,0.0024,-0.0637,True,1,heart disease,0.8343,0.0011,eQTL
+ENSG00000166501,PRKCB,AMGC_5DOlNG0kjU8RBu6rT9XavVpTyeI,PROTEIN_CODING,Enzyme,Enzyme > Kinase > Protein Kinase > AGC protein kinase group > AGC protein kinase PKC family > AGC protein kinase PKC alpha subfamily,Approved Drug,,2,2,True,True,False,False,0.0008,-0.0181,True,1,hyperglycemia,0.2536,1.0,eQTL
+ENSG00000101161,PRPF6,AMGC_DJvyIR7ceSPIAKileig9tR45yWm,PROTEIN_CODING,Unclassified protein,Unclassified protein,,,1,0,False,True,False,True,0.9992,-1.5063,False,0,,0.4591,0.999,eQTL
+ENSG00000157870,PRXL2B,AMGC_BSfmeFzWQhWQ2B345iuLCr8vkk9,PROTEIN_CODING,,,,,0,0,False,False,False,False,0.0025,0.0553,False,0,,1.4809,0.0,eQTL
+ENSG00000143801,PSEN2,AMGC_5rRacNc92smFx8qWQHieYedJ0h2,PROTEIN_CODING,Ion channel,Ion channel > Other ion channel > Miscellaneous ion channel > Presenilin ER Ca2+ leak channel family,Advanced Clinical,,3,2,False,True,False,False,0.0,0.025,False,0,,0.8762,0.0,eQTL
+ENSG00000108344,PSMD3,AMGC_996dXZasy30fAlGOuLSXgXRFWmj,PROTEIN_CODING,Enzyme,Enzyme,Approved Drug,,2,1,True,True,False,True,1.0,-1.7877,False,0,,0.1675,1.0,eQTL
+ENSG00000171522,PTGER4,AMGC_6Wc9DHEVQkQWfsMxndHTdFpv6Qp,PROTEIN_CODING,Membrane receptor,Membrane receptor > Family A G protein-coupled receptor > Small molecule receptor (family A GPCR) > Lipid-like ligand receptor (family A GPCR) > Prostanoid receptor,Approved Drug,,3,3,True,True,True,False,0.0056,-0.0249,True,1,gastrointestinal toxicities,0.5485,0.9179,seed
+ENSG00000160013,PTGIR,AMGC_ZRlQU0qfxdoeW1bmJ8QVj7zk8Gn,PROTEIN_CODING,Membrane receptor,Membrane receptor > Family A G protein-coupled receptor > Small molecule receptor (family A GPCR) > Lipid-like ligand receptor (family A GPCR) > Prostanoid receptor,Approved Drug,,3,3,True,True,True,False,0.0024,-0.0087,True,1,aspirin-intolerant asthma,1.3796,0.0,eQTL
+ENSG00000120899,PTK2B,AMGC_FsoHSUbGBn2AArfzNCCAhTGmAd6,PROTEIN_CODING,Enzyme,Enzyme > Kinase > Protein Kinase > TK protein kinase group > Tyrosine protein kinase Fak family,Advanced Clinical,,4,3,False,True,True,False,0.0,0.1177,False,0,,0.6052,0.0,eQTL
+ENSG00000162927,PUS10,AMGC_HZO5n2FHqSBYJfJaImgKGp8Y59Q,PROTEIN_CODING,,,,,1,0,False,True,False,False,0.0024,-0.0283,False,0,,0.9766,0.0,eQTL
+ENSG00000169972,PUSL1,AMGC_Djcg4W6o0aKst4PE9hBZl29oIru,PROTEIN_CODING,,,,,0,0,False,False,False,False,0.0016,0.0705,False,0,,2.0978,0.0,eQTL
+ENSG00000143811,PYCR2,AMGC_Xh64FEAh4uXUANScvSJsYnnur05,PROTEIN_CODING,Enzyme,Enzyme > Oxidoreductase,,,0,0,False,False,False,False,0.0032,-0.0545,False,0,,1.0883,0.0,eQTL
+ENSG00000136238,RAC1,AMGC_VaA2ybHzHLnDLbfhqy0XDJ4OB4Z,PROTEIN_CODING,Enzyme,Enzyme > Hydrolase,,,3,2,False,True,True,True,0.7727,-0.7726,False,0,,0.2495,0.9999,eQTL
+ENSG00000182185,RAD51B,AMGC_NzdHEQWtwCcY3Nvsl0tTsYVWigt,PROTEIN_CODING,,,,,1,0,False,True,False,False,0.1097,-0.2222,False,0,,1.1804,0.0,eQTL
+ENSG00000172575,RASGRP1,AMGC_TW1U6VJHaslLxGcU4dsHJbrtTD2,PROTEIN_CODING,Other cytosolic protein,Other cytosolic protein,,,1,3,False,True,True,False,0.0087,-0.1141,False,0,,0.5119,0.8026,eQTL
+ENSG00000076053,RBM7,AMGC_Lvsm2p20By1XOjOiWcVNBCQwEYD,PROTEIN_CODING,,,,,0,0,False,False,False,False,0.0151,-0.0498,False,0,,0.6675,0.2394,eQTL
+ENSG00000274523,RCC1L,AMGC_DztcpeIN6FMbbjNpI8r7a7wjmgH,PROTEIN_CODING,,,,,0,0,False,False,False,True,0.5874,-0.5587,False,0,,1.0037,0.0,eQTL
+ENSG00000173039,RELA,AMGC_Xo18NgUBtZE2JW4rzcU0L23ZYT7,PROTEIN_CODING,Transcription factor,Transcription factor,Advanced Clinical,,3,0,False,True,False,False,0.2703,-0.4057,True,1,hepatotoxicity,0.3859,1.0,seed
+ENSG00000079313,REXO1,AMGC_W1RUykNkIm3u2ZBHxARFyXY4tCC,PROTEIN_CODING,,,,,0,0,False,False,False,False,0.0119,-0.0883,False,0,,0.5295,0.2707,eQTL
+ENSG00000076043,REXO2,AMGC_DU1N0iNL1dNLFVGgeS55s3DajQk,PROTEIN_CODING,,,,,0,0,False,False,False,False,0.1916,-0.3017,False,0,,0.8242,0.0023,eQTL
+ENSG00000162944,RFTN2,AMGC_YFAgCNKWiv3lig3b4rdTkQJgZUV,PROTEIN_CODING,,,,,0,3,False,True,True,False,0.0,0.0764,False,0,,0.8584,0.0,eQTL
+ENSG00000169220,RGS14,AMGC_6kLKrRxGQlZbWYC9ikkChT5xYbx,PROTEIN_CODING,,,,,1,2,False,True,True,False,0.0064,-0.0252,False,0,,0.6916,0.0001,eQTL
+ENSG00000104312,RIPK2,AMGC_DbJolVNJbrRgjzNPAaT2b23eT3c,PROTEIN_CODING,Enzyme,Enzyme > Kinase > Protein Kinase > TKL protein kinase group > TKL protein kinase RIPK family,,,3,2,False,True,True,False,0.0016,0.0729,False,0,,0.8179,0.0,seed
+ENSG00000143622,RIT1,AMGC_98MILNk1e1JClypFz9DKaGNrvel,PROTEIN_CODING,,,,,1,2,False,True,True,False,0.035,-0.1964,False,0,,0.4618,0.9917,eQTL
+ENSG00000175643,RMI2,AMGC_ZrQuPT7SaBMhJ2Ny2L9byab99g8,PROTEIN_CODING,,,,,1,0,False,True,False,False,0.1169,-0.2646,False,0,,2.1799,0.0,eQTL
+ENSG00000026297,RNASET2,AMGC_PSkQPxbWYviwPSDIh18BopleePF,PROTEIN_CODING,,,,,0,3,False,True,True,False,0.0103,-0.1163,False,0,,1.1335,0.0,eQTL
+ENSG00000013561,RNF14,AMGC_Un5809bnT67X96yVHpAxEUL6ImU,PROTEIN_CODING,,,,,0,0,False,False,False,False,0.0326,-0.179,False,0,,0.6857,0.0018,eQTL
+ENSG00000189050,RNFT1,AMGC_KWKXpxbbR40W0wRTUJXQ7BAkrPQ,PROTEIN_CODING,,,,,0,1,False,True,False,False,0.0008,-0.0096,False,0,,0.8728,0.0,eQTL
+ENSG00000174444,RPL4,AMGC_PkSqsmkLDIFM5mt15uYaILlBNiu,PROTEIN_CODING,Other cytosolic protein,Other cytosolic protein,Approved Drug,,2,0,True,True,False,True,1.0,-2.859,False,0,,0.1626,1.0,eQTL
+ENSG00000071242,RPS6KA2,AMGC_Lw7o1G68ZDgeGtrRsYCjWUqfdQH,PROTEIN_CODING,Enzyme,Enzyme > Kinase > Protein Kinase > AGC protein kinase group > AGC protein kinase RSK family > AGC protein kinase RSK subfamily,Phase 1 Clinical,,2,0,False,True,False,False,0.0008,-0.0051,False,0,,0.5917,0.0017,eQTL
+ENSG00000162302,RPS6KA4,AMGC_M7G1v054peoEofyXWQs0yY8H9RR,PROTEIN_CODING,Enzyme,Enzyme > Kinase > Protein Kinase > AGC protein kinase group > AGC protein kinase RSK family > AGC protein kinase MSK subfamily,,,2,0,False,True,False,False,0.0087,-0.0959,False,0,,0.5558,0.072,eQTL
+ENSG00000170889,RPS9,AMGC_OYAp0k48eQpxaIryfBrqZ17qxYR,PROTEIN_CODING,Other cytosolic protein,Other cytosolic protein,Approved Drug,,2,0,True,True,False,True,1.0,-2.2849,False,0,,0.2812,0.9985,eQTL
+ENSG00000130363,RSPH3,AMGC_7YgWjr0EqBH5E3czLdnJDXTbhq9,PROTEIN_CODING,,,,,0,0,False,False,False,False,0.0,-0.0232,False,0,,0.6911,0.0101,eQTL
+ENSG00000137815,RTF1,AMGC_BDAthjwwBAMkmttBg9P0XqAOb68,PROTEIN_CODING,Unclassified protein,Unclassified protein,,,0,0,False,False,False,True,0.8029,-0.665,False,0,,0.1773,1.0,eQTL
+ENSG00000133318,RTN3,AMGC_BVwM4E06nF99eaSmmm1O71DCRoy,PROTEIN_CODING,Unclassified protein,Unclassified protein,,,0,1,False,True,False,False,0.0811,-0.2507,False,0,,0.7991,0.0,eQTL
+ENSG00000170989,S1PR1,AMGC_SWzghunqbkbWd0gBI2MonLIdZFU,PROTEIN_CODING,Membrane receptor,Membrane receptor > Family A G protein-coupled receptor > Small molecule receptor (family A GPCR) > Lipid-like ligand receptor (family A GPCR) > EDG receptor,Approved Drug,,3,3,True,True,True,False,0.0024,-0.0002,False,0,,0.3432,0.9976,seed
+ENSG00000180739,S1PR5,AMGC_YZZSKXiIIlktkAUPQ3uMaxJtPsC,PROTEIN_CODING,Membrane receptor,Membrane receptor > Family A G protein-coupled receptor > Small molecule receptor (family A GPCR) > Lipid-like ligand receptor (family A GPCR) > EDG receptor,Approved Drug,,3,3,True,True,True,False,0.0,0.0473,False,0,,,,seed
+ENSG00000119042,SATB2,AMGC_CxShcBtfqmgC1udYUSxiS5nnG5T,PROTEIN_CODING,Enzyme,Enzyme > Oxidoreductase,,,0,0,False,False,False,False,0.0159,-0.0192,False,0,,0.0646,1.0,eQTL
+ENSG00000188322,SBK1,AMGC_R0zNawoqPMSTqOHEXI9vf16vp2,PROTEIN_CODING,Enzyme,Enzyme > Kinase > Protein Kinase > Other protein kinase group > Other protein kinase NKF1 family,,,2,0,False,True,False,False,0.0223,-0.2166,False,0,,0.7457,0.1217,eQTL
+ENSG00000116521,SCAMP3,AMGC_Re8vmzsH76IyvuuxqOVNrF3Ux9L,PROTEIN_CODING,Unclassified protein,Unclassified protein,,,0,1,False,True,False,False,0.0008,0.0591,False,0,,0.9225,0.0,eQTL
+ENSG00000260428,SCX,AMGC_SCC1UtzKnBI5fhv6yWVDSrzFohR,PROTEIN_CODING,,,,,0,0,False,False,False,False,0.0,0.0852,False,0,,1.0772,0.0379,eQTL
+ENSG00000148396,SEC16A,AMGC_GkzPOLaLhG8xwNdWpPgaosnXrbr,PROTEIN_CODING,Unclassified protein,Unclassified protein,,,0,1,False,True,False,True,0.6709,-0.6221,False,0,,0.5808,0.0,eQTL
+ENSG00000091490,SEL1L3,AMGC_92jjqi3Hl9RpqUP24TfISBYch6t,PROTEIN_CODING,,,,,0,1,False,True,False,False,0.0008,-0.0141,False,0,,0.6439,0.0,eQTL
+ENSG00000012171,SEMA3B,AMGC_FDwgMYJ9ouDXN1GkaBssBeSyJPj,PROTEIN_CODING,,,,,0,3,False,True,True,False,0.0779,-0.2411,False,0,,1.1114,0.0,eQTL
+ENSG00000138468,SENP7,AMGC_MSKXSb14VU0fAPnm4jQjNR9z82S,PROTEIN_CODING,Enzyme,Enzyme > Protease > Cysteine protease > Cysteine protease CE clan > Cysteine protease C48 family,,,2,0,False,True,False,False,0.0064,-0.0393,False,0,,0.5583,0.0002,eQTL
+ENSG00000179918,SEPHS2,AMGC_CgPITRpXmleDe9MFjpSJ2ENj4WL,PROTEIN_CODING,,,,,0,0,False,False,False,True,0.6638,-0.8908,False,0,,0.7621,0.0963,eQTL
+ENSG00000180096,SEPTIN1,AMGC_1tZpQSSJRJ6nJBq5yFUBfWFuZee,PROTEIN_CODING,,,,,0,0,False,False,False,,,,False,0,,1.2915,0.0,eQTL
+ENSG00000164300,SERINC5,AMGC_DHfvXvguswlmdu3rZhqKGU3ZDVX,PROTEIN_CODING,,,,,0,4,False,True,True,False,0.0,0.032,True,1,adverse events,0.8432,0.0,eQTL
+ENSG00000163935,SFMBT1,AMGC_Vh4HplShSP7tzACShB0bA83FiWL,PROTEIN_CODING,Epigenetic regulator,Epigenetic regulator > Reader > Methyl-lysine/arginine binding protein > MBT domain,,,0,0,False,False,False,False,0.004,-0.0175,False,0,,0.3955,1.0,eQTL
+ENSG00000176476,SGF29,AMGC_Tz0PfgtZKSV927Y55drueFP0snm,PROTEIN_CODING,Epigenetic regulator,Epigenetic regulator > Reader > Methyl-lysine/arginine binding protein > Tudor domain,,,1,0,False,True,False,False,0.5843,-0.5692,False,0,,0.606,0.4902,eQTL
+ENSG00000141258,SGSM2,AMGC_ARXWCKHmntmEiaoaQnxo3rjfb3L,PROTEIN_CODING,,,,,0,0,False,False,False,False,0.0016,0.0551,False,0,,0.8383,0.0,eQTL
+ENSG00000178188,SH2B1,AMGC_I06IcKC8VytXBZHcCkCj8FYW67P,PROTEIN_CODING,,,,,1,1,False,True,False,False,0.0024,-0.0826,False,0,,0.369,1.0,eQTL
+ENSG00000124140,SLC12A5,AMGC_Yc7zHIXEL7RhKTM7vVwBNucUi6L,PROTEIN_CODING,Transporter,Transporter > Electrochemical transporter > SLC superfamily of solute carriers > SLC12 family of cation-coupled chloride transporters,,,1,3,False,True,True,False,0.0,0.0164,False,0,,0.2154,1.0,eQTL
+ENSG00000146828,SLC12A9,AMGC_A5fVQZ40mjaoP5tFBbDnOsW4UZH,PROTEIN_CODING,,,,,1,3,False,True,True,False,0.0064,-0.0698,False,0,,1.0439,0.0,eQTL
+ENSG00000197375,SLC22A5,AMGC_RpeJLTWmbzDCxeIhGQUlNl98JLe,PROTEIN_CODING,Transporter,Transporter > Electrochemical transporter > SLC superfamily of solute carriers > SLC22 family of organic cation and anion transporters,,,1,3,False,True,True,False,0.004,-0.1376,True,1,periorbital edema,0.9976,0.0,eQTL
+ENSG00000091138,SLC26A3,AMGC_Npb905TIIcj1cOnck3H1JmIrPSc,PROTEIN_CODING,Transporter,Transporter > Electrochemical transporter > SLC superfamily of solute carriers > SLC26 family of anion exchangers,,,1,3,False,True,True,False,0.0016,0.0505,False,0,,0.9203,0.0,eQTL
+ENSG00000116704,SLC35D1,AMGC_XGMAvC6oGr82Z7Htu7XcdS4L8v2,PROTEIN_CODING,,,,,0,1,False,True,False,False,0.0294,-0.1882,False,0,,0.8961,0.0,eQTL
+ENSG00000169241,SLC50A1,AMGC_YZGgUYupYVTu6W46hMJtvybfmhv,PROTEIN_CODING,,,,,0,3,False,True,True,False,0.0024,-0.0139,False,0,,1.087,0.0,eQTL
+ENSG00000066230,SLC9A3,AMGC_Wppp2LJzd1OJe2w1dRqMXqPtrYU,PROTEIN_CODING,Transporter,Transporter > Electrochemical transporter > SLC superfamily of solute carriers > SLC09 family of sodium/hydrogen exchangers,Approved Drug,,3,4,True,True,True,False,0.0223,-0.1403,False,0,,0.5606,0.0616,eQTL
+ENSG00000197818,SLC9A8,AMGC_VCWjPXxsCaCcFIpWyomIl2v23wg,PROTEIN_CODING,,,,,0,3,False,True,True,False,0.0016,0.1117,False,0,,0.9167,0.0,eQTL
+ENSG00000101665,SMAD7,AMGC_1JLw0p5Qinn6KwPVXgxlKUoJriA,PROTEIN_CODING,,,,,0,1,False,True,False,False,0.0469,-0.103,False,0,,0.3732,0.9998,seed
+ENSG00000256235,SMIM3,AMGC_GwzcUysWg9FKQQ2RkJahlBBNAk,PROTEIN_CODING,,,,,0,1,False,True,False,False,0.0095,-0.1353,False,0,,4.3147,0.007,eQTL
+ENSG00000198742,SMURF1,AMGC_3eiRABncsLnmce30RVfjEg3gnLI,PROTEIN_CODING,Enzyme,Enzyme > Transferase,,,1,2,False,True,True,False,0.0183,-0.1354,False,0,,0.5773,0.0032,eQTL
+ENSG00000172803,SNX32,AMGC_Ngvy1KcJoV7eTKSyUFA3RIDw2kL,PROTEIN_CODING,,,,,0,1,False,True,True,False,0.0501,-0.2318,False,0,,1.2662,0.0,eQTL
+ENSG00000185338,SOCS1,AMGC_QPtiG6W2UZ2pnlGJpxt3IOLqHEf,PROTEIN_CODING,,,,,0,0,False,False,False,False,0.0016,-0.0191,False,0,,0.7998,0.6129,eQTL
+ENSG00000130511,SSBP4,AMGC_QRbblNXqQ7UyMDNaznOI0KeNLNO,PROTEIN_CODING,,,,,1,0,False,True,False,False,0.0342,-0.2235,False,0,,0.6834,0.0001,eQTL
+ENSG00000214530,STARD10,AMGC_7yKTnTK1vYayet3AGc9DSvaDs9g,PROTEIN_CODING,Unclassified protein,Unclassified protein,,,0,0,False,False,False,False,0.0,-0.0136,False,0,,0.9378,0.0,eQTL
+ENSG00000115415,STAT1,AMGC_THyajihSmHLFWORcbQ5flJ05tjI,PROTEIN_CODING,Transcription factor,Transcription factor,,,2,0,False,True,False,False,0.0,0.0385,False,0,,0.302,1.0,seed
+ENSG00000168610,STAT3,AMGC_EiV2GpBllvEkKyhyp0Tjjy5mhhZ,PROTEIN_CODING,Transcription factor,Transcription factor,,,3,1,False,True,False,False,0.0286,-0.1141,True,1,regulation of transcription factor activity,0.115,1.0,eQTL;seed
+ENSG00000126561,STAT5A,AMGC_TM6mPKva83lKBYkjWF0UgxvJbG,PROTEIN_CODING,Transcription factor,Transcription factor,,,3,0,False,True,False,False,0.0764,-0.2876,False,0,,0.3602,1.0,eQTL
+ENSG00000072786,STK10,AMGC_I6BXHjZWFfDuIxpKBzcCYSDCUaH,PROTEIN_CODING,Enzyme,Enzyme > Kinase > Protein Kinase > STE protein kinase group > STE protein kinase STE20 family > STE protein kinase SLK subfamily,,,3,3,False,True,True,False,0.0,0.0319,False,0,,0.8277,0.0,eQTL
+ENSG00000197457,STMN3,AMGC_4SUDQXpjamIGfv6x5aP3AiQco35,PROTEIN_CODING,,,,,0,0,False,False,False,False,0.0024,-0.0747,False,0,,1.4544,0.0,eQTL
+ENSG00000196502,SULT1A1,AMGC_ZWAYXknK1NP3C4NioQLYN533158,PROTEIN_CODING,Enzyme,Enzyme > Transferase,,,3,0,False,True,False,False,0.0263,-0.109,True,1,endometrial neoplasms,1.2597,0.0,eQTL
+ENSG00000197165,SULT1A2,AMGC_StTRo3A7caLMcm7y3rnPGH7U6K6,PROTEIN_CODING,Enzyme,Enzyme > Transferase,,,2,0,False,True,False,False,0.0,0.1067,False,0,,1.2248,0.0,eQTL
+ENSG00000177688,SUMO4,AMGC_TwX3kvR5Nsy6oRm9D1LBQYtgfQU,PROTEIN_CODING,,,,,0,0,False,False,False,False,0.0051,0.0105,False,0,,1.5348,0.0125,eQTL
+ENSG00000171992,SYNPO,AMGC_MKpwgadqHbdloqnxzHEGqkztVFO,PROTEIN_CODING,,,,,0,1,False,True,False,False,0.0008,0.139,False,0,,0.5629,0.6787,eQTL
+ENSG00000135605,TEC,AMGC_DERPiK9F7x4MWV47XTWfV4wmL75,PROTEIN_CODING,Enzyme,Enzyme > Kinase > Protein Kinase > TK protein kinase group > Tyrosine protein kinase Tec family,Approved Drug,,2,3,True,True,True,False,0.0008,-0.0228,False,0,,0.9416,0.0,eQTL
+ENSG00000168769,TET2,AMGC_HulXLE59jj2ZpcBJt2rM9N101Qv,PROTEIN_CODING,Enzyme,Enzyme > Oxidoreductase,,,2,0,False,True,False,False,0.0,0.1108,False,0,,2.3023,0.0,eQTL
+ENSG00000106327,TFR2,AMGC_YmhLSGca3guiFuflrsvKVYSEE7p,PROTEIN_CODING,,,,Phase 1 Clinical,0,3,False,True,True,False,0.0016,-0.0029,False,0,,0.8575,0.0,eQTL
+ENSG00000105329,TGFB1,AMGC_92IU1x2oT2EuqJyTB1759XnRYJV,PROTEIN_CODING,Secreted protein,Secreted protein,,Advanced Clinical,3,3,True,True,True,False,0.0016,-0.06,True,3,coronary artery disease;regulation of gene expression;regulation of transcription factor activity,0.6371,0.1063,seed
+ENSG00000106799,TGFBR1,AMGC_NiaM7IINf6MiJ1HXBOWuW9sKDhA,PROTEIN_CODING,Enzyme,Enzyme > Kinase > Protein Kinase > TKL protein kinase group > TKL protein kinase STKR family > TKL protein kinase STKR Type 1 subfamily,Advanced Clinical,,4,4,False,True,True,False,0.0684,-0.1431,False,0,,0.5271,0.9106,seed
+ENSG00000163513,TGFBR2,AMGC_S19LbRmwQAzHSiIedmjR24DgWzF,PROTEIN_CODING,Enzyme,Enzyme > Kinase > Protein Kinase > TKL protein kinase group > TKL protein kinase STKR family > TKL protein kinase STKR Type 2 subfamily,,,3,4,False,True,True,False,0.0119,0.0587,True,1,diarrhea,0.5448,0.8469,eQTL;seed
+ENSG00000168286,THAP11,AMGC_VhyiAo0zFKrWR6F3wuUDbxMoeee,PROTEIN_CODING,,,,,0,0,False,False,False,False,0.5636,-0.5643,False,0,,0.5999,0.8226,eQTL
+ENSG00000169231,THBS3,AMGC_9HZh5keaGJDXuCftWHcdz04kvRs,PROTEIN_CODING,,,,,0,2,False,True,False,False,0.0143,-0.153,False,0,,0.7961,0.0,eQTL
+ENSG00000101337,TM9SF4,AMGC_PiGe2BHbg5gEnWTVUuLrp9s7M2S,PROTEIN_CODING,Unclassified protein,Unclassified protein,,,0,1,False,True,False,False,0.0207,-0.1605,False,0,,0.3992,1.0,eQTL
+ENSG00000117500,TMED5,AMGC_Slb5Sm2eb0hWlJ76uSMGQRkGXU7,PROTEIN_CODING,,,,,0,1,False,True,False,False,0.0278,-0.225,False,0,,1.6156,0.0,eQTL
+ENSG00000134825,TMEM258,AMGC_I8OoEeAhtzSzThtShL7haCqyOAb,PROTEIN_CODING,,,,,1,2,False,True,False,True,0.9563,-0.8528,False,0,,1.8452,0.0001,eQTL
+ENSG00000232810,TNF,AMGC_ETfcNljIN20ph4W7AXTgMhPNP6U,PROTEIN_CODING,Secreted protein,Secreted protein,,Approved Drug,4,4,True,True,True,False,0.0048,-0.12,True,8,Toxic liver disease;chance of severe hypersensitivity;chance of severe hypersensitivity to carbamazepine treatment;hand-foot syndrome;insufficient data;neuropathy;regulation of gene expression;thrombocytopenia,0.6032,0.8361,seed
+ENSG00000157873,TNFRSF14,AMGC_VCJJTY0ru3Ifk4dkyZhJ5ik4sHY,PROTEIN_CODING,,,,,1,4,False,True,True,False,0.0032,-0.0039,False,0,,0.7823,0.0033,eQTL
+ENSG00000238164,TNFRSF14-AS1,AMGC_NUPNXOy56jfu9WjhwoxpCThAep9,NCRNA,,,,,0,0,False,False,False,,,,False,0,,,,eQTL
+ENSG00000186891,TNFRSF18,AMGC_8Nfk5Ho1MwQqiiBbmJAlJstxavP,PROTEIN_CODING,Membrane receptor,Membrane receptor,,Advanced Clinical,0,3,False,True,True,False,0.0,0.004,False,0,,1.5755,0.0,eQTL
+ENSG00000067182,TNFRSF1A,AMGC_ExPxzVBNaipR3AKa63FD5E44XNO,PROTEIN_CODING,Membrane receptor,Membrane receptor,,Phase 1 Clinical,2,4,False,True,True,False,0.0008,0.1133,True,7,decreased blood pressure;decreased pain;increased pain;inflammation;lupus-like syndrome;regulation of transcription factor activity;sarcoidosis,0.3775,0.9999,seed
+ENSG00000028137,TNFRSF1B,AMGC_CuU8Gk35Y9qbnxanRABdPVTah9u,PROTEIN_CODING,Membrane receptor,Membrane receptor,,,0,3,False,True,True,False,0.0008,-0.0192,False,0,,0.6244,0.1565,seed
+ENSG00000215788,TNFRSF25,AMGC_VdlyOIUrGNXPNHJch3lSudh7wbI,PROTEIN_CODING,,,,,0,4,False,True,True,False,0.0008,0.0363,False,0,,0.777,0.0,seed
+ENSG00000186827,TNFRSF4,AMGC_RxYcrrINtf5TQ1uuTUZcoJQdgNS,PROTEIN_CODING,Membrane receptor,Membrane receptor,,Advanced Clinical,0,2,False,True,False,False,0.0016,-0.0241,False,0,,1.0267,0.0,eQTL
+ENSG00000181634,TNFSF15,AMGC_Shkogb8lvSZjXB9DtzRzwS3qza2,PROTEIN_CODING,,,,,1,3,False,True,True,False,0.0008,0.0383,False,0,,0.874,0.0028,eQTL;seed
+ENSG00000130598,TNNI2,AMGC_8Ei7I4Nwsoqx1wNp8vpEV4iJ3Ja,PROTEIN_CODING,,,Advanced Clinical,,1,1,False,True,False,False,0.0,0.0827,False,0,,0.8262,0.0097,eQTL
+ENSG00000130595,TNNT3,AMGC_Uia96ZJgDJ23GqJPCs8AOdvFu9J,PROTEIN_CODING,,,Advanced Clinical,,0,0,False,True,False,False,0.0,0.1315,False,0,,0.8772,0.0,eQTL
+ENSG00000100284,TOM1,AMGC_GIBPyGOTq0Gz6KclejMtYZXItMm,PROTEIN_CODING,,,,,0,2,False,True,False,False,0.0159,-0.0686,False,0,,0.8122,0.0,eQTL
+ENSG00000231889,TRAF3IP2-AS1,AMGC_Lc73cdBKxO859Jcmmx9dW3aryfZ,NCRNA,,,,,0,0,False,False,False,,,,False,0,,,,eQTL
+ENSG00000009790,TRAF3IP3,AMGC_3WALQWPddzTpxuWweF4fkCjhqqU,PROTEIN_CODING,,,,,0,3,False,True,True,False,0.0008,0.0148,False,0,,0.9106,0.0,eQTL
+ENSG00000124731,TREM1,AMGC_Cv7naKiOWEwJZwsND5oybKbgMRY,PROTEIN_CODING,Membrane receptor,Membrane receptor,,,2,3,False,True,True,False,0.0008,0.0013,False,0,,1.083,0.0001,seed
+ENSG00000087077,TRIP6,AMGC_YVdRynWNe8mOYN5PIS5x16wDrR9,PROTEIN_CODING,,,,,0,1,False,True,False,False,0.0517,-0.2392,False,0,,0.8506,0.0,eQTL
+ENSG00000163467,TSACC,AMGC_8UdJ11wP7xOVBg6mmnGnXiL3Ggt,PROTEIN_CODING,,,,,0,0,False,False,False,False,0.0453,-0.2464,False,0,,1.1172,0.2756,eQTL
+ENSG00000170892,TSEN34,AMGC_ZAtxySocsxv2EmxJPLZ2YJY2uC3,PROTEIN_CODING,,,,,0,0,False,False,False,True,0.5366,-0.5273,False,0,,1.1568,0.0,eQTL
+ENSG00000182704,TSKU,AMGC_XTvbljnlocARTOVXasxXxceraUJ,PROTEIN_CODING,,,,,0,3,False,True,True,False,0.0024,-0.0327,False,0,,0.8175,0.4966,eQTL
+ENSG00000108219,TSPAN14,AMGC_Z5ARIsJYHHmNwlS4o3xsrR3ERnv,PROTEIN_CODING,,,,,0,3,False,True,True,False,0.0008,-0.0477,False,0,,0.6642,0.1163,eQTL
+ENSG00000178952,TUFM,AMGC_QyPJFSzKFw9iMia4uZSTjWARiLH,PROTEIN_CODING,Unclassified protein,Unclassified protein,,,1,0,False,True,False,False,0.2687,-0.3709,False,0,,0.7238,0.0016,eQTL
+ENSG00000105397,TYK2,AMGC_PSoczEAF56Lr0aoFO0UaBVXcISU,PROTEIN_CODING,Enzyme,Enzyme > Kinase > Protein Kinase > TK protein kinase group > Tyrosine protein kinase JakA family,Approved Drug,,4,1,True,True,False,False,0.0079,0.0747,False,0,,0.6105,0.0,seed
+ENSG00000182179,UBA7,AMGC_DTwpB2qPXFwTT6WL7iJsQiDD8YF,PROTEIN_CODING,Enzyme,Enzyme,,,1,0,False,True,False,False,0.0024,-0.097,False,0,,0.9295,0.0,eQTL
+ENSG00000072401,UBE2D1,AMGC_7hpU2YIuoIeYm9rt12QeiLiSuMt,PROTEIN_CODING,Enzyme,Enzyme > Transferase,,,1,0,False,True,False,False,0.0016,0.0222,False,0,,0.6395,0.6352,eQTL
+ENSG00000185651,UBE2L3,AMGC_XeQxDiQCAqR9bU3BSQOdqZPq7fb,PROTEIN_CODING,Enzyme,Enzyme > Transferase,,,2,0,False,True,False,True,0.9515,-1.2179,False,0,,0.2668,0.9991,eQTL
+ENSG00000173960,UBXN2A,AMGC_OtGwtahGzs0fGzWKTrNqgCuMqRu,PROTEIN_CODING,,,,,0,0,False,False,False,False,0.0008,0.1105,False,0,,1.3514,0.0,eQTL
+ENSG00000176125,UFSP1,AMGC_9CDLkj3oXT1P95hY8k08ZvrJ8eQ,PROTEIN_CODING,,,,,0,0,False,False,False,False,0.004,-0.0453,False,0,,,,eQTL
+ENSG00000184076,UQCR10,AMGC_O176vvESnv1d4riakfZGkl4yntA,PROTEIN_CODING,Enzyme,Enzyme,,,1,1,False,True,False,False,0.1991,-0.1867,False,0,,1.7436,0.0178,eQTL
+ENSG00000115464,USP34,AMGC_L6htNU0bV28lBAMs7vHz1VdEC6v,PROTEIN_CODING,,,,,1,0,False,True,False,False,0.0302,-0.1206,False,0,,0.1856,1.0,eQTL
+ENSG00000055483,USP36,AMGC_F7bOYyFdim9DnQwjJ76B5wPPKAl,PROTEIN_CODING,Enzyme,Enzyme > Hydrolase,,,1,0,False,True,False,True,0.9944,-1.142,False,0,,0.6573,0.0,eQTL
+ENSG00000117597,UTP25,AMGC_Z32hVfLFOOnUeIB7WMLJgmZLqj8,PROTEIN_CODING,,,,,0,0,False,False,False,True,0.876,-0.7029,False,0,,0.8018,0.0,eQTL
+ENSG00000111424,VDR,AMGC_Uit0eU75ja3R5L3EkLKoYGyyMLU,PROTEIN_CODING,Transcription factor,Transcription factor > Nuclear receptor > Nuclear hormone receptor subfamily 1 > Nuclear hormone receptor subfamily 1 group I > Nuclear hormone receptor subfamily 1 group I member 1,Approved Drug,,4,0,True,True,False,False,0.0016,-0.0577,True,2,anemia;regulation of transcription factor activity,0.7017,0.0157,eQTL
+ENSG00000173511,VEGFB,AMGC_SruwGEhzJw05usp47MWcaqLzBmV,PROTEIN_CODING,Secreted protein,Secreted protein,,,0,3,False,True,True,False,0.0079,-0.1108,True,1,dermatologic toxicity,1.4989,0.0,eQTL
+ENSG00000179403,VWA1,AMGC_2TnZD1eskJIpaQ598AcaKZLmOTj,PROTEIN_CODING,,,,,0,3,False,True,True,False,0.0111,-0.0774,False,0,,1.3028,0.0003,eQTL
+ENSG00000179698,WDR97,AMGC_MScxPvM2NjIGYge5Mz9Eepadvaa,PROTEIN_CODING,,,,,0,0,False,False,False,False,0.0,0.2098,False,0,,1.9863,0.0,eQTL
+ENSG00000109046,WSB1,AMGC_Nwa3C1VozzuWEArqjq6QFj7xp9K,PROTEIN_CODING,,,,,0,0,False,False,False,False,0.0175,-0.0432,False,0,,0.6485,0.0219,eQTL
+ENSG00000127337,YEATS4,AMGC_B20IVJdO7z3tNgYa8RsououL7XZ,PROTEIN_CODING,Epigenetic regulator,Epigenetic regulator > Reader > YEATS domain,,,1,0,False,True,False,True,0.9253,-0.8541,False,0,,0.846,0.0015,eQTL
+ENSG00000198492,YTHDF2,AMGC_4qeGzgnfYbAQq2S8Te9bDUZX8C4,PROTEIN_CODING,Unclassified protein,Unclassified protein,,,2,0,False,True,False,False,0.279,-0.3424,False,0,,0.1248,1.0,eQTL
+ENSG00000177311,ZBTB38,AMGC_PYcYyuXDWyNwePHkyZjZ8BjdJkf,PROTEIN_CODING,,,,,0,0,False,False,False,False,0.0095,-0.0005,False,0,,0.3783,1.0,eQTL
+ENSG00000130584,ZBTB46,AMGC_ALAdOVqN7gPiW4DhZUVvUI6wRtN,PROTEIN_CODING,,,,,0,0,False,False,False,False,0.0,0.0368,False,0,,0.3274,1.0,eQTL
+ENSG00000188818,ZDHHC11,AMGC_UqGQGXZVlJHouKgFfl8XYORSQ7O,PROTEIN_CODING,,,,,0,1,False,True,False,False,0.094,-0.2166,False,0,,1.1037,0.0,eQTL
+ENSG00000136247,ZDHHC4,AMGC_78w8uJORnydFwSA9AxFebWp54Pj,PROTEIN_CODING,,,,,0,3,False,True,True,False,0.0008,0.0157,False,0,,1.4796,0.0,eQTL
+ENSG00000185650,ZFP36L1,AMGC_MQKqVADnAk7d99ikazunkwMll0E,PROTEIN_CODING,,,,,0,0,False,False,False,False,0.2353,-0.276,False,0,,0.5477,0.941,eQTL
+ENSG00000184939,ZFP90,AMGC_HCVLswW1YguX18nfz3fWuW8M0ky,PROTEIN_CODING,,,,,0,0,False,False,False,False,0.0,0.0276,False,0,,0.819,0.0,eQTL
+ENSG00000220201,ZGLP1,AMGC_Zh3QDB8qEHEb3CBfbSVaKYp3430,PROTEIN_CODING,,,,,0,0,False,False,False,False,0.0016,0.0001,False,0,,0.8523,0.0289,eQTL
+ENSG00000100319,ZMAT5,AMGC_1WWF1tgSqHM7wl9ik5JNsgbmZAP,PROTEIN_CODING,,,,,1,0,False,True,False,True,0.9809,-0.9847,False,0,,1.1635,0.0,eQTL
+ENSG00000108175,ZMIZ1,AMGC_6SPoMeVRrPURXNVVdw07VEPvPhs,PROTEIN_CODING,,,,,0,0,False,False,False,False,0.0652,-0.1972,False,0,,0.2238,1.0,eQTL
+ENSG00000138311,ZNF365,AMGC_a09sWThVIcGE5avuygpuiH31UEK,PROTEIN_CODING,,,,,0,0,False,False,False,False,0.0025,0.07,False,0,,0.8975,0.0,eQTL
+ENSG00000233527,ZNF529-AS1,AMGC_COP7uqbUGDMksmqM3uuKjSuWObl,NCRNA,,,,,0,0,False,False,False,,,,False,0,,,,eQTL
+ENSG00000198453,ZNF568,AMGC_ROFPj1GFn1vVlWJm0wtToFqr16j,PROTEIN_CODING,,,,,0,0,False,False,False,False,0.0024,0.0508,True,1,nausea and vomiting,1.0048,0.0057,eQTL
+ENSG00000124203,ZNF831,AMGC_EDVCs4Bw6KM6m0QfamR6waz49L5,PROTEIN_CODING,,,,,1,0,False,True,False,False,0.0008,0.0065,False,0,,0.7653,0.0,eQTL
+ENSG00000172785,ZNG1A,AMGC_RjrEnKRybgEmtdQzYBowiCdB1vy,PROTEIN_CODING,,,,,0,1,False,True,False,False,0.0265,-0.2023,False,0,,0.379,1.0,eQTL
+ENSG00000186075,ZPBP2,AMGC_4ZeoItPsibhcmfRXwlDUQ8sE0zh,PROTEIN_CODING,,,,,0,3,False,True,True,False,0.0328,-0.1771,False,0,,1.2058,0.0,eQTL
