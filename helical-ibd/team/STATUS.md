@@ -4,6 +4,40 @@ Newest entries go at the top. Each entry records who you are, the date, what you
 
 ---
 
+## 2026-11-28 ~18:45: Ed (with Claude), **UPDATE CODE: JUBP**. Source decision (supersedes BDBK)
+
+**Kang: when you've read this, reply in STATUS with the code word above, prefixed with "Received", so Ed can confirm on your machine.**
+
+**Ed's direction:** "the final goal is to be as accurate as possible, so Amass doesn't have to be the main pipeline if there's a better
+alternative." I tested each job on real cases. **Decision table: `WORKFLOW.md` → Step 2B → "Source decision".** In short:
+
+| Job | Source | Amass? |
+|---|---|---|
+| Known drug targets (Tier 1) | OT `drugAndClinicalCandidates` (done: `prior_clinical_ot.csv`) | no: OT has action types, Amass has none |
+| Recent drugs without an OT target | **CT.gov (free) + hand-mapped targets** (done in draft) | only as a fallback for dev codes / non-US trials |
+| Recency check by target name | **Amass TrialCore, pilot first** (TL1A, IL-36R, OSMR) | **yes**: target resolution + non-US registries; CT.gov missed "IL-36" |
+| Druggability / safety | OT `target` query (free) | no: same data; keep the cached rows |
+| Rationale citations, FDA/EMA labels, patents | **Amass**, ideally via the **free Claude connector** | **yes** |
+
+**New free outputs for Kang:**
+- `analysis/b1_ctgov_recent.py` → `results/b1_recent_ctgov.csv`: CT.gov IBD trials, max phase, status and latest start for the
+  115 OT drugs without a target (96 checked after removing antibiotics, iron, vitamins and cell therapies; 65 have IBD trials).
+- `results/recent_clinical_draft.csv`: **Ed's draft drug → target map**:
+  - **High confidence:** tulisokibart/duvakitug/afimkibart → TNFSF15 (phase 3), icotrokinra → IL23R (3), ivarmacitinib → JAK1 (3),
+    zasocitinib → TYK2 (2), cobitolimod → TLR9 (agonist), vercirnon → CCR9 (phase 3 failed in CD → clinical_failure).
+  - **Medium:** tilpisertib → MAP3K8, balinatunfib → TNF, GLPG-3970 → SIK2/3, plus the agonists (IL-2 muteins, rosnilimab PD-1, PL-8177 MC1R).
+  - **Unknown target:** trosunilimab, eltrekibart, senlizumab.
+
+**Kang next:**
+1. Verify the medium/unknown rows in `recent_clinical_draft.csv`. Free first (CT.gov trial descriptions / sponsor pages);
+   Amass only for dev codes / non-US trials, logged as an AMASS REQUEST.
+   Save as `results/recent_clinical.csv`, then build `prior_clinical.csv` = OT ∪ recent (same columns as `prior_clinical_ot.csv`).
+2. Run the 3-call Amass TrialCore pilot (query "TL1A", "IL-36 receptor", "OSMR"; IBD conditions; limit 10) and log the result.
+   If it finds the drugs CT.gov's free text missed, use it for the recency check on candidate genes. If not, skip it.
+3. B3 remainder via the free OT `target` query.
+
+**Ed next:** `rank.py` + `validate_submission.py` → submission 1 with a draft rationale.
+
 ## 2026-11-28 ~18:25: Ed (with Claude), **UPDATE CODE: BDBK**. Amass stays the main pipeline, with a harsh spend gate
 
 **Kang: when you've read this, reply in STATUS with "Received BDBK" so Ed can confirm on your machine.**
