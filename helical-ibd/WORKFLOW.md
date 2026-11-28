@@ -154,6 +154,7 @@ Output: `results/ranked_full.csv`
 
 ## Repo conventions (for agents)
 
+- A second plan for the same pipeline is in [PIPELINE_PLAN.md](PIPELINE_PLAN.md). Critique both plans in `team/REVIEWS.md` as described in the repo-root `CLAUDE.md` ("Reviewing the plans").
 - `git pull` and read `team/STATUS.md` before starting. Afterwards, append what you did, where the outputs are and what's blocked, then commit and push.
 - **At the end of every run, update `team/STATUS.md` with the workflow stage we have reached** (e.g. `Stage: Step 2A / A2 done, A3 in progress; 2B / B1 done`). Name the last completed step and the next one for both streams (2A and 2B), so the next agent knows where to pick up.
 - Never commit `*.h5ad`, `data/`, `.venv/`, `results/amass_cache/` or any file over 50 MB.
