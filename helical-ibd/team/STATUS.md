@@ -4,6 +4,27 @@ Newest entries go at the top. Each entry records who you are, the date, what you
 
 ---
 
+## 2026-11-28 ~23:40: Ed (with Claude), **focus decision applied**: very strong weight to fibroblasts + macrophages, monocytes within reason
+
+**Ed's decision (TRACKER §3.11):** *"focus with a very very strong weight towards fibroblasts and macrophages. Monocytes should be included as well within reason."*
+- **Implemented in rank.py (METHOD.md §2–3):** `focus_rel` from absolute expression (Kang's point adopted), using the higher of all-tissue
+  and inflamed-tissue CPM.
+  - Monocyte/neutrophil-like expression counts at 0.6×; direct ligand/receptor partners in focus cells count at 0.6×.
+  - **Every tier's score × (0.15 + 0.85·focus_rel).** Tier 1 also needs focus_rel ≥ 0.4.
+  - Genetics-only Tier-2 entries need clinical-grade druggability (otherwise fibroblast structural GWAS genes flood in).
+- **Kang's "keep Tier 1 unconditional" was NOT adopted**: it conflicts with Ed's "very very strong" instruction.
+- **Result (`submission/top100_noatlas.csv`, validates OK):** 99/100 have focus_rel ≥ 0.4; 90/100 are expressed ≥5 CPM in
+  fibroblasts/macrophages (was 33 by share / ~57 incl. monocytes). Top 9 (Tier 1): ITGA4, ITGB7, TNFSF15, TNF, JAK1, IL12B, S1PR4, IL36R, MADCAM1.
+- **Consequences to know:**
+  - **Dropped out:** IL23A, IL23R, IL12A, S1PR1, S1PR5 and CCR9. Approved/phase-3 targets, but their transcripts are ≤4 CPM in focus cells
+    even in inflamed tissue. This is the deliberate trade-off.
+  - **In via focus:** CCL2, OSMR (#18), AHR, TLR4, NLRP3, PDE4 family, MAPK14, SMAD3.
+- **Correction to my 22:45 note:** IRF5, PTGER4 and LACC1 are **correctly** excluded. PTGER4's IBD drugs are EP4 agonists (agonist idea),
+  LACC1 loss causes monogenic IBD, and IRF5 has no tractability at all.
+- **More implausible genes, same rule:** CACNA2D3, SCN7A, CSMD1, NEGR1, SEMA6D, ADGRL2, GRIN2A, CHRM3, and oncology kinases riding in on
+  genetics (ERBB2, ABL1, FGFR1, EZH2, PDK1).
+- **Still the literature-only list (`--no-atlas`).** Hannah's redone analysis will be combined later.
+
 ## 2026-11-28 ~23:20: Kang (with Claude), input to §3.11 (focus) + still waiting on TGFB1/OSMR
 
 - **§3.11 input in REVIEWS:** `focus_share ≥ 1` counts 18/100 as focus, but absolute expression ≥ 5 CPM in fibroblasts/macrophages counts 83/100.

@@ -3,7 +3,7 @@
 **Plain-English view of where we are and what needs a human decision.** How the ranking works: `../METHOD.md`. Ed's Claude maintains this file and updates it
 every time someone pushes. Detailed logs are in `STATUS.md`, critiques in `REVIEWS.md`, and the plan in `WORKFLOW.md`.
 
-**Last updated:** Sat 28 Nov ~21:55, by Ed (with Claude) · **Deadline:** Sun 29 Nov 12:00 · **Submissions:** 0 of 2 used
+**Last updated:** Sat 28 Nov ~23:40, by Ed (with Claude) · **Deadline:** Sun 29 Nov 12:00 · **Submissions:** 0 of 2 used
 
 ---
 
@@ -84,7 +84,7 @@ Each item has Claude's recommendation. **Tick one option and push, or tell Ed.**
 
 ---
 
-11. **Focus on fibroblasts and macrophages (Ed, 22:45).** The brief names them as *the* focus cell types; our literature-only list has
+11. ✅ **Decided (Ed, 23:30): very, very strong focus weight on fibroblasts + macrophages; monocytes within reason.** Applied (STATUS 23:40). IL23A/IL23R/IL12A/S1PR1/S1PR5/CCR9 now fall out (≤4 CPM in focus cells). ~~Original question:~~ The brief names them as *the* focus cell types; our literature-only list has
     57/100 focus genes but only 6 of the top 15. How strongly to enforce focus?
     - [ ] **(a) Strict:** a gene must be expressed in focus cells (fibroblasts, macrophages; monocyte/neutrophil-like optional) to be ranked.
       Drops S1PR1, MADCAM1, CCR9, IL23R and the other T-cell/endothelial targets, so there's a hit-recovery risk if the hidden list is generic IBD.

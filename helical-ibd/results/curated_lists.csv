@@ -36,6 +36,19 @@ ENSG00000166446,CDYL2,implausible,"Heart channel / cancer enzyme / neuronal gene
 ENSG00000160691,SHC1,implausible,"Heart channel / cancer enzyme / neuronal gene; IBD signal is genetic only (Ed decision, submission 1)"
 ENSG00000152128,TMEM163,implausible,"Heart channel / cancer enzyme / neuronal gene; IBD signal is genetic only (Ed decision, submission 1)"
 ENSG00000113742,CPEB4,implausible,"Heart channel / cancer enzyme / neuronal gene; IBD signal is genetic only (Ed decision, submission 1)"
+ENSG00000157445,CACNA2D3,implausible,"Heart channel / cancer enzyme / neuronal gene; IBD signal is genetic only (Ed decision, submission 1)"
+ENSG00000136546,SCN7A,implausible,"Heart channel / cancer enzyme / neuronal gene; IBD signal is genetic only (Ed decision, submission 1)"
+ENSG00000183117,CSMD1,implausible,"Heart channel / cancer enzyme / neuronal gene; IBD signal is genetic only (Ed decision, submission 1)"
+ENSG00000172260,NEGR1,implausible,"Heart channel / cancer enzyme / neuronal gene; IBD signal is genetic only (Ed decision, submission 1)"
+ENSG00000137872,SEMA6D,implausible,"Heart channel / cancer enzyme / neuronal gene; IBD signal is genetic only (Ed decision, submission 1)"
+ENSG00000117114,ADGRL2,implausible,"Heart channel / cancer enzyme / neuronal gene; IBD signal is genetic only (Ed decision, submission 1)"
+ENSG00000183454,GRIN2A,implausible,"Heart channel / cancer enzyme / neuronal gene; IBD signal is genetic only (Ed decision, submission 1)"
+ENSG00000133019,CHRM3,implausible,"Heart channel / cancer enzyme / neuronal gene; IBD signal is genetic only (Ed decision, submission 1)"
+ENSG00000141736,ERBB2,implausible,"Heart channel / cancer enzyme / neuronal gene; IBD signal is genetic only (Ed decision, submission 1)"
+ENSG00000097007,ABL1,implausible,"Heart channel / cancer enzyme / neuronal gene; IBD signal is genetic only (Ed decision, submission 1)"
+ENSG00000077782,FGFR1,implausible,"Heart channel / cancer enzyme / neuronal gene; IBD signal is genetic only (Ed decision, submission 1)"
+ENSG00000106462,EZH2,implausible,"Heart channel / cancer enzyme / neuronal gene; IBD signal is genetic only (Ed decision, submission 1)"
+ENSG00000152256,PDK1,implausible,"Heart channel / cancer enzyme / neuronal gene; IBD signal is genetic only (Ed decision, submission 1)"
 ENSG00000150093,ITGB1,not_tier1,Natalizumab's real target is alpha4 (ITGA4)
 ENSG00000197561,ELANE,not_tier1,Sivelestat is a sepsis/ARDS drug; IBD trial unverified
 ENSG00000196083,IL1RAP,not_tier1,Spesolimab binds IL36R; IL1RAP is a ChEMBL complex-mapping artefact (precedent: ITGB1)

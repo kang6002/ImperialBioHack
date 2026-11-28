@@ -70,7 +70,10 @@ CLINICAL_FAILURE = {
 IMPLAUSIBLE = {g: "Heart channel / cancer enzyme / neuronal gene; IBD signal is genetic only (Ed decision, submission 1)"
                for g in ["DNMT3A", "KCNH8", "CACNA1C", "MYL2", "ESR1", "NRXN1", "GABRA2",
                          # same rule, applied by precedent (Kang 20:55): genetics-led, no plausible IBD drug
-                         "GRIA4", "CDYL2", "SHC1", "TMEM163", "CPEB4"]}
+                         "GRIA4", "CDYL2", "SHC1", "TMEM163", "CPEB4",
+                         # same rule (focus weighting, 23:30): neuronal/structural GWAS genes expressed in fibroblasts
+                         "CACNA2D3", "SCN7A", "CSMD1", "NEGR1", "SEMA6D", "ADGRL2",
+                         "GRIN2A", "CHRM3", "ERBB2", "ABL1", "FGFR1", "EZH2", "PDK1"]}
 
 # Ed's decision: Tier-1 status rests on a drug whose real target is another gene -> rank in Tier 2.
 NOT_TIER1 = {"ITGB1": "Natalizumab's real target is alpha4 (ITGA4)", "ELANE": "Sivelestat is a sepsis/ARDS drug; IBD trial unverified",

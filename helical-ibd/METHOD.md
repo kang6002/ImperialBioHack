@@ -2,7 +2,7 @@
 
 **This file describes what the code actually does today.** `WORKFLOW.md` is the plan and history; where the two differ, **this file and
 the code win**. Whoever changes a rule in the code updates this file in the same commit.
-Last updated: Sat 28 Nov ~21:55 (Ed + Claude). Check code: **EQZT**.
+Last updated: Sat 28 Nov ~23:40 (Ed + Claude): focus weighting added; current list is literature-only (`--no-atlas`). Check code: **EQZT**.
 
 ## 1. Pipeline (run in this order; every table is joined on Ensembl ID, never on symbol)
 
@@ -34,6 +34,13 @@ Last updated: Sat 28 Nov ~21:55 (Ed + Claude). Check code: **EQZT**.
   + 0.25 x replication (half credit if one cohort couldn't test the gene). Exploratory labels are not used. (Sat ~21:55, Kang review)
 - **marker_score:** clip(log2FC/3) × relative detection specificity × that label's expansion in inflamed tissue (focus labels only).
 - **data_support:** max(de_score, 0.8·marker_score, ko_score, axis_score). **ko_score and axis_score are not built yet, so they're 0 today.**
+- **focus_rel (Ed, 23:30: "very very strong weight towards fibroblasts and macrophages; monocytes within reason"):** from `results/celltype_cpm.csv`
+  (`analysis/celltype_expression.py`, raw atlas counts, not Hannah's DE). Uses **absolute expression** (Kang 23:20), max of all-tissue and
+  inflamed-tissue CPM:
+  - `rel_fm` = e(max CPM in Fibroblasts/Macrophages) × (0.85 + 0.15·specificity), where e(cpm) = clip(log10(cpm+1)/2): 10 CPM → 0.52, 100 → 1;
+  - `rel_mono` = 0.6 × e(monocyte/neutrophil-like CPM);
+  - `rel_pair` = 0.6 × the best `rel_fm` of a curated direct ligand/receptor partner (`PARTNERS` in rank.py), e.g. MADCAM1 ← ITGA4 on macrophages;
+  - **focus_rel** = max of the three. **focus_mult = 0.15 + 0.85·focus_rel multiplies every tier's score.**
 - **drug_score:** 1.0 approved drug or IBD stage ≥4 · 0.8 clinical-stage tractability or IBD stage ≥2 · 0.3 predicted only · 0.2 unknown · 0.
 
 ## 3. Eligibility, tiers and order
@@ -49,9 +56,9 @@ Last updated: Sat 28 Nov ~21:55 (Ed + Claude). Check code: **EQZT**.
 
 | Tier | Rule | Score inside the tier |
 |---|---|---|
-| **1** (≤35) | stage ≥3, **or** stage ≥2.5 with IBD biology (genetics ≥0.3, data ≥0.3, or a CT.gov-verified recent programme); corroborated (OT clinical >0, ≥2 specific drugs, or recent); **not** clinical_failure / broad_mechanism / lof_risk / not_tier1 | 0.40·stage + 0.20·genetics(pct-rank) + 0.20·data + 0.20·OT overall |
-| **2** (up to rank 75) | genetics ≥0.5 or stage ≥2; drug_score ≥0.3 | (0.30·genetics + 0.25·OT + 0.20·data + 0.25·drug) × penalty |
-| **3** (rest) | data_support ≥0.3; drug_score ≥0.8 | (0.60·data + 0.20·drug + 0.20·OT) × penalty |
+| **1** (≤35) | **focus_rel ≥ 0.4**; stage ≥3, **or** stage ≥2.5 with IBD biology (genetics ≥0.3, data ≥0.3, or a CT.gov-verified recent programme); corroborated (OT clinical >0, ≥2 specific drugs, or recent); **not** clinical_failure / broad_mechanism / lof_risk / not_tier1 | (0.40·stage + 0.20·genetics(pct-rank) + 0.20·data + 0.20·OT overall) × focus_mult |
+| **2** (up to rank 75) | stage ≥2 with drug_score ≥0.3; **or** (genetics ≥0.5, or OT ≥0.2 with rel_fm ≥0.5) with **drug_score ≥0.8** | (0.30·genetics + 0.25·OT + 0.20·data + 0.25·drug) × penalty × focus_mult |
+| **3** (rest) | data_support ≥0.3; drug_score ≥0.8 | (0.60·data + 0.20·drug + 0.20·OT) × penalty × focus_mult |
 
 **Penalties (multiplied together):**
 - essential ≥50% of lines ×0.5;

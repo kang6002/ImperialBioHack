@@ -85,6 +85,47 @@ def marker_score(s2e):
     return m.set_index("ensembl_id")[["marker_score", "label"]].rename(columns={"label": "marker_label"})
 
 
+# Direct ligand <-> receptor / adhesion partners for partner rescue (curated, both directions).
+PARTNERS = [("IL23A", "IL12B"), ("IL12A", "IL12B"), ("TNF", "TNFRSF1A"), ("TNF", "TNFRSF1B"), ("IL23A", "IL23R"), ("IL12B", "IL23R"), ("IL12B", "IL12RB1"),
+            ("IL12A", "IL12RB2"), ("IL23A", "IL12RB1"), ("ITGA4", "MADCAM1"), ("ITGB7", "MADCAM1"), ("ITGA4", "VCAM1"),
+            ("TNFSF15", "TNFRSF25"), ("OSM", "OSMR"), ("OSM", "IL6ST"), ("IL6", "IL6R"), ("IL6", "IL6ST"), ("IL1B", "IL1R1"),
+            ("IL1A", "IL1R1"), ("CCL2", "CCR2"), ("CXCL8", "CXCR1"), ("CXCL8", "CXCR2"), ("CCL25", "CCR9"), ("IL36G", "IL36R"),
+            ("IL7", "IL7R"), ("CD40LG", "CD40"), ("TNFSF4", "TNFRSF4"), ("IL21", "IL21R"), ("IL18", "IL18R1"), ("IL18", "IL18RAP"),
+            ("IL33", "IL1RL1"), ("EREG", "EGFR"), ("AREG", "EGFR"), ("TNFSF11", "TNFRSF11A"), ("CD80", "CD28"), ("CD86", "CD28"),
+            ("IFNG", "IFNGR1"), ("IFNG", "IFNGR2"), ("ALCAM", "CD6"), ("ICAM1", "ITGAL"), ("CCL3", "CCR1"), ("CCL3", "CCR5"),
+            ("CCL4", "CCR5"), ("IL2", "IL2RA"), ("TGFB1", "TGFBR1"), ("PLAU", "PLAUR"), ("CD200", "CD200R1")]
+
+
+def focus_relevance(p):
+    """Ed (22:55): very strong weight towards fibroblasts and macrophages; monocyte/neutrophil-like included within reason.
+    Based on ABSOLUTE expression (Kang 23:20: share-based labels mislabel JAK1/TNF/TNFRSF1A), specificity only a tiebreak.
+      rel_fm   = e(max CPM in Fibroblasts, Macrophages) x (0.85 + 0.15 x specificity)     e(cpm) = clip(log10(cpm+1)/2): 10->0.52, 100->1
+      rel_mono = 0.6 x e(CPM in monocyte/neutrophil-like labels)
+      rel_pair = 0.6 x best rel_fm of a direct ligand/receptor partner (e.g. MADCAM1 <- ITGA4 on macrophages)
+      focus_rel = max of the three."""
+    c = pd.read_csv(RES / "celltype_cpm.csv").drop_duplicates("ensembl_id").set_index("ensembl_id")
+    other = ["Enterocyte", "Stem cell", "Secretory", "Plasma B cell", "B cell", "T cell", "Myeloid_other", "Mesenchymal_other"]
+    # disease context: the higher of all-tissue and inflamed-tissue expression (IL12B: 3.4 -> 6.4 CPM in inflamed macrophages)
+    fm = c[["Fibroblasts", "Macrophages", "Fibroblasts_inflamed", "Macrophages_inflamed"]].max(axis=1)
+    e = lambda x: np.clip(np.log10(x + 1) / 2, 0, 1)  # noqa: E731
+    spec = ((fm + 1) / (c[other].max(axis=1) + 1)).clip(0, 1)
+    rel_fm = (e(fm) * (0.85 + 0.15 * spec)).reindex(p.index).fillna(0)
+    rel_mono = (0.6 * e(c["Neutrophil_like"])).reindex(p.index).fillna(0)
+    sym2e = {s_: e_ for e_, s_ in p.hgnc_symbol.dropna().items()}
+    rel_pair = pd.Series(0.0, index=p.index)
+    for a_, b_ in PARTNERS:
+        if a_ in sym2e and b_ in sym2e:
+            ea, eb = sym2e[a_], sym2e[b_]
+            rel_pair[ea] = max(rel_pair[ea], 0.6 * rel_fm[eb])
+            rel_pair[eb] = max(rel_pair[eb], 0.6 * rel_fm[ea])
+    out = pd.DataFrame({"focus_rel_fm": rel_fm, "focus_rel_mono": rel_mono, "focus_rel_pair": rel_pair})
+    out["focus_rel"] = out.max(axis=1)
+    out["focus_cpm_fib"] = c["Fibroblasts"].reindex(p.index)
+    out["focus_cpm_mac"] = c["Macrophages"].reindex(p.index)
+    out["focus_cpm_mono"] = c["Neutrophil_like"].reindex(p.index)
+    return out
+
+
 def optional(name):
     f = RES / name
     if f.exists():
@@ -142,6 +183,8 @@ def main():
          p.drug_gene_type.isna()],
         [1.0, 0.8, 0.3, 0.2], 0.0)
     p["data_support"] = np.maximum.reduce([p.de_score, 0.8 * p.marker_score, p.ko_score.clip(0, 1), p.axis_score.clip(0, 1)])
+    p = p.join(focus_relevance(p))
+    p["focus_mult"] = 0.15 + 0.85 * p.focus_rel  # very strong: a non-focus gene keeps only 15% of its score
 
     ess = p.drug_frac_dependent_lines.fillna(0)
     # core respiration / housekeeping metabolism: rises with immune activation, "druggable" only via unrelated drugs
@@ -169,14 +212,18 @@ def main():
     # phase 3+ is enough; phase 2/3 also needs IBD biology (genetics, our data, or a CT.gov-verified recent programme)
     bio = (p.genetics_score >= 0.3) | (p.data_support >= 0.3) | recent
     t1 = base_ok & ((p.stage >= 3) | ((p.stage >= 2.5) & bio)) & corroborated & ~p.clinical_failure & ~p.broad_mechanism & ~p.lof_risk & ~p.not_tier1
-    t2 = base_ok & ~t1 & ((p.genetics_score >= 0.5) | (p.stage >= 2)) & (p.drug_score >= 0.3)
+    t1 &= p.focus_rel >= 0.4  # Ed: Tier 1 must act in/on focus cells (own expression or a focus-cell partner)
+    # focus-cell IBD genes (IRF5, PTGER4, LACC1, CCL2...) also enter Tier 2 on OT evidence
+    # genetics-only / OT-only entries need clinical-grade tractability (fibroblasts express many structural genes with GWAS hits)
+    t2 = base_ok & ~t1 & (((p.stage >= 2) & (p.drug_score >= 0.3)) |
+                          (((p.genetics_score >= 0.5) | ((p.ot_overall >= 0.2) & (p.focus_rel_fm >= 0.5))) & (p.drug_score >= 0.8)))
     # Tier 3 needs clinical-grade tractability (Kang review: predictive-only genes were filling Tier 3)
     t3 = base_ok & ~t1 & ~t2 & (p.data_support >= 0.3) & (p.drug_score >= 0.8)
 
     g, ot, ds, dr, st = rnorm(p.genetics_score), p.ot_overall, p.data_support, p.drug_score, p.stage / 4
-    p["score_t1"] = 0.40 * st + 0.20 * g + 0.20 * ds + 0.20 * ot
-    p["score_t2"] = (0.30 * g + 0.25 * ot + 0.20 * ds + 0.25 * dr) * pen
-    p["score_t3"] = (0.60 * ds + 0.20 * dr + 0.20 * ot) * pen
+    p["score_t1"] = (0.40 * st + 0.20 * g + 0.20 * ds + 0.20 * ot) * p.focus_mult
+    p["score_t2"] = (0.30 * g + 0.25 * ot + 0.20 * ds + 0.25 * dr) * pen * p.focus_mult
+    p["score_t3"] = (0.60 * ds + 0.20 * dr + 0.20 * ot) * pen * p.focus_mult
     p["tier"] = np.select([t1, t2, t3], [1, 2, 3], 0)
     p["score"] = np.select([t1, t2, t3], [p.score_t1, p.score_t2, p.score_t3], 0.0)
     elig = p[p.tier > 0].sort_values(["tier", "score"], ascending=[True, False]).copy()
@@ -204,7 +251,8 @@ def main():
     elig["in_top100"] = elig.index.isin(picked)
     order = {e: i + 1 for i, e in enumerate(picked)}
     elig["rank"] = elig.index.map(order)
-    cols = ["rank", "hgnc_symbol", "tier", "score", "stage", "genetics_score", "ot_overall", "ot_clinical", "data_support",
+    cols = ["rank", "hgnc_symbol", "tier", "score", "focus_rel", "focus_rel_fm", "focus_rel_mono", "focus_rel_pair",
+            "focus_cpm_fib", "focus_cpm_mac", "focus_cpm_mono", "stage", "genetics_score", "ot_overall", "ot_clinical", "data_support",
             "de_score", "de_best_label", "de_log2FC", "de_replicated", "marker_score", "marker_label", "ko_score", "axis_score",
             "drug_score", "penalty", "lof_risk", "clinical_failure", "broad_mechanism", "pathways", "clinical_drugs", "clinot_drugs"]
     full = elig.reset_index()[["ensembl_id"] + cols].sort_values(["rank", "tier", "score"], ascending=[True, True, False],
