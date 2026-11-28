@@ -102,7 +102,7 @@ Genetic support roughly doubles clinical success rates, so it weighs heavily.
 
 **Example: TL1A (TNFSF15).**
 - Top Crohn's GWAS locus.
-- Produced by inflammatory macrophages and fibroblasts, and up in inflamed CD163-hi macrophages (log2FC +0.70, padj 3×10⁻⁴).
+- Produced by inflammatory macrophages and fibroblasts, and modestly up in inflamed CD163-hi macrophages (log2FC +0.48, padj 0.012; not replicated in both cohorts, so state it as modest).
 - Its receptor DR3 drives Th1/Th17 responses and fibroblast activation.
 - ⏳ knockout effect.
 - Three anti-TL1A antibodies are in phase 3.
@@ -123,4 +123,4 @@ TL1A shows the convergence we rank on, and it's a target pharma has already bet 
 | 4 | **NOD2 decision**: remove, or keep with the RIPK2 framing | Consistency with "avoided genes" | Ed | 1 min |
 | 5 | **Combine rule:** literature tiers as backbone; data + model reorder within tiers and replace the weak tail | Coherent single list | Ed | 20 min |
 | 6 | Circuit-class labels per gene (recruitment / effector / responder / hub / cross-talk) | Functional coverage + rationale | Ed | 15 min |
-| 7 | Verify TL1A facts (deal values, TNFSF15 DE numbers in the current DE files) | No wrong numbers in front of judges | Kang (Amass connector) | 10 min |
+| 7 | Verify TL1A facts: the deal values. **DE checked 01:50: +0.48, padj 0.012, NOT replicated** (the older +0.70/3e-4 is superseded). The weaker DE argues for TL1A on genetics + clinical + cell type, not DE | No wrong numbers in front of judges | Kang (Amass connector) | 10 min |
