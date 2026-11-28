@@ -2,6 +2,17 @@
 
 For the [combined list](top100_combined.csv), not the literature-only list. These are team notes, not the half-page submission text.
 
+## Is the list ready?
+
+**Yes for submission 1, once Ed has done his sanity check.** What has been checked on the exact upload file:
+
+- **Format:** 100 rows, ranks 1–100, unique current protein-coding gene symbols.
+- **Reproducible:** rebuilding from the committed inputs gives the same file; 5 of 5 regression tests pass.
+- **Composition:** 10 clinical, 80 genetics-led, 10 atlas-and-model-led; at most 10 genes per pathway group.
+- **Exclusions:** no avoid-list, failed-trial, wrong-direction or broad-mechanism genes (NOD2, S1PR1, CXCL10 and CD52 are out).
+
+**What is not established:** the hidden score. Our comparisons use Open Targets, which is also an input. The atlas-led genes are hypotheses about where a target is active, not evidence that blocking it helps. The list has not been uploaded.
+
 ## The biological idea
 
 A gene that rises in an inflamed biopsy might **cause damage, protect against it, or simply mark the cells that have arrived**. Differential expression (DE) alone cannot tell those apart. We ask two different questions: *What human evidence suggests that changing this target could help?* And *where in the inflamed gut might it act?*
@@ -22,7 +33,7 @@ The clinical/genetic evidence comes chiefly from Open Targets, IBDverse eQTLs an
 
 **TL1A (TNFSF15), #4 — why not just rank by DE?** TL1A is a cytokine that signals through DR3. It has strong human IBD genetics (0.994 on our 0–1 evidence scale). In our atlas it is expressed in inflamed fibroblasts, but its modest rise in CD163-high macrophages (log₂ fold change +0.48) did **not** replicate. The strongest argument for blockade comes instead from people: in the [randomised phase 2 tulisokibart trial](https://pubmed.ncbi.nlm.nih.gov/39321363/), week-12 remission was 26% versus 1% with placebo in the primary cohort of 135 patients with ulcerative colitis. That supports the direction of intervention in UC; it is not proof of benefit in ileal Crohn’s or fibrosis.
 
-**INHBA, #96 — what did Hannah’s analysis actually add?** INHBA encodes a subunit of activin A, a signal relevant to tissue repair and remodelling. It missed the literature top 100. In fibroblasts its expression was about **4.5-fold higher** in inflamed Crohn’s than in healthy tissue (log₂ fold change +2.16; adjusted p = 2.1 × 10⁻⁹). The increase appeared in both cohorts. Expression also tracked the fibroblast disease axis, including among Crohn’s donors alone (partial Spearman ρ = 0.51). That makes it worth investigating in diseased stroma; it does **not** tell us whether blockade would limit scarring or impair repair.
+**INHBA, #94 — what did Hannah’s analysis actually add?** INHBA encodes a subunit of activin A, a signal relevant to tissue repair and remodelling. It missed the literature top 100. In fibroblasts its expression was about **4.5-fold higher** in inflamed Crohn’s than in healthy tissue (log₂ fold change +2.16; adjusted p = 2.1 × 10⁻⁹). The increase appeared in both cohorts. Expression also tracked the fibroblast disease axis, including among Crohn’s donors alone (partial Spearman ρ = 0.51). That makes it worth investigating in diseased stroma; it does **not** tell us whether blockade would limit scarring or impair repair.
 
 ## What we checked — and what we cannot claim
 
@@ -50,11 +61,9 @@ Applied without a prior-evidence floor, the rule returns two genes with no IBD g
 
 | Sensitivity check (same inputs and exclusions) | Effect on the 100 genes | Effect on their order |
 |---|---|---|
-| Reserve 15 rather than 10 model-led places; change nothing else | No change | The five above move **down** from the top 25 into the final section. |
-| Set the within-section atlas bonus to zero; retain the model-led entry rule | No change | 74 genes change rank; median absolute change is 2 places, maximum 15. |
+| Reserve 15 rather than 10 model-led places; change nothing else | No change | Two of the five above (CCR1, IL7R) move **down** from the top 25 into the final section. |
+| Set the within-section atlas bonus to zero; retain the model-led entry rule | One swap (TNFRSF4 in, YES1 out) | 68 genes change rank; median absolute change is 2 places, maximum 16. |
 
-The sensitivity table was run before FCGR3A and CASP1 were added.
-
-**Recommendation:** for submission 2, test letting the best-supported model-led targets compete with lower-ranked genetics-led genes, rather than expanding a quota or raising the bonus for every expression signal. Two candidates to review are PDE4B in CD163-high macrophages and INHBA in fibroblasts (within-Crohn’s ρ = 0.60 and 0.51). Both sit below rank 95 because of section order, not because their cell-state evidence is weak. Before promoting either, look for evidence independent of this atlas that changing the target in the proposed direction helps; DE and Geneformer use the same donors.
+**Recommendation:** for submission 2, test letting the best-supported model-led targets compete with lower-ranked genetics-led genes, rather than expanding a quota or raising the bonus for every expression signal. Two candidates to review are PDE4B in CD163-high macrophages and INHBA in fibroblasts (within-Crohn’s ρ = 0.60 and 0.51). They sit at #95 and #94 because of section order, not because their cell-state evidence is weak. Before promoting either, look for evidence independent of this atlas that changing the target in the proposed direction helps; DE and Geneformer use the same donors.
 
 **Where to check the numbers:** [per-target ranking evidence](../results/combined_submission_evidence.csv) · [donor proportions](../results/abundance.csv) · [cell-type expression](../results/celltype_cpm.csv) · [disease-axis validation](../results/axis_validation.csv) · [clinical programmes](../results/recent_clinical.csv) · [baseline audit](../analysis/audit_combined.py) · [exact ranking rules](../METHOD.md).
