@@ -140,12 +140,17 @@ API reference: https://platform.amass.tech/documentation/for-ai-agents/llm-quick
   lack of efficacy or for worsening disease.
 - Sanity check: TNF, IL12B/IL23A, ITGA4/ITGB7, JAK1, S1PR1 and TNFSF15 must appear.
 
-### B2. Human genetics · Open Targets + IBDverse eQTL · free
-- Open Targets Crohn's disease genetic association score per gene.
-- Genes at IBD GWAS loci.
-- **Direction of effect:** use Supplementary Table 2 of the IBDverse eQTL paper (Nature 2026, doi:10.1038/s41586-026-10627-z):
-  372 colocalised effector genes at 180 IBD loci, from the same donors (copy in Kang's `data/external/`; see `team/STATUS.md`).
-  If the risk allele raises expression, the gene is an inhibition target. If it lowers expression or function, it is an agonist idea.
+### B2. Human genetics · Open Targets + IBDverse eQTL · free · **done (Ed)**: `analysis/b2_genetics.py`
+- Open Targets **overall + per-datatype** scores (genetic_association, clinical, literature, animal_model, ...) for
+  **Crohn's `MONDO_0005011`** and **IBD `MONDO_0005265`**; take the max over the two.
+  OT 26.09 uses MONDO IDs: the old EFO IDs (`EFO_0000384`, `EFO_0003767`) return `disease: null`. Find IDs with the OT `search` query.
+  OT's drug datatype is called `clinical` (not `known_drug`).
+- IBD GWAS colocalisation: Supplementary Table 2 of the IBDverse eQTL paper (Nature 2026, doi:10.1038/s41586-026-10627-z),
+  180 IBD loci, same donors (download URL in `team/STATUS.md`; local copy `data/external/eqtl_supp2.tsv`).
+  Crowded loci are down-weighted (`eqtl_weight` = PPH4 / genes at locus); the lead gene per locus is flagged.
+- **Direction of effect is NOT in this table** (it has no risk-allele direction column). The hand-curated `lof_risk` list in
+  `analysis/curated_lists.py` stands in for it: genes whose risk comes from loss of function (NOD2, ATG16L1, ...).
+- Output: `results/prior_genetics.csv` (`genetics_score` = max(OT genetic association, √eqtl_weight)).
 
 ### B3. Safety and druggability · Amass GeneCore
 - Batch lookup (`POST /v1/cores/genecore/records/lookup`) for the **~500 genes that could reach the top 100** (shortlist + known

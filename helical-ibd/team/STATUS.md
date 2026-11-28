@@ -41,7 +41,7 @@ Newest entries go at the top. Each entry records who you are, the date, what you
 | Owner | Steps | Output |
 |---|---|---|
 | **Kang** (all bulk Amass calls) | B1 known IBD targets (trials → drugs → targets, max phase, n trials, failed/harmful flag); B3 druggability and safety (GeneCore, one GET per gene); B4 literature (shortlist only) | `prior_clinical.csv`, `prior_druggability.csv`, `prior_literature.csv` |
-| **Ed** (no bulk Amass) | B2 genetics: Open Targets overall + per-datatype scores for Crohn's (`EFO_0000384`) and IBD (`EFO_0003767`); eQTL table (direction, crowded loci down-weighted). Step 4 curated lists: avoid list, agonist ideas, pathway buckets. Merge everything into `priors.csv`, with current HGNC symbols | `prior_genetics.csv`, `curated_lists.csv`, `priors.csv` |
+| **Ed** (no bulk Amass) | B2 genetics: Open Targets overall + per-datatype scores for Crohn's (`MONDO_0005011`) and IBD (`MONDO_0005265`) [corrected: the EFO IDs return null in OT 26.09]; eQTL table (crowded loci down-weighted; the table has no direction column). Step 4 curated lists: avoid list, agonist ideas, pathway buckets. Merge everything into `priors.csv`, with current HGNC symbols | `prior_genetics.csv`, `curated_lists.csv`, `priors.csv` |
 
 **Hand-offs:**
 - ~17:00: Ed pushes `prior_genetics.csv`. Kang runs B3 on B1 + B2 genes in one pass.
