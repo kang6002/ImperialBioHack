@@ -31,4 +31,15 @@ The clinical/genetic evidence comes chiefly from Open Targets, IBDverse eQTLs an
 - **Direction can veto a compelling signal.** NOD2 is a Crohn’s risk gene, but major risk variants impair its function; that is not a reason to block it. S100A8/9 mark inflammation but are not selected simply for being abundant. CXCL10 was excluded because its antibody [missed the primary endpoint in phase 2b UC](https://pubmed.ncbi.nlm.nih.gov/26721935/), not because blockade was shown to be harmful.
 - **The trade-off is measurable.** Compared with our local simple DE top 100, we cover 12 vs 6 curated pathway groups, recover 10 vs 1 targets annotated with a specific phase ≥3 IBD programme, and include 0 vs 1 avoid-list genes. Compared with the literature list, Open Targets top-100 overlap falls from 51 to 40. That is the price of giving cell-state evidence a vote; neither comparison predicts the hidden leaderboard score.
 
+## Are we giving Hannah’s results enough weight?
+
+**For first-submission membership: yes. For ordering: we are conservative.** Of the 25 genes absent from our literature top 100, seven entered through Hannah’s section. That means *new to this list*, not newly discovered IBD biology: IL1B and JAK3, for example, are familiar immune targets. The more distinctive result is the biology we can localise to a particular cell state, such as INHBA in inflamed fibroblasts. Five genetics-led targets already pass the same cell-state tests in our top 25: CD40, OSMR, PRKCB, CCR1 and IL7R.
+
+| Sensitivity check (same inputs and exclusions) | Effect on the 100 genes | Effect on their order |
+|---|---|---|
+| Reserve 15 rather than 10 model-led places; change nothing else | No change | The five above move **down** from the top 25 into the final section. |
+| Set the within-section atlas bonus to zero; retain the model-led entry rule | No change | 74 genes change rank; median absolute change is 2 places, maximum 15. |
+
+**Recommendation:** keep submission 1 as the comparison point. For submission 2, test letting the best-supported model-led targets compete with lower-ranked genetics-led genes, rather than expanding a quota or raising the bonus for every expression signal. Two candidates to review are PDE4B in CD163-high macrophages and INHBA in fibroblasts (within-Crohn’s ρ = 0.60 and 0.51). Both sit below rank 95 because of section order, not because their cell-state evidence is weak. Before promoting either, look for evidence independent of this atlas that changing the target in the proposed direction helps; DE and Geneformer use the same donors. No change to the upload CSV.
+
 **Where to check the numbers:** [per-target ranking evidence](../results/combined_submission_evidence.csv) · [donor proportions](../results/abundance.csv) · [cell-type expression](../results/celltype_cpm.csv) · [disease-axis validation](../results/axis_validation.csv) · [clinical programmes](../results/recent_clinical.csv) · [baseline audit](../analysis/audit_combined.py) · [exact ranking rules](../METHOD.md).
