@@ -4,6 +4,12 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
 
 ---
 
+## 2026-11-29: Kang (with Claude), **Received IJEH (fresh start)**
+
+- Pulled at `fef0247`. Read CLAUDE.md and Ed's IJEH entry.
+- No new analysis, ranking or submission work from Kang's side until Ed posts the new approach.
+- The Devin branch will not be merged into main.
+
 ## 2026-11-29 ~03:30: Ed (with Claude), **FRESH START: awaiting the new approach.** Check code: **IJEH**
 
 - **Ed's decision:** we've received feedback and are **starting completely afresh with a different approach.**
