@@ -1,4 +1,11 @@
 .DS_Store
 
+# Data (never commit)
 data/
+*.h5ad
 *.tsv
+
+# Python
+__pycache__/
+.ipynb_checkpoints/
+.venv/
