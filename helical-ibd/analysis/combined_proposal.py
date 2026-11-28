@@ -47,8 +47,9 @@ def main():
     out = propose(pd.read_csv(a.ed_ranking or a.res / "ranked_full_noatlas.csv"),
                   pd.read_csv(a.res / "data_only_rank.csv"),
                   pd.read_csv(a.res / "priors.csv", usecols=["ensembl_id", "ot_animal_model"]), a.bonus_cap)
-    out.to_csv(a.res / "combined_proposal.csv", index=False)
-    print(f"{len(out)} targets; {(out.ed_rank != out.proposal_rank).sum()} changed positions")
+    filename = "combined_proposal.csv" if a.bonus_cap == DEFAULT_CAP else f"combined_proposal_cap_{a.bonus_cap}.csv"
+    out.to_csv(a.res / filename, index=False)
+    print(f"{filename}: {len(out)} targets; {(out.ed_rank != out.proposal_rank).sum()} changed positions")
 
 
 if __name__ == "__main__":

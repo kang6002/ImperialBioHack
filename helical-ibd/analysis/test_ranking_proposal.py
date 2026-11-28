@@ -1,4 +1,7 @@
 """Checks for the review outputs. Run: python analysis/test_ranking_proposal.py (no atlas or credentials)."""
+import subprocess
+import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -35,6 +38,18 @@ class RankingProposalTests(unittest.TestCase):
         for data, cap in [(self.data, 0), (self.data.iloc[:0], .1)]:
             out = propose(self.lit, data, self.priors, cap)
             self.assertEqual(out.ensembl_id.tolist(), self.top.ensembl_id.tolist())
+
+    def test_cap_sensitivity_does_not_overwrite_review_csv(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            r = Path(tmp)
+            for name in ("ranked_full_noatlas.csv", "data_only_rank.csv", "priors.csv"):
+                (r / name).symlink_to(RES / name)
+            reviewed = r / "combined_proposal.csv"
+            reviewed.write_text("existing review")
+            subprocess.run([sys.executable, str(ROOT / "analysis" / "combined_proposal.py"),
+                            "--res", str(r), "--bonus-cap", "0.10"], check=True, capture_output=True)
+            self.assertEqual(reviewed.read_text(), "existing review")
+            self.assertEqual(len(pd.read_csv(r / "combined_proposal_cap_0.1.csv")), 100)
 
     def test_pilot_is_disjoint_testable_and_current(self):
         panel = pd.read_csv(RES / "ko_pilot.csv").set_index("ensembl_id", verify_integrity=True)
