@@ -20,6 +20,9 @@ ROOT = Path(__file__).resolve().parents[2]
 CACHE = ROOT / "helical-ibd" / "results" / "amass_cache"
 BASE = "https://api.amass.tech/api/v1"
 _state = {"remaining": 60, "reset": 0.0, "calls": 0, "cached": 0, "credits": 0}
+# Set to True to answer searches from the cache only (uncached searches return []): searches are the
+# expensive calls ($0.75 for limit=300), get-by-ID is $0.01.
+SEARCH_CACHE_ONLY = False
 
 
 def _ssl_context():
@@ -47,7 +50,7 @@ def _key():
     return k
 
 
-def _request(method, path, params=None, body=None):
+def _request(method, path, params=None, body=None, cache_only=False):
     query = urllib.parse.urlencode(params or [], doseq=True)
     url = f"{BASE}{path}" + (f"?{query}" if query else "")
     blob = json.dumps(body, sort_keys=True) if body is not None else ""
@@ -56,6 +59,8 @@ def _request(method, path, params=None, body=None):
     if f.exists():
         _state["cached"] += 1
         return json.loads(f.read_text())
+    if cache_only:
+        return {"data": []}
 
     for attempt in range(5):
         if _state["remaining"] <= 3:  # back off before hitting the limit
@@ -94,7 +99,7 @@ def _request(method, path, params=None, body=None):
 
 def search(core, params):
     """GET /cores/{core}/records. `params` is a list of (key, value) pairs; repeat keys for OR."""
-    return _request("GET", f"/cores/{core}/records", params=params).get("data", [])
+    return _request("GET", f"/cores/{core}/records", params=params, cache_only=SEARCH_CACHE_ONLY).get("data", [])
 
 
 def get(core, amass_id, include=()):

@@ -26,6 +26,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import amass_client as A  # noqa: E402
 
 OUT = Path(__file__).resolve().parents[1] / "results"
+# NOTE: TrialCore full-text search matches the generic word "disease", so "Crohn's disease" and
+# "inflammatory bowel disease" return ~every trial and saturate the 300 cap in every window (the
+# first run spent 3,075 credits). The cached results are still usable: relevance puts IBD trials
+# first and the conditions filter below removes the rest. A cheaper future query would be "Crohn".
 QUERIES = ["Crohn's disease", "ulcerative colitis", "inflammatory bowel disease"]
 PHASES = ["PHASE2", "PHASE2/PHASE3", "PHASE3", "PHASE4"]
 PHASE_NUM = {"PHASE2": 2.0, "PHASE2/PHASE3": 2.5, "PHASE3": 3.0, "PHASE4": 4.0}
@@ -68,7 +72,10 @@ def search_trials(query, phase, limit):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--max-credits", type=int, default=3000, help="abort if this run spends more (1 credit = $0.01)")
+    ap.add_argument("--cached-searches-only", action="store_true",
+                    help="use only trial searches already in the cache (no new $0.75 searches)")
     args = ap.parse_args()
+    A.SEARCH_CACHE_ONLY = args.cached_searches_only
 
     # 1. Trials
     trials = {}

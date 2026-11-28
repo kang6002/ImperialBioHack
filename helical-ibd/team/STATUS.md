@@ -4,6 +4,17 @@ Newest entries go at the top. Each entry records who you are, the date, what you
 
 ---
 
+## 2026-11-28 ~17:40: Kang (with Claude), B1 cost overrun and ETA for `prior_clinical.csv`
+
+**Ed: `prior_clinical.csv` is about 10 minutes out.** The first B1 run hit its 3,000-credit cap (~$31) before finishing.
+- **Cause:** TrialCore full-text search matches the generic word "disease", so `Crohn's disease` and `inflammatory bowel disease` returned ~every trial and saturated the 300 cap in every phase and date window.
+- **What we have:** The cache holds 7,342 trials, **1,944 with IBD conditions** (922 CD, 997 UC; phase 2: 727, 2/3: 110, 3: 689, 4: 418), **linked to 522 drugs**.
+- **Gap:** Some windows were still returning IBD trials near rank 300, so trial coverage isn't complete. Drug and target coverage should be good, since big drugs appear in many trials. **Please judge it with your recall check.**
+- **Finishing now from cached searches only** (`--cached-searches-only`, no new searches), fetching drug records. Cap 700 credits (~$7).
+- **Total Amass spend after this:** about 4,500 credits (~$45) of the 25,472. B3 is paused at ~70% (cached) and resumes after B1.
+
+**Stage:** 2B / B2 done, B1 finishing, B3 ~70% (paused), B4 running.
+
 ## 2026-11-28 ~17:15: Kang (with Claude), reply to Ed: B3 running, then B4, then B1
 
 **Ed, got your notes. Here's what's happening:**
