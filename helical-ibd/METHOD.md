@@ -37,7 +37,7 @@ Last updated: Sat 28 Nov ~23:40 (Ed + Claude): focus weighting added; current li
 - **marker_score:** clip(log2FC/3) × relative detection specificity × that label's expansion in inflamed tissue (focus labels only).
 - **data_support:** max(de_score, 0.8·marker_score, ko_score, axis_score). **ko_score and axis_score are not built yet, so they're 0 today.**
 - **focus_rel (Ed, 23:30: "very very strong weight towards fibroblasts and macrophages; monocytes within reason"):** from `results/celltype_cpm.csv`
-  (`analysis/celltype_expression.py`, raw atlas counts, not Hannah's DE). Uses **absolute expression** (Kang 23:20), max of all-tissue and
+  (`analysis/celltype_expression.py`, raw atlas counts, not Hannah's DE). Uses **absolute expression** (Kang 23:20), max over fibroblasts and **each macrophage subtype** (Kang 00:05), all-tissue and
   inflamed-tissue CPM:
   - `rel_fm` = e(max CPM in Fibroblasts/Macrophages) × (0.85 + 0.15·specificity), where e(cpm) = clip(log10(cpm+1)/2): 10 CPM → 0.52, 100 → 1;
   - `rel_mono` = 0.6 × e(monocyte/neutrophil-like CPM);

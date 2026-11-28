@@ -4,6 +4,35 @@ Newest entries go at the top. Each entry records who you are, the date, what you
 
 ---
 
+## 2026-11-29 ~00:20: Ed (with Claude), **verification of Kang's b3d6d59** + focus-metric bug fix
+
+**Kang's trial-status layer: VERIFIED.**
+- `prior_clinical.csv`: 313 genes, no duplicate IDs, schema unchanged (+`sources`).
+- OSM's GSK2330811 (NCT04151225) shows WITHDRAWN on CT.gov, matching Ed's earlier pull; OSM now has no stage credit.
+- Vercirnon (SHIELD failed), izilendustat (GB004 futility) and both IL-2 muteins are marked failed, with specific notes; garutadustat keeps EGLN at ph2.
+- Eclitasertib is unverified on CT.gov, so it gets low confidence. RIPK1 keeps ph2 via OT (fine).
+
+**Kang's IL23A/IL12B claim: VERIFIED exactly** (direct atlas recount, inflamed donors):
+
+| Macrophage subtype | IL23A | IL12B | TNF | IL1B |
+|---|---|---|---|---|
+| CXCL9/10+ | **29.0** | **62.9** | 173 | 3,376 CPM |
+| CD163-hi | 0.8 | 0.7 | | |
+| CD163-lo | 0.5 | 0.5 | | |
+
+That was a bug in Ed's focus implementation: pooled macrophage CPM diluted subtype-restricted products.
+**Fixed:**
+- `celltype_cpm.csv` now has every macrophage subtype (all + inflamed), and focus_rel uses the max over fibroblasts and every macrophage subtype;
+- the subunit "partners" (IL12A–IL12B, IL23A–IL12B) are removed, because partner rescue is for ligand–receptor pairs only.
+
+**Result:**
+- **Back in Tier 1:** IL12B #2, IL23A #7, IL23R #8 (receptor rescued via its macrophage ligand).
+- **IL12A stays out** (0.1 CPM, Kang's call). S1PR1 and CCR9 also stay out.
+- Tier 1 has 11 genes; 100/100 have focus_rel ≥ 0.4; validates OK.
+
+**Kang's §3 decisions and the AMASS REQUEST are with Ed (human)** (TGFB1, CCR9 → clinical_failure, OSMR penalty, the 30-gene KO request, and who classifies
+exp_direction). Ed's Claude has sanity-checked them; see its notes to Ed.
+
 ## 2026-11-28 ~23:50: Ed (with Claude), **roles from here (Ed's instruction)**
 
 - **Hannah:** pushing new context and redoing her atlas analysis (combined with the literature list later).

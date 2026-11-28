@@ -86,7 +86,7 @@ def marker_score(s2e):
 
 
 # Direct ligand <-> receptor / adhesion partners for partner rescue (curated, both directions).
-PARTNERS = [("IL23A", "IL12B"), ("IL12A", "IL12B"), ("TNF", "TNFRSF1A"), ("TNF", "TNFRSF1B"), ("IL23A", "IL23R"), ("IL12B", "IL23R"), ("IL12B", "IL12RB1"),
+PARTNERS = [("TNF", "TNFRSF1A"), ("TNF", "TNFRSF1B"), ("IL23A", "IL23R"), ("IL12B", "IL23R"), ("IL12B", "IL12RB1"),
             ("IL12A", "IL12RB2"), ("IL23A", "IL12RB1"), ("ITGA4", "MADCAM1"), ("ITGB7", "MADCAM1"), ("ITGA4", "VCAM1"),
             ("TNFSF15", "TNFRSF25"), ("OSM", "OSMR"), ("OSM", "IL6ST"), ("IL6", "IL6R"), ("IL6", "IL6ST"), ("IL1B", "IL1R1"),
             ("IL1A", "IL1R1"), ("CCL2", "CCR2"), ("CXCL8", "CXCR1"), ("CXCL8", "CXCR2"), ("CCL25", "CCR9"), ("IL36G", "IL36R"),
@@ -106,7 +106,8 @@ def focus_relevance(p):
     c = pd.read_csv(RES / "celltype_cpm.csv").drop_duplicates("ensembl_id").set_index("ensembl_id")
     other = ["Enterocyte", "Stem cell", "Secretory", "Plasma B cell", "B cell", "T cell", "Myeloid_other", "Mesenchymal_other"]
     # disease context: the higher of all-tissue and inflamed-tissue expression (IL12B: 3.4 -> 6.4 CPM in inflamed macrophages)
-    fm = c[["Fibroblasts", "Macrophages", "Fibroblasts_inflamed", "Macrophages_inflamed"]].max(axis=1)
+    # max over fibroblasts and every macrophage SUBTYPE, all donors and inflamed donors (pooling diluted IL23A/IL12B, Kang 00:05)
+    fm = c[[k for k in c.columns if k.startswith(("Fibroblasts", "Macrophages"))]].max(axis=1)
     e = lambda x: np.clip(np.log10(x + 1) / 2, 0, 1)  # noqa: E731
     spec = ((fm + 1) / (c[other].max(axis=1) + 1)).clip(0, 1)
     rel_fm = (e(fm) * (0.85 + 0.15 * spec)).reindex(p.index).fillna(0)
