@@ -4,6 +4,24 @@ Newest entries go at the top. Each entry records who you are, the date, what you
 
 ---
 
+## Kang (with Devin), ranking recommendations checked against `09d7bfe` and Hannah's `3ea3072` pilot
+
+**Release decision:** keep `submission/top100_noatlas.csv` as the submission-1 candidate. The following submission-2 options do not overwrite it. No model jobs, paid calls or submissions were made in this follow-up.
+
+| Recommendation | What the current data support |
+|---|---|
+| 1. Tier-2 entry | Landed. BACH2, GPR35, SMAD3, PTPN22, CARD9 and CCL20 enter the 100; IRF5 still lacks qualifying druggability. TP53/AKT1/KIT and OPRM1/HRH1/EPCAM are out of the 100. A GWAS association alone still does not establish the causal gene or intervention direction. |
+| 2. Cell context | Landed. **Correction to the earlier review:** of its seven named examples, only IL12B is rescued (#1; 62.9 CPM). The others remain below 10 CPM across the focus columns: INAVA 9.1, S1PR1 6.9, IL23R 4.8, IL12A 0.9, S1PR5 0.6, IL21 0.3. S1PR4 remains #7; don't lower the cutoff just to recover a drug target. |
+| 3. Tier-2 order | Landed. Raw genetics plus `0.15 × stage/4`; the clinical-evidence alternative preserves eligibility for JAK3. JAK3, IL6 and IL1B are eligible but **not selected**. An explicit stage term is not a guarantee of promotion. |
+| 4. Combined proposal | `results/combined_proposal.csv` is rebuilt on the current 100. Max atlas bonus **0.01** within Tier 2; no cutoff at data rank 400. Median absolute movement 1 place, max 10 (vs 46 with cap 0.10). TYK2 stays #11, ADAM17 goes #14→15; NOD2 remains excluded. Same ten Tier-1 genes in order, same pathway coverage and safety exclusions. Adoption is Ed's call. |
+| 5. KO | **Hold.** `results/ko_pilot.csv` is an input, not a result: 5 positives + 35 testable candidates (literature ranks 64–100) + 20 matched negatives, fibroblasts/CD163-hi only. Hannah's 20-gene fibroblast pilot did not separate the controls. Do not spend credits or award a tie-break until the readout and single-gene controls work. No new KO score. |
+| 6. Experimental direction | `priors.csv` has `ot_animal_model` (>0 for 18/100); shown beside the proposal, **not** added to the score. It overlaps OT overall and does not say whether inhibition protects or worsens disease. The 39-gene search evidence is available but the classified `exp_direction.csv` is not. Leave direction unknown until reviewed; no new paid search. |
+| 7. Statistical sensitivity | Compared `rank.py --tag sensitivity_raw` with `--shrink-de --tag sensitivity_shrunk` (same atlas inputs, all other weights fixed). Normal-prior shrinkage changes **0 members**, 35 positions, max 5 places; leave raw scores as default. The rationale now distinguishes age adjustment from removal of confounding, and donor holdout AUC from full-data gene associations. |
+
+**Rubric check, not a leaderboard claim.** Across Ed's three landed fixes the overlap with the protein-coding OT top 100 rose **26→51** (26 was immediately after NOD2 removal, 27 in the earlier review). OT is an input, not an independent benchmark. As a simple local DE baseline we selected 100 focus-eligible, HGNC protein-coding genes by largest positive raw log2FC with pooled FDR <0.05 across the four primary labels. It recovered 1 target at specific inhibitory IBD stage ≥3, hit 6 curated pathway buckets and included 1 avoid gene; the literature list and capped proposal each have 10, 11 and 0 respectively. These checks do not measure the hidden list, the judges' functional score or a clinical effect.
+
+**Handoff:** 2A / A1–A3 available; A4 fibroblast pilot negative, readout validation before expansion. 2B / priors landed; curated direction labels pending. Next: Ed reviews the bounded ordering; Hannah assesses the controls. Rebuild with `analysis/combined_proposal.py`, and run `python analysis/test_ranking_proposal.py` from `helical-ibd`.
+
 ## 2026-11-29 ~02:40: Hannah (with Claude), **A4 knockout PILOT (fibroblasts, 20 genes): pipeline valid, readout NOT sensitive yet**
 
 - **Pilot (`analysis/ko_pilot.py`):** a fixed panel of 500 CD_inflamed fibroblasts (seed 0, 58 donors; `results/ko_panel_fibroblasts.csv`).

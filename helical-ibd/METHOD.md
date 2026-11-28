@@ -18,12 +18,16 @@ Last updated: Sun 29 Nov ~02:30 (Ed + Claude): 3 review fixes (Tier-2 gate, univ
 | Our data: expansion markers | `abundance_markers.py` | `markers.csv`, `abundance.csv` | Atlas | Hannah |
 | Helical embedding | `subset_focus.py`, `attach_embedding.py` | `embeddings_gf12L.h5ad` (local) | Helical platform, `gf-12L-40M-i2048-CZI-CellxGene`, 69k focus cells | Hannah |
 | Disease axis (A2) | `axis.py` | `axis_scores_sct.csv` (+ `axis_gene_assoc.csv`, `axis_validation.csv`, …) | The embedding above + raw counts; score from Fibroblasts / CD163-hi / CD163-lo (ITGA4+ excluded). **Not read by rank.py** (the name is deliberately not `axis_scores.csv`) | Hannah |
-| Data-only ranking (A2b) | `profiles.py` → `data_only_rank.py` | `data_only_rank.csv`, `agonist_ideas.csv` | DE + axis + state markers ONLY (no priors). **Not read by rank.py** | Hannah |
+| Data-only ranking (A2b) | `profiles.py` → `data_only_rank.py` | `data_only_rank.csv`, `agonist_ideas.csv` | DE + axis + state markers only. `rank.py` uses its IDs for eligibility, not its scores. | Hannah |
 | KO candidates (A3) | `ko_candidates.py` | `ko_candidates.csv` | Data-only top 400 ∪ `ranked_full_noatlas.csv` top 100 ∪ positive controls ∪ 150 expression-matched negative controls | Hannah |
 | **Rank** | `rank.py` | `ranked_full.csv`, `submission/top100.csv` | `priors.csv` + DE + markers (+ `ko_scores.csv` / `axis_scores.csv` when they exist) | Ed |
 | Validate | `validate_submission.py` | none | Format, current HGNC symbols, no avoid-list genes | Ed |
 
 **Rerun after any input changes:** `curated_lists.py` → `merge_priors.py` → `rank.py` → `validate_submission.py`.
+
+**Submission-2 proposals (not the release CSV):** run `python analysis/combined_proposal.py` from `helical-ibd` after rebuilding the literature list. It keeps the same members, tier slots and Tier-1 order. Tier 2 sorts by `literature score + 0.01 × (data_only combined_score / 3) × penalty`; ties retain literature order. Each of DE, axis and state markers contributes at most one to the three-component sum. Missing atlas support adds nothing, not evidence against a gene. No bonus for LoF-risk, failed or broad mechanisms. `ot_animal_model` is shown for review only: it is directionless and already contributes to OT overall. Do not treat it as independent evidence that inhibition helps.
+
+`python analysis/ko_candidates.py --pilot` writes a separate `results/ko_pilot.csv`: 5 positives, 35 testable Tier-2 genes nearest rank 100 from inside the list, 20 joint expression-bin-matched negatives. Candidates exclude flagged mechanisms and known ambient-suspect KO contexts. Restrict the readout to the indicated fibroblast/CD163-hi labels. **Hold, do not launch:** Hannah's initial 20-gene fibroblast pilot did not separate positive from negative controls. If a revised readout passes calibration, check model vocabulary/token coverage in each label and get a batched quote first. Only then consider a within-tier tie-break. Do not penalise untested genes or infer a ligand effect from its producer's transcriptome.
 
 ## 2. Scores used by rank.py (all 0–1)
 
@@ -34,8 +38,9 @@ Last updated: Sun 29 Nov ~02:30 (Ed + Claude): 3 review fixes (Tier-2 gate, univ
 - **de_score:** best up-regulation, inflamed vs healthy, over the 4 primary labels (Fibroblasts, CD163-hi, CD163-lo, ITGA4+ macrophages).
   padj < 0.05 is a **gate only** (significance magnitude rewards the best-powered label). Score = 0.75 x clip(log2FC/2) x clip(log10(baseMean+1))
   + 0.25 x replication (half credit if one cohort couldn't test the gene). Exploratory labels are not used. (Sat ~21:55, Kang review)
+  Optional `--shrink-de --tag sensitivity_shrunk` uses `log2FC / (1 + lfcSE²)` in the effect-size term only (normal/Wald likelihood, fixed N(0, 1) prior in log2 units; **not** apeglm). Raw estimates, FDR and replication remain unchanged. Sensitivity run only; not used for the literature list or the capped proposal.
 - **marker_score:** clip(log2FC/3) × relative detection specificity × that label's expansion in inflamed tissue (focus labels only).
-- **data_support:** max(de_score, 0.8·marker_score, ko_score, axis_score). **ko_score and axis_score are not built yet, so they're 0 today.**
+- **data_support:** max(de_score, 0.8·marker_score, ko_score, axis_score). `--no-atlas` zeros all four, even if optional scores exist later; the focus-expression eligibility rule still applies.
 - **Cell-type context (Ed 01:20; widened 02:25):** Hannah's universe (≥5% detection in ≥1 of her 7 focus labels, i.e. every gene in
   `results/data_only_rank.csv`) **OR ≥10 CPM in any focus label (all or inflamed donors)**. The second arm keeps burst-expressed cytokines
   (IL12B: 63 CPM but 1% detection in inflamed CXCL9/10+ macrophages).
@@ -87,8 +92,7 @@ Last updated: Sun 29 Nov ~02:30 (Ed + Claude): 3 review fixes (Tier-2 gate, univ
 
 - **Almost all of the ranking is Open Targets + ClinicalTrials.gov + curated judgement.** Our atlas DE and markers adjust order and fill Tier 3.
 - **Amass adds no unique gene to the top 100.** It confirmed anti-TL1A and spesolimab, and found only TNFRSF4 (unranked).
-- **The Helical foundation model is not used in the ranking yet.** The embedding exists, but axis and KO scores don't. This is the main gap
-  for submission 2, because the rationale scores "model use".
+- **The literature candidate does not use the foundation model for ordering.** The axis contributes via `data_only_rank.csv` to the separate capped proposal. Donor holdout validates disease-state separation, not gene associations or drug efficacy. The KO pilot is a negative assay-control result; neither ranking uses it.
 
 ## 6. Amass rules (current)
 

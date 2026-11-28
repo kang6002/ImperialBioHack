@@ -37,7 +37,7 @@ def atlas_sym2ens():
     return dict(zip(idx, ens))
 
 
-def de_score(s2e):
+def de_score(s2e, shrink=False):
     """Per gene: best up-regulation in inflamed vs healthy across the primary focus-cell DE tests (0-1)."""
     rows = []
     for lab in PRIMARY_DE:
@@ -48,9 +48,14 @@ def de_score(s2e):
         if "ensembl_id" not in d:  # old symbol-keyed format
             d["ensembl_id"] = d.gene.map(s2e)
         up = d[(d.log2FC > 0) & (d.padj < 0.05)].copy()
-        sig = np.clip(-np.log10(up.padj.clip(lower=1e-30)) / 10, 0, 1)
-        # unshrunk log2FC is inflated for barely-expressed genes (e.g. neuronal genes in macrophages): weight by expression
-        eff = np.clip(up.log2FC / 2, 0, 1) * np.clip(np.log10(up.baseMean + 1), 0, 1)
+        lfc = up.log2FC
+        if shrink:
+            # Normal likelihood with reported Wald SE and a fixed N(0, 1) prior on log2FC;
+            # sensitivity only, not a PyDESeq2/apeglm refit.
+            if not (np.isfinite(up.lfcSE) & (up.lfcSE >= 0)).all():
+                raise ValueError(f"shrinkage requires finite non-negative lfcSE: {lab}")
+            lfc = lfc / (1 + up.lfcSE ** 2)
+        eff = np.clip(lfc / 2, 0, 1) * np.clip(np.log10(up.baseMean + 1), 0, 1)
         # replication: full credit if same sign + p<0.1 in both cohorts; half credit if one cohort couldn't test the
         # gene (per-cohort gene filtering leaves NaN) but the other cohort replicates it
         rep = up.replicated.fillna(False).astype(float)
@@ -150,21 +155,24 @@ def main():
     ap.add_argument("--n12", type=int, default=75, help="max Tier 1 + Tier 2 genes in the top 100")
     ap.add_argument("--cap", type=int, default=10, help="max genes per pathway bucket (Tiers 2-3)")
     ap.add_argument("--tag", default="")
+    ap.add_argument("--shrink-de", action="store_true", help="sensitivity run: shrink DE scoring LFCs using Wald SEs")
     ap.add_argument("--no-atlas", action="store_true",
                     help="ignore our atlas analysis (Hannah's DE + markers): priors only, for comparison")
     a = ap.parse_args()
+    if a.shrink_de and (a.no_atlas or not a.tag or a.tag == "noatlas"):
+        ap.error("--shrink-de needs atlas scoring and a separate output --tag")
 
     p = pd.read_csv(RES / "priors.csv", low_memory=False).drop_duplicates("ensembl_id").set_index("ensembl_id")
-    s2e = atlas_sym2ens()
     if a.no_atlas:
         for c in ("de_score", "marker_score"):
             p[c] = np.nan
         for c in ("de_best_label", "de_log2FC", "de_padj", "de_replicated", "marker_label"):
             p[c] = np.nan
     else:
-        p = p.join(de_score(s2e), how="left").join(marker_score(s2e), how="left")
+        s2e = atlas_sym2ens()
+        p = p.join(de_score(s2e, shrink=a.shrink_de), how="left").join(marker_score(s2e), how="left")
     for name, col in (("ko_scores.csv", "ko_score"), ("axis_scores.csv", "axis_score")):
-        s = optional(name)
+        s = None if a.no_atlas else optional(name)
         p[col] = s.reindex(p.index) if s is not None else np.nan
     num = ["genetics_score", "ot_overall", "ot_clinical", "de_score", "marker_score", "ko_score", "axis_score"]
     p[num] = p[num].fillna(0.0)

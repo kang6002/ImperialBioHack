@@ -75,18 +75,13 @@ We prioritised genes acting in this circuit:
 - fibroblast responders (OSMR, IL6ST, PLAU, IL-11 axis);
 - intracellular hubs (JAK1/2, TYK2, MAP3K8, RIPK1).
 
-**Data use.** Donor-level pseudobulk DESeq2 in fibroblasts and four macrophage states (inflamed vs healthy; cohort, sex, age covariates),
-replicated across discovery and replication cohorts. Cell-state expansion was scored per donor. Genes enter the universe if expressed in a
-focus cell type (≥5% detection or ≥10 CPM, which keeps burst-expressed cytokines). ⏳ (the CPM arm)
+**Data use.** Donor-level pseudobulk DESeq2 in fibroblasts and three primary macrophage states (inflamed vs healthy; adjusted for cohort, sex, age in decades and, except for ITGA4+, cell count). Replication is checked per gene across cohorts. The literature candidate admits genes in the data-only universe or at ≥10 CPM in a focus label; this rescues IL12B, not IL23R.
 
 **Model use (Geneformer via Helical).**
 1. We embedded 69,005 focus cells and built a healthy → inflamed axis per cell type (held-out donor AUC 0.82–0.83). Each gene was scored by
-   donor-level association with the axis.
-2. ⏳ **In-silico knockout:** deleting each candidate in inflamed cells and measuring the shift toward healthy, z-scored against
-   expression-matched control genes, with positive controls (STAT1, JAK1). Secreted ligands are scored through their receptor in the
-   receiving cell.
-3. Knockout and axis scores reorder genes within evidence tiers, separating *drivers* from *markers*. A DE baseline can't make that
-   distinction.
+   donor-level association on the full-data axis, not by predicting a held-out gene or clinical outcome.
+2. **In-silico knockout:** in a 20-gene fibroblast pilot, positive controls did not separate from matched negatives. We do not score this assay. A 60-gene follow-up panel is available, on hold pending a sensitive readout.
+3. The submission-2 proposal uses the atlas (including the axis) as a bounded bonus within Tier 2. Disease-state association corroborates cell context; it does not distinguish a driver from an inflammatory consequence.
 
 **Ranking.**
 1. Approved or phase-3 specific inhibitors acting in the circuit;
@@ -105,12 +100,12 @@ Genetic support roughly doubles clinical success rates, so it weighs heavily.
 - Top Crohn's GWAS locus.
 - Produced by inflammatory macrophages and fibroblasts, and modestly up in inflamed CD163-hi macrophages (log2FC +0.48, padj 0.012; not replicated in both cohorts, so state it as modest).
 - Its receptor DR3 drives Th1/Th17 responses and fibroblast activation.
-- ⏳ knockout effect.
+- No validated knockout effect; the example does not depend on one.
 - Three anti-TL1A antibodies are in phase 3.
 
 TL1A shows the convergence we rank on, and it's a target pharma has already bet on.
 
-**Limitations.** Transcript ≠ protein. Knockouts are in-silico hypotheses. The atlas is ileal Crohn's only.
+**Limitations.** Transcripts do not measure protein activity. The atlas covers ileal Crohn's only; affected donors are younger, and adjusting for age in decades can leave residual confounding. A simulated perturbation would be a hypothesis, not evidence of clinical benefit.
 
 ---
 
@@ -118,11 +113,11 @@ TL1A shows the convergence we rank on, and it's a target pharma has already bet 
 
 | # | Work | Why | Owner | Effort |
 |---|---|---|---|---|
-| 1 | **Universe = ≥5% detection OR ≥10 CPM (inflamed) in a focus label**, in both lists | Restores IL12B, IL23R, MADCAM1 (approved targets) | Hannah (data) + Ed (literature) | 10 min |
+| 1 | Literature eligibility widened to data-only universe OR ≥10 CPM in a focus label (all or inflamed); data-only universe unchanged | Restores IL12B and MADCAM1, but not IL23R | Hannah (data) + Ed (literature) | done for literature |
 | 2 | **Axis score as a ranking input** (already computed) | Makes "model use" true now | Ed | 15 min |
-| 3 | **KO screen** on the Helical platform, one batched job (~1.5 credits), same checkpoint as the axis | The driver-vs-marker claim | Hannah | 1–2 h |
+| 3 | Hold the 60-gene follow-up; first validate a readout on controls, then get a batch quote | Negative fibroblast pilot; no defensible KO tie-break yet | Hannah | on hold |
 | 4 | ✅ **NOD2 removed (Ed, 02:00)**, on direction of effect. Open: TGFBR1 (#70), the only remaining LoF-risk gene | Consistency with "avoided genes" | Ed | done / 1 min |
-| 5 | **Combine rule:** literature tiers as backbone; data + model reorder within tiers and replace the weak tail | Coherent single list | Ed | 20 min |
+| 5 | Review the bounded Tier-2 proposal; same membership as literature, no block promotion | Compare order without obscuring hit recovery or pathway coverage | Ed | decision pending |
 | 6 | Circuit-class labels per gene (recruitment / effector / responder / hub / cross-talk) | Functional coverage + rationale | Ed | 15 min |
 | 7 | Verify TL1A facts: the deal values. **DE checked 01:50: +0.48, padj 0.012, NOT replicated** (the older +0.70/3e-4 is superseded). The weaker DE argues for TL1A on genetics + clinical + cell type, not DE | No wrong numbers in front of judges | Kang (Amass connector) | 10 min |
 
@@ -140,7 +135,7 @@ TL1A shows the convergence we rank on, and it's a target pharma has already bet 
 | Clinical | 3 anti-TL1A mAbs in phase 3 | single-arm phase 2a (UC) |
 
 **Reading:**
-- CD40 meets the *inflammatory macrophage* half of Ed's condition strongly, including independent model support.
+- CD40 meets the *inflammatory macrophage* half of Ed's condition strongly, including model corroboration from the same atlas.
 - It doesn't meet the *fibroblast* half (expressed there, but not inflammation-responsive).
 - **Suggested wording:** TL1A as the example target, plus one sentence naming CD40 as the strongest data- and model-led candidate (a target the
   clinical record hasn't caught up with). Revisit after the KO screen.

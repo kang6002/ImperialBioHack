@@ -536,6 +536,8 @@ The design is clean: both lists now differ only by evidence type. Two consequenc
 
 ## Kang (with Devin), Sun 29 Nov ~02:00: review of the pipeline logic (`rank.py --no-atlas` list, combined proposal, data branch)
 
+**Follow-up:** see [recommendation outcomes in STATUS](STATUS.md#kang-with-devin-ranking-recommendations-checked-against-09d7bfe-and-hannahs-3ea3072-pilot). The CPM rule did not rescue all seven named genes, OT overlap is not hidden-list recovery, and the negative KO pilot argues against scaling or scoring the assay.
+
 Everything below was checked against `ranked_full_noatlas.csv`, `priors.csv` and the code at `b8c879a`. Earlier points (universe drops IL12B/IL23R, IFN-consequence signature, ITGA4+ composition, circular state markers) aren't repeated except where a number is new.
 
 ### 1. Ranks ~76–100 are set by the eligibility gate, not the score (hit recovery, 35)
