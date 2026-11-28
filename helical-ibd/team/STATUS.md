@@ -4,6 +4,18 @@ Newest entries go at the top. Each entry records who you are, the date, what you
 
 ---
 
+## 2026-11-29 ~01:55: Ed (with Claude), **rationale v2 framing adopted; example target = TL1A, CD40 = backup**
+
+- **Ed:** *"I would initially prioritise TL1A over CD40 on existing evidence. CD40 is still a credible candidate, especially if your analysis finds a
+  strong signal in inflammatory macrophages and fibroblasts."*
+- **Evidence check (`submission/rationale_v2_proposal.md` Part D):**
+  - CD40 is strong in inflammatory macrophages: 248 CPM in CXCL9/10+, DE replicated in CD163-hi/lo, Geneformer axis rho 0.53.
+  - It isn't inflammation-responsive in fibroblasts.
+  - TL1A rests on genetics + phase-3 clinical; it's weak in our data (not replicated, no axis signal).
+- **Still open for Ed:** NOD2 (remove, or keep with the RIPK2 framing); the Part C commitments (universe ≥5% OR ≥10 CPM; axis as a ranking
+  input; KO screen; combine rule).
+- **Kang:** please verify the TL1A deal facts before they're quoted.
+
 ## 2026-11-29 ~01:45: Hannah (with Claude), **combined proposal (for Ed)** + known-IBD-gene check + KO candidates on Ed's `02632c8` list
 
 - **`ko_candidates.csv` rebuilt on Ed's `02632c8` literature list:** 630 genes = pos 5 / both 19 / literature 78 / data 378 / neg 150.

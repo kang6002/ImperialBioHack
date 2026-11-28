@@ -1,6 +1,7 @@
 # Rationale v2: critique of the current draft + proposed rationale (Ed + Claude, Sun 29 Nov ~01:45)
 
-**Status: PROPOSAL for team review.** Part A critiques `rationale_draft.md`. Part B is the proposed half-page; it includes analyses that
+**Status: framing ADOPTED by Ed (01:55). Example target: TL1A (lead, on existing evidence); CD40 stays a credible backup,
+especially if the analysis finds a strong signal in inflammatory macrophages and fibroblasts** (evidence check below). Part A critiques `rationale_draft.md`. Part B is the proposed half-page; it includes analyses that
 are planned but not yet run, each marked ⏳. **Every ⏳ claim must be run (or removed) before submission 2.** Part C lists the
 project-direction consequences.
 
@@ -124,3 +125,22 @@ TL1A shows the convergence we rank on, and it's a target pharma has already bet 
 | 5 | **Combine rule:** literature tiers as backbone; data + model reorder within tiers and replace the weak tail | Coherent single list | Ed | 20 min |
 | 6 | Circuit-class labels per gene (recruitment / effector / responder / hub / cross-talk) | Functional coverage + rationale | Ed | 15 min |
 | 7 | Verify TL1A facts: the deal values. **DE checked 01:50: +0.48, padj 0.012, NOT replicated** (the older +0.70/3e-4 is superseded). The weaker DE argues for TL1A on genetics + clinical + cell type, not DE | No wrong numbers in front of judges | Kang (Amass connector) | 10 min |
+
+---
+
+## Part D. Example-target evidence check (Ed + Claude, 01:55; current DE files, `celltype_cpm.csv`, `axis_scores_sct.csv`)
+
+| | TL1A (TNFSF15) | CD40 |
+|---|---|---|
+| Inflamed CXCL9/10+ macrophages | 8 CPM | **248 CPM** (highest focus label) |
+| Inflamed fibroblasts | **30 CPM** | 24 CPM |
+| DE inflamed vs healthy | CD163-hi +0.48 (padj 0.012), fibroblasts n.s.; not replicated | **CD163-hi +1.04 (4.5e-8), CD163-lo +0.68; replicated**; no fibroblast DE |
+| Geneformer axis | none | **rho 0.53, q 1.5e-16 (CD163-hi)** |
+| Partner | DR3 (T / innate lymphoid cells) | CD40LG on T cells (75 CPM): T cell → macrophage |
+| Clinical | 3 anti-TL1A mAbs in phase 3 | single-arm phase 2a (UC) |
+
+**Reading:**
+- CD40 meets the *inflammatory macrophage* half of Ed's condition strongly, including independent model support.
+- It doesn't meet the *fibroblast* half (expressed there, but not inflammation-responsive).
+- **Suggested wording:** TL1A as the example target, plus one sentence naming CD40 as the strongest data- and model-led candidate (a target the
+  clinical record hasn't caught up with). Revisit after the KO screen.
