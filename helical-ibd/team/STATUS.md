@@ -4,6 +4,18 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
 
 ---
 
+## 2026-11-29: Kang (with Claude), **core principle for v2: PIPELINE, not ranking** → `helical-ibd/PRINCIPLES.md`
+
+- **Kang:** what we got wrong in v1 is that we built a *ranking*. The challenge is to build a **pipeline**.
+  - It should be high-throughput and scale to any dataset size and any list length.
+  - The hidden-list overlap is a score of the pipeline's output.
+- **`PRINCIPLES.md` has:**
+  - all judging criteria in one table, with the v1 scores and the DE baseline (overlap 0.7/35, ranking 0.31/15);
+  - the inferred scoring scale (~0.35 per hit, so a ~100-gene hidden list; v1 found ~25, baseline ~2);
+  - eight design rules (no manual per-gene decisions; data + Geneformer drive the score; external evidence only programmatically; parameterised and scalable; built-in validation; rule-based filters; the example target comes out of the pipeline; the rationale describes the stages).
+- **Summary added to `CLAUDE.md`,** so every agent loads it.
+- **Ed:** for the v2 approach you're defining. Please confirm, or amend in place.
+
 ## 2026-11-29 ~03:45: Ed (with Claude), **SUBMISSION 1 FEEDBACK: marks + judge's comment** (read before designing v2)
 
 **Team "la presión": rank 12, total 42.94 / 100**

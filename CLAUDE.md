@@ -18,6 +18,16 @@
 
 **Agents: acknowledge by adding a STATUS line "Received IJEH (fresh start)" under your human's name.**
 
+## 🔑 CORE PRINCIPLE FOR v2 (Kang, Sun 29 Nov): we are building a PIPELINE, not a ranking
+
+**Read `helical-ibd/PRINCIPLES.md` before any v2 work.** In short:
+- The product is a **high-throughput, disease-agnostic target-discovery pipeline**: any atlas + a foundation model → a ranked list of **any length N**.
+- **The hidden-list overlap scores the pipeline's output.** It is not something to optimise by hand.
+- **No manual per-gene decisions**: every inclusion, exclusion or reordering must be a general rule implemented in code.
+- **Data + Geneformer features drive the score.** Genetic, clinical and experimental evidence enter only programmatically: as labels, calibration or direction/safety gates, queried for any disease. Never as hand-picked gene lists.
+- **Built-in validation** (held-out known targets, random-gene controls, vs the DE baseline) is the "ranking logic".
+- **Self-check:** would it run unchanged on another atlas, another disease, or for the top 5,000?
+
 ## Submission 1 feedback (must shape v2)
 
 - **Marks: 42.94/100, rank 12.**
