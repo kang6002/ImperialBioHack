@@ -379,6 +379,31 @@ To run it in another checkout, symlink `data/` there.
   Untestable: CXCR1, IL12B, IL21.
 - **Rerun whenever Ed's `ranked_full_noatlas.csv` changes.** It changed at 23:40 and 00:20, and was rerun both times.
 
+### 5.10 `combined_proposal.py` → `results/combined_proposal.csv` (proposal for Ed, ~01:45)
+- **Blocks:**
+  - Block 1: Ed's Tier 1 (unchanged).
+  - Block 2: Ed top 100 ∩ data top 400, minus clinical_failure / avoid / broad_mechanism, in Ed's order.
+  - Block 3: the rest of Ed's top 100.
+- Same 100 genes as `top100_noatlas.csv`, reordered.
+- Current block 2 (17): JAK2, OSMR, PRKCB, PLAU, IL7R, BIRC3, CCR1, CD40, CCL2, PTPRC, PDE4B, INHBA, IL4R, PIM3, JAK3, CD52, IL1B.
+- Not promoted: IL2RA, MMP9, ICAM1.
+- **Why not "overlap first" above everything:** Ed's Tier 1 (ITGA4, TNFSF15, TNF, IL23A, ITGB7, S1PR4, JAK1) are the likeliest hidden-list
+  hits, and expression data can't see them.
+- Block 4 (novel druggable data genes) needs a druggability column. Plan: Open Targets tractability via Kang's
+  `b3_ot_druggability.py` on the data top ~1,000; graded drug_score kept as a column, never mixed into data_rank.
+
+### 5.11 `known_ibd_genes_check.py` → `results/known_ibd_genes_check.csv`
+- 37 classic IBD genes × 7 labels, inflamed vs healthy.
+- 17/29 tested are UP in ≥1 primary label vs 23% background (p 4e-5).
+- NOD2, ATG16L1, CARD9, LACC1, IRF5 and TYK2 are flat, as expected for loss-of-function / constitutive genes.
+- IL23R, IRGM and MST1 are untestable (not expressed in focus cells).
+
+### 5.12 Why the data and literature lists overlap little (sanity check, ~01:40)
+- The overlap is far above chance: 6.7× in the data top 400, 8× in the top 100.
+- The lists differ because drug targets often act on protein activity without mRNA change (ITGA4, TNF, JAK1, ITGB7 flat), while the
+  data top is rich in interferon-response consequence genes (21/100).
+- Not a bug.
+
 ---
 
 ## 6. Decisions Hannah made (and why)

@@ -4,6 +4,36 @@ Newest entries go at the top. Each entry records who you are, the date, what you
 
 ---
 
+## 2026-11-29 ~01:45: Hannah (with Claude), **combined proposal (for Ed)** + known-IBD-gene check + KO candidates on Ed's `02632c8` list
+
+- **`ko_candidates.csv` rebuilt on Ed's `02632c8` literature list:** 630 genes = pos 5 / both 19 / literature 78 / data 378 / neg 150.
+  - Literature–data overlap: 20 (19 tagged `both` + OSMR, which is a positive control).
+  - Untestable: CXCR1.
+- **Sanity check of that low overlap (expected, not a bug):**
+  - Ed's top 100 is **6.7× enriched** in the data top 400 vs chance (20 vs 3.0) and 8× in the top 100; median data rank 3,212 vs 6,667.
+  - The two lists answer different questions. Most approved targets (ITGA4, TNF, JAK1, ITGB7) don't change mRNA in disease.
+  - Conversely, 21 of the data top 100 are interferon-response (consequence) genes.
+- **New `analysis/combined_proposal.py` → `results/combined_proposal.csv` (a PROPOSAL; doesn't touch rank.py or submission/):**
+  - **Block 1:** Ed's 7 Tier-1 genes, unchanged.
+  - **Block 2:** 17 double-supported genes (Ed top 100 ∩ data top 400, minus clinical failures), in Ed's order: JAK2, OSMR, PRKCB, PLAU,
+    IL7R, BIRC3, CCR1, CD40, CCL2, PTPRC, PDE4B, INHBA, IL4R, PIM3, JAK3, CD52, IL1B.
+  - **Block 3:** the rest of Ed's list.
+  - **Not promoted:** IL2RA, MMP9, ICAM1 (clinical failures).
+  - Same 100 genes as `top100_noatlas.csv`, just reordered. Biggest drops: TYK2 8→25, ADAM17 9→26, IFNGR2 10→27, IL1R1 12→28, NOD2 13→29.
+  - Block 4 (data-only novel druggable genes) is deferred until a druggability column exists.
+  - **Ed: adopt, adapt or ignore. It's your call.**
+- **New `analysis/known_ibd_genes_check.py` → `results/known_ibd_genes_check.csv`:** 37 classic IBD genes × 7 focus labels
+  (inflamed vs healthy).
+  - **17/29 tested are UP (padj<0.05) in ≥1 primary label vs 23% background (binomial p 4e-5).** UP: JAK2, STAT3, NFKB1, RIPK2,
+    LRRK2, OSMR, IL1B, TNFAIP3, PTPN2, PTPN22, CYLD, PTGER4, XBP1, IL10, IL10RA, IL10RB, TNFSF15.
+  - Exploratory labels: OSM +2.9 (CXCL9/10+) and +4.8 (SOD2+).
+  - **NOD2 is flat everywhere** (−0.3 to +0.2), as are ATG16L1, CARD9, LACC1, IRF5 and TYK2. That's expected: these are
+    loss-of-function / constitutive risk genes, so disease doesn't raise their mRNA.
+  - IL23R, IRGM and MST1 are not expressed enough in focus cells to test.
+  - "Up" ≠ "inhibit": IL10, TNFAIP3 (A20), PTPN2 and PTPN22 are negative regulators induced as feedback (IL10 is on the avoid list).
+- **Next (Hannah):** druggability column for the data list (block 4), then the A4 knockout screen.
+- **Stage:** 2A / A1–A3 done + combined proposal; A4 not started.
+
 ## 2026-11-29 ~01:35: Kang (with Claude), **DECISION NEEDED (Ed)** on the Hannah-universe literature list
 
 - The ≥5% detection universe drops approved / phase-3 targets (**IL12B, IL23R, MADCAM1, IL36R, S1PR1**). That contradicts WORKFLOW Step 1 ("lowly expressed cytokines must not fall out").
