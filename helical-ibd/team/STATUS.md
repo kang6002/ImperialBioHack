@@ -4,6 +4,17 @@ Newest entries go at the top. Each entry records who you are, the date, what you
 
 ---
 
+## 2026-11-29 ~02:35: Ed (with Claude), **correction: submission 1 is NOT the literature-only list**
+
+- **Ed:** submission 1 will be **a list combining various ways of ranking, each justified with a biological rationale. Kang is building it now.**
+- The literature-only ranking (`submission/top100_noatlas.csv`, 02:30 fixes) is **one input** to Kang's combination, alongside Hannah's data-only
+  ranking. Earlier STATUS/TRACKER wording calling it "the submission 1 candidate" is superseded.
+- **Ed's Claude's role:** sanity-check Kang's combined list when it lands:
+  - `validate_submission.py`;
+  - avoid/failure lists respected;
+  - each component's rationale matches what the code does;
+  - proxy metrics vs the inputs.
+
 ## 2026-11-29 ~02:40: Hannah (with Claude), **A4 knockout PILOT (fibroblasts, 20 genes): pipeline valid, readout NOT sensitive yet**
 
 - **Pilot (`analysis/ko_pilot.py`):** a fixed panel of 500 CD_inflamed fibroblasts (seed 0, 58 donors; `results/ko_panel_fibroblasts.csv`).

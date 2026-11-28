@@ -31,7 +31,8 @@ every time someone pushes. Detailed logs are in `STATUS.md`, critiques in `REVIE
 | Rationale (½ page) | **Submission 2 only** | Ed (framing) | 🟡 **v2 framing adopted** (causal convergence; myeloid–stromal circuit; example TL1A, CD40 backup). ⏳ claims depend on the KO screen / axis wiring | `submission/rationale_v2_proposal.md` |
 | Demo video | **Submission 2 only** | unassigned | ❌ not started | (link) |
 
-**Current submission candidate:** `submission/top100_noatlas.csv` (literature-only, 3 review fixes at 02:30; in OT top 100: 51, nDCG 0.977; validates OK). **Not yet uploaded.**
+**Submission 1 (Ed, 02:35) = a list COMBINING several ranking approaches, each justified by a biological rationale. Kang is building it now.**
+The literature-only list (`submission/top100_noatlas.csv`; 3 review fixes at 02:30; in OT top 100: 51, nDCG 0.977) is **one input to it, not the submission**.
 **Top 10:** IL12B, ITGA4, TNFSF15, TNF, IL23A, ITGB7, S1PR4, IL36R, JAK1, MADCAM1.
 
 ---
@@ -56,7 +57,7 @@ every time someone pushes. Detailed logs are in `STATUS.md`, critiques in `REVIE
    - Hannah's batched KO screen;
    - one rule for combining the two lists.
 3. **Hannah's `combined_proposal.csv`:** adopt, adapt or replace? Ed's Claude reviews it next.
-4. **Submission 1:** which list (`top100_noatlas.csv` recommended), and **who uploads it**? Nothing has been submitted yet.
+4. **Submission 1:** ✅ decided (Ed, 02:35): Kang's combined list (several approaches, each with a biological rationale). Still open: who uploads.
 5. **Submission 2 owners:** demo video, final rationale.
 6. **Monocyte labels in the rationale:** call them "neutrophil-like (FCGR3B+)" (Kang's QC; recommended wording), or keep the atlas names?
 7. **Curated lists, final sign-off:**
