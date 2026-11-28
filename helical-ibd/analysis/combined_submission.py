@@ -74,6 +74,19 @@ def build(res=ROOT / "results"):
     safe = (p.hgnc_symbol.notna() & p.locus_group.eq("protein-coding gene") & ~p[FLAGS].eq(True).any(axis=1)
             & ~core_metabolism(p.hgnc_symbol) & ~p.clinical_agonist_only.fillna(p.clinot_agonist_only).eq(True)
             & ess.lt(.9) & ~p.hgnc_symbol.isin(BYSTANDERS | {"S1PR1"}))
+    # D: a gene whose forced expression moves healthy fibroblasts toward the inflamed state further than every
+    # visible negative control. Perturbation evidence: no tractability or prior-evidence requirement, and a failed
+    # or agonist programme does not bar entry. Harmful, loss-of-function-risk, broad and implausible targets stay out.
+    oe = pd.read_csv(res / "oe_screen_fibroblasts_scores.csv")
+    oe = oe[~oe.model_invisible.astype(bool)]
+    hits = oe[oe.role.eq("candidate") & oe.mean_shift.gt(oe.loc[oe.role.eq("neg_control"), "mean_shift"].max())]
+    hard = ["avoid", "lof_risk", "broad_mechanism", "implausible"]
+    d = p.loc[p.index.intersection(hits.ensembl_id)].copy()
+    d = d[d.locus_group.eq("protein-coding gene") & ~d[hard].eq(True).any(axis=1) & ~core_metabolism(d.hgnc_symbol)
+          & d.drug_frac_dependent_lines.fillna(0).lt(.9)]
+    d["base_score"], d["atlas_bonus"] = hits.set_index("ensembl_id").mean_shift.reindex(d.index), 0.
+    d["reason"] = "Forced expression shifts healthy fibroblasts toward the inflamed state beyond all negative controls"
+    d[["label", "log2FC", "padj", "rho", "q", "rho_cd", "q_cd"]] = np.nan
     p = p[safe].copy()
 
     ligand = read(res, "celltype_cpm").join(p[["hgnc_symbol"]], how="inner").set_index("hgnc_symbol")
@@ -105,7 +118,7 @@ def build(res=ROOT / "results"):
             ordered = ordered.sort_values("lit_rank", ascending=False, na_position="first", kind="stable")
         for i, row in ordered.iterrows():
             groups = row.pathways.split(";") if pd.notna(row.pathways) else []
-            if i in used or (section != "A" and any(buckets[k] >= 10 for k in groups)):
+            if i in used or (section not in "AD" and any(buckets[k] >= 10 for k in groups)):
                 continue
             rows.append(row)
             used.add(i)
@@ -116,8 +129,9 @@ def build(res=ROOT / "results"):
 
     clinical = take(a, "A", len(a))
     model = take(c, "C", min(15, max(10, c.lit_rank.isna().sum())))
-    genetics = take(b, "B", 100-len(clinical)-len(model))
-    out = pd.concat([clinical, genetics, model]).rename_axis("ensembl_id").reset_index()
+    knockin = take(d, "D", len(d))
+    genetics = take(b, "B", 100-len(clinical)-len(model)-len(knockin))
+    out = pd.concat([clinical, genetics, model, knockin]).rename_axis("ensembl_id").reset_index()
     if len(out) != 100 or not 10 <= len(model) <= 15 or not out.hgnc_symbol.is_unique:
         raise ValueError(f"incomplete or duplicate list: {out.section.value_counts().to_dict()}")
     out.insert(0, "rank", range(1, 101))

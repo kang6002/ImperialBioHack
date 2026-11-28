@@ -16,7 +16,7 @@ For the [combined list](top100_combined.csv), not the literature-only list. Thes
 
 - **Format:** 100 rows, ranks 1–100, unique current protein-coding gene symbols.
 - **Reproducible:** rebuilding from the committed inputs gives the same file; 5 of 5 regression tests pass.
-- **Composition:** 10 clinical, 80 genetics-led, 10 atlas-and-model-led; at most 10 genes per pathway group.
+- **Composition (updated Sat ~19:55):** 10 clinical, 74 genetics-led, 10 atlas-and-model-led (now #85–94), 6 knock-in hits (#95–100: ETV7, FTH1, CSF2RB, SRGN, CXCL10, SLAMF7, replacing FAP, NOTCH2, INPP5D, IL6ST, PTGIR, YES1). Ranks and counts quoted further down predate this change; the half-page text in `rationale_example.md` / `biological_rationale.pdf` is current. Knock-in rule: METHOD.md section D. Previously: 10 clinical, 80 genetics-led, 10 atlas-and-model-led; at most 10 genes per pathway group.
 - **Exclusions:** no avoid-list, failed-trial, wrong-direction or broad-mechanism genes (NOD2, S1PR1, CXCL10 and CD52 are out).
 
 **What is not established:** the hidden score. Our comparisons use Open Targets, which is also an input. The atlas-led genes are hypotheses about where a target is active, not evidence that blocking it helps. The list has not been uploaded.

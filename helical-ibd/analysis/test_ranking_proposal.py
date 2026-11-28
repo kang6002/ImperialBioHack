@@ -30,6 +30,7 @@ class RankingProposalTests(unittest.TestCase):
         self.assertTrue(out.gene.is_unique and out.ensembl_id.is_unique)
         self.assertEqual(out.section.tolist(), sorted(out.section))
         a, b, c = (out[out.section.eq(s)] for s in "ABC")
+        self.assertEqual(out.section.value_counts().sort_index().tolist(), [10, 74, 10, 6])
         self.assertTrue(a.stage.ge(3).all() and "IL23R" in set(a.gene))
         self.assertTrue((b.genetics_score.ge(.3) & (b.drug_score.ge(.8) | b.gene.isin(ROLE))).all())
         self.assertTrue(set("BACH2 GPR35 CCL20 SMAD3 CARD9 CYLD PLCG2 PTPN22".split()) <= set(b.gene))
@@ -47,8 +48,16 @@ class RankingProposalTests(unittest.TestCase):
         self.assertGreater(out.atlas_bonus.max(), .01)
         self.assertTrue(all(scores.is_monotonic_decreasing for _, scores in out.groupby("section").score))
         flags = pd.read_csv(RES / "priors.csv", low_memory=False).set_index("ensembl_id").loc[out.ensembl_id, FLAGS]
-        self.assertFalse(flags.any().any())
-        self.assertFalse(set(out.gene) & (BYSTANDERS | {"CXCL10", "S1PR1"}))
+        d = out[out.section.eq("D")]
+        self.assertEqual(d.gene.tolist(), "ETV7 FTH1 CSF2RB SRGN CXCL10 SLAMF7".split())
+        self.assertEqual(d["rank"].tolist(), list(range(95, 101)))
+        oe = pd.read_csv(RES / "oe_screen_fibroblasts_scores.csv")
+        oe = oe[~oe.model_invisible.astype(bool) & oe.ensembl_id.notna()].set_index("ensembl_id")
+        self.assertTrue((oe.mean_shift.reindex(d.ensembl_id) > oe[oe.role.eq("neg_control")].mean_shift.max()).all())
+        self.assertFalse(flags[~out.section.eq("D").values].any().any())
+        self.assertFalse(flags.loc[d.ensembl_id, ["avoid", "lof_risk", "broad_mechanism", "implausible"]].any().any())
+        self.assertFalse(set(out[out.section.ne("D")].gene) & (BYSTANDERS | {"CXCL10", "S1PR1"}))
+        self.assertFalse(set(out.gene) & (BYSTANDERS | {"S1PR1"}))
         self.assertLessEqual(out.pathways.dropna().str.split(";").explode().value_counts().max(), 10)
 
     def test_release_and_proposal_are_in_sync(self):
