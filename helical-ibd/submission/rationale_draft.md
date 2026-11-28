@@ -1,53 +1,41 @@
 # Methodology and rationale
 
-**What we built.** A gene × evidence table ranked in three tiers:
-- **Tier 1:** genes targeted by specific inhibitory drugs at phase ≥3 in IBD.
-- **Tier 2:** strong human genetics or clinical evidence, plus druggability.
-- **Tier 3:** novel genes led by our atlas data, with clinical-grade druggability.
+**Ranking.** Three tiers:
+1. targets of specific inhibitory drugs at phase ≥3 in IBD;
+2. strong genetics or clinical evidence, plus druggability;
+3. novel, atlas-led genes with clinical-grade druggability.
 
-Our atlas data contributes to the order within tiers and decides Tier 3. **Honestly:** the top of the list is driven by prior knowledge (Open Targets
-genetics and clinical evidence, plus recent trials we verified by hand). Without our atlas data, the top 15 genes are the same
-set, but 31 of the 100 genes change. That's the part our data decides.
+Prior knowledge (Open Targets genetics and clinical evidence, plus recent trials we verified) drives the top. Our atlas data orders
+the tiers and decides Tier 3: without it, the top 15 are unchanged, but 31 of the 100 genes change.
 
-**Data use.** We used the IBDverse terminal-ileum atlas (343 donors). Each donor counts once (pseudobulk), never each cell.
-- **DE:** DESeq2 in fibroblasts and three macrophage states, inflamed Crohn's vs healthy donors, adjusted for cohort, sex, age and
-  cell count. Results were checked for replication between the independent discovery and replication cohorts.
-- **Expansion markers:** genes marking the cell states that expand in inflammation.
-- **QC caveat:** the "S100A8/9+" and "SOD2+" monocyte labels turned out to be mostly neutrophils (FCGR3B+, FCN1−). We treat them as
-  neutrophil-like.
+**Data use.** IBDverse terminal ileum (343 donors), with the donor as the unit of replication.
+- Pseudobulk DESeq2 in fibroblasts and three macrophage states (inflamed Crohn's vs healthy donors), adjusted for cohort, sex, age
+  and cell count, with replication checked across the discovery and replication cohorts.
+- Markers of expanding cell states. QC showed the "S100A8/9+" and "SOD2+" monocyte labels are mostly neutrophils (FCGR3B+, FCN1−).
 
-**bioFM use.** We embedded the 69,005 fibroblasts, macrophages and monocytes with Geneformer (Helical platform). For each cell
-type, we built a healthy → inflamed axis from per-donor centroids. It separates held-out donors (leave-one-donor-out AUC
-0.82–0.83 for fibroblasts and CD163 macrophages), and places uninflamed Crohn's donors in between.
-- Genes were scored by donor-level correlation with this axis, required to hold across all donors *and* within Crohn's donors.
-- **Limitation:** we used the axis to corroborate candidates (including our example). It is not yet a weighted input to the
-  ranking, and the in-silico knockout screen is not finished.
+**bioFM use.** We embedded the 69,005 focus cells with Geneformer (Helical) and built a healthy → inflamed axis per cell type from
+donor centroids. It separates held-out donors (AUC 0.82–0.83). Genes were scored by donor-level correlation with the axis, which
+had to hold within Crohn's donors too. **Limitation:** the axis corroborates candidates but isn't yet weighted in the ranking, and
+our in-silico knockout screen is unfinished.
 
-**Filtering out targets that don't make sense.**
-- **Technical genes:** mitochondrial, ribosomal, dissociation-stress and sex genes removed; DE genes required to be expressed in
-  enough donors. Every gene in the top 100 is expressed in the ileal atlas.
-- **Wrong direction:** IL10/IL10RA/IL10RB (loss causes IBD); IL17A/IL17RA/IL17F (blockade worsened Crohn's); PD-1/PD-L1 (blockade
-  causes colitis); agonist-only programmes (IL-22, IL-2).
-- **Not real targets:** S100A8/9 (biomarkers); housekeeping and essential genes; genes credited to a drug only by a database
-  mapping error (ITGB1 via natalizumab, IL1RAP via spesolimab).
+**Removing targets that don't make sense.**
+- **Technical:** mitochondrial, ribosomal, stress and sex genes removed, plus genes too lowly expressed to test. All top-100 genes
+  are expressed in the atlas.
+- **Wrong direction:** IL10 and its receptors (loss causes IBD), IL-17 (blockade worsened Crohn's), PD-1/PD-L1, and agonist-only
+  programmes.
+- **Not real targets:** biomarkers (S100A8/9), essential and housekeeping genes, and drug-mapping artefacts (ITGB1, IL1RAP).
 - **Kept out of Tier 1:** failed programmes (SMAD7, IFNG) and non-specific drugs (steroids, 5-ASA, thiopurines).
 
-**Example target: CD40 (rank 30).** We chose CD40 because every line of evidence we built points the same way. Our top-ranked
-targets (e.g. TL1A, #3) come from genetics and phase-3 trials, and in our data TL1A is only weakly up. We considered OSMR, which
-has strong fibroblast data, but dropped it: anti-OSM was withdrawn in Crohn's and anti-OSMR (vixarelimab) was stopped for
-futility in UC.
-1. **Genetics:** CD40 is an IBD risk locus (genetics score 0.90).
-2. **Our data:** it's up in inflamed CD163-hi macrophages (log2FC +1.04, padj 4×10⁻⁸), in both the discovery (+0.83) and
-   replication (+1.24) cohorts. It's expressed by macrophages, not by contaminating T cells.
-3. **bioFM:** it tracks the Geneformer CD163-hi disease axis (ρ = +0.53; +0.41 within Crohn's donors), so it rises with disease
-   severity, not just with the diagnosis.
-4. **Experiment:** CD40- and CD40L-deficient mice are protected from DSS colitis (Danese *et al.*, *Gut* 2007, found in our Amass
-   knockout-literature search).
+**Example target: CD40 (#30).** Every line of evidence agrees:
+1. **Genetics:** an IBD risk locus (score 0.90).
+2. **Data:** up in inflamed CD163-hi macrophages (log2FC +1.04, padj 4×10⁻⁸, replicated in both cohorts); expressed by
+   macrophages, not contaminating T cells.
+3. **bioFM:** tracks the CD163-hi disease axis (ρ = +0.53; +0.41 within Crohn's donors), rising with severity, not just diagnosis.
+4. **Experiment:** CD40- and CD40L-deficient mice are protected from DSS colitis (Danese *et al.*, *Gut* 2007, found via Amass).
 
-**Mechanism:** activated T cells (CD40L) engage CD40 on macrophages and sustain inflammatory cytokine production, so blocking
-CD40 targets T cell–macrophage cross-talk at the core of Crohn's inflammation. It's a surface receptor, so it's
-antibody-tractable.
+**Mechanism:** T-cell CD40L drives macrophage inflammation through CD40, an antibody-tractable surface receptor.
+**Limitation:** the only IBD trial is a single-arm phase 2a of ravagalimab in UC (18% endoscopic improvement, no placebo).
 
-**Honest limitation:** the only IBD clinical data is a small single-arm phase 2a of anti-CD40 ravagalimab in UC (NCT03695185:
-18% endoscopic improvement, 9.5% clinical remission, no placebo arm). So the clinical signal is modest and unproven, and
-Crohn's-specific testing is needed.
+We rejected two alternatives:
+- **TL1A (#3):** its case is genetics and phase-3 trials, and it's only weakly up in our data.
+- **OSMR:** strong fibroblast data, but anti-OSM was withdrawn in Crohn's and anti-OSMR was stopped for futility in UC.
