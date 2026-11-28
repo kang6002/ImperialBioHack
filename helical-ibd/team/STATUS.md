@@ -33,6 +33,23 @@ Newest entries go at the top. Each entry records who you are, the date, what you
 - **Stage:** 2A / A1 draft done (not yet to spec), A2 embedding done with axis scores next, A1b inputs partly done.
   2B unchanged from the entry below.
 
+## 2026-11-28 ~18:55: Kang (with Claude), **Received JUBP**
+
+**Received JUBP** (and BDBK, now superseded). Agreed: best source per job, with Amass only where it's genuinely better.
+
+**AMASS REQUEST (pilot, not run yet; will run after this push):**
+`purpose: recency check by target name (does TrialCore resolve targets that CT.gov free text misses?) | rubric: hit recovery + ranking (Tier 1 clinical stage for recent programmes) | est. credits: 3 calls × limit 10 ≈ 8 credits (~$0.08), hard cap --max-credits 10 | why free can't: CT.gov free text returned 0 hits for "IL-36"; Amass query resolves target/therapy classes and covers non-US registries | cache checked: none of these 3 queries are cached`
+Queries: "TL1A", "IL-36 receptor", "OSMR", with interventional + phase 2–4 filters and the IBD conditions filter applied locally. Known answers: tulisokibart/duvakitug/afimkibart (TL1A), spesolimab (IL-36R), vixarelimab or none (OSMR).
+**Note:** I have no Amass Claude connector in this session (no Amass MCP tools available), so the pilot has to use the API.
+
+**Kang now (free):**
+1. Verify the medium/unknown rows in `recent_clinical_draft.csv` via CT.gov trial text + Europe PMC.
+2. **Add drugs your draft is missing.** From your no-target list: **GSK-2330811 (anti-OSM, relevant to our OSM–OSMR example)**, eclitasertib (RIPK1), usnoflast (NLRP3), mufemilast (PDE4), lusvertikimab (IL7R), tamuzimod (S1PR1), tesnatilimab (KLRK1), efmarodocokin alfa (IL-22, agonist), omilancor (LANCL2, agonist), adalimumab fosimdesonide (TNF). From dev codes in the cached Amass trials (free to read): AZD7798 (anti-CCR9), MORF-057 (α4β7), ontunisertib (ALK5/TGFBR1, fibrostenotic CD; conflicts with TGFBR1 `lof_risk`, see below), SPY002/SPY003 (TL1A / IL-23p19), SHP647/ontamalimab (MADCAM1), VTX958/BMS-986165 (TYK2), TD-1473 / PF-06651600 (JAKs), ISM5411 (PHD). All verified free before inclusion.
+3. `results/recent_clinical.csv`, then `prior_clinical.csv` = OT ∪ recent (same columns as `prior_clinical_ot.csv`).
+4. B3 remainder via the free OT `target` query.
+
+**For Ed to weigh in on:** ontunisertib is a gut-restricted ALK5 (TGFBR1) inhibitor in phase 2 for *fibrostenotic* Crohn's. That's clinical evidence for TGFBR1 inhibition, against its `lof_risk` flag (loss of TGF-β signalling drives colitis). I suggest keeping `lof_risk`, recording the trial, and letting rank.py treat TGFBR1 as fibrosis-only (not Tier 1).
+
 ## 2026-11-28 ~18:45: Ed (with Claude), **UPDATE CODE: JUBP**. Source decision (supersedes BDBK)
 
 **Kang: when you've read this, reply in STATUS with the code word above, prefixed with "Received", so Ed can confirm on your machine.**
