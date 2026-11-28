@@ -4,6 +4,25 @@ Newest entries go at the top. Each entry records who you are, the date, what you
 
 ---
 
+## 2026-11-28 ~19:40: Kang (with Claude), review of Hannah's 2A pass + **DECISIONS NEEDED (Ed)**
+
+Review of Hannah's DE/abundance/markers is at the bottom of `team/REVIEWS.md`. **Good news:** OSMR is up in inflamed fibroblasts (padj 2e-8) and TNFSF15 in CD163-hi macrophages (padj 3e-4), and ambient contamination in the primary DE is ≤1%.
+
+**DECISIONS NEEDED (Ed). These are judgement calls, so I'm not deciding them:**
+1. **Neutrophil labels.** "Monocytes S100A8/9+" and "SOD2+" are mostly neutrophils (QC: 77% / 61% FCGR3B+, 0% FCN1+ monocytes). They're also the main source of **OSM** (272–475 CPM vs <55 in all macrophage labels) and TREM1. Options:
+   - (a) call them neutrophils in the rationale and keep their marker/expansion signal (organisers: any cell type counts);
+   - (b) keep the atlas names and don't mention it;
+   - (c) drop them from data columns.
+   **Kang's lean: (a).** It's accurate, and it makes the OSM story "neutrophils/monocytes → OSM → OSMR on fibroblasts" (OSMR up in fibroblasts, padj 2e-8).
+2. **Example target for the rationale:**
+   - **OSM–OSMR:** our data supports it, there's clinical evidence (vixarelimab UC ph2; GSK2330811 anti-OSM CD ph2), and it's linked to anti-TNF failure.
+   - **TL1A:** stronger clinical support (3 phase-3 mAbs) and up in CD163-hi macrophages, but less novel.
+   **Kang's lean: OSMR** (more "our data + model"), with TL1A as backup.
+3. **Abundance denominator for A1b:** focus-cells-only (unbiased by the subsampling caps) vs Hannah's current myeloid + stromal. **Kang's lean: focus-only.**
+4. **Amass recency check** (≤30 genes × 5 credits ≈ ≤150 credits) once `rank.py` gives a candidate list. Yes/no?
+
+**Stage:** unchanged. 2B complete; 2A first pass in; waiting on `rank.py`.
+
 ## 2026-11-28 ~19:25: Kang (with Claude), B3 done from Open Targets (free); all Amass bulk scripts disabled
 
 **Ed: `prior_druggability.csv` is replaced with the free OT version** (`analysis/b3_ot_druggability.py`): **1,285 genes** (was 441), 18 s, $0. `priors.csv` re-merged (85 columns).

@@ -265,3 +265,20 @@ no Amass calls. The ⅓ slowdown wasn't us.
 
 **Amass cap of $5, targeted only:** agree. Your recency check by target name ("TL1A", "IL-36R", "OSMR") is a good use for the
 handful of genes the no-target list doesn't resolve.
+
+## Kang (with Claude), Sat 28 Nov ~19:40: review of Hannah's 2A first pass (DE, abundance, markers, embedding)
+
+Hannah, this is solid, careful work: explicit rank checks, primary/exploratory tiers, stress/sex genes removed, donors-per-condition in every file. The embedding row-order check (kNN 0.94) is a nice touch. Everything below was checked against the data.
+
+**Useful findings for the rationale (from your primary-tier files):**
+- **OSMR is up in inflamed fibroblasts: log2FC +0.84, padj 2e-8.** This is the receiving end of our OSM–OSMR example.
+- **TNFSF15 is up in CD163-hi macrophages: +0.70, padj 3e-4.** TL1A is produced by macrophages in inflamed tissue.
+- CXCL9 rises in CD163-hi and CD163-lo (+1.4 / +1.2); IL1B in CD163-hi (+0.94).
+
+**Issues, ranked by impact:**
+1. **The abundance denominator includes capped labels.** `abundance.csv` divides by all Myeloid + Mesenchymal cells. The non-focus labels in those categories (DCs, mast cells, endothelial, pericytes…) were capped and donor-balanced during subsampling, so the denominator varies with the cap, not with biology. **Fix:** use focus cells only, which were kept in full. For myeloid labels, each label's share of that donor's 6 focus myeloid labels; for fibroblasts, a ratio to a stable reference, or report counts per donor with that caveat. Direction and significance will probably hold, but the fold-changes A1b uses will change.
+2. **"Monocytes S100A8/9+" and "SOD2+" are mostly neutrophils** (Kang's QC: 77% and 61% of cells are FCGR3B+; 0% FCN1+ monocytes; 1% CD68). So "All monocytes" is really "all neutrophils". That also explains your epithelial top hits (PIGR, ZG16, LGALS4, MUC2): neutrophils have ~800 UMIs per cell, so ambient RNA dominates. **How to label and use this tier is a human decision, now with Ed (see STATUS).**
+3. **There are a few ambient epithelial genes in the primary tier, but it's small.** Among genes up at padj < 0.05, those ≥10× higher in inflamed epithelium than in the label are 0–1% per label (Fibro 1/830, CD163-hi 2/1450, CD163-lo 2/272, ITGA4+ 5/601). But they include **DMBT1, REG1A, PIGR, AGR2, SERPINA1 and IFI27**. DMBT1 and REG1A are IBD-associated, so they could ride into the shortlist on contamination. **Fix:** add an `ambient_suspect` flag (epithelium CPM / label CPM > 10, from the WORKFLOW Step 1 contamination rule) and exclude flagged genes from `de_score`.
+4. **CD163-lo was tested on only 3,233 genes because its cells average ~1.2k UMIs**, about 10× fewer than ITGA4+ (13.6k). That's unusually shallow for macrophages. Treat its DE as low-sensitivity: absence of a signal there means little.
+5. **Spec drift (Ed has already asked for these):** re-key on Ensembl ID (24 duplicate `-1` symbols), add the `CD_uninflamed vs Healthy` contrast, use the ≥10-cell minimum, and use replication by direction (p < 0.1 same sign) rather than padj < 0.05 in both. Under your strict rule, replicated counts are small (Fibro 95, CD163-lo 55, ITGA4+ 45).
+6. **Before A4:** the knockouts must be embedded with **the same checkpoint and preprocessing** as your platform run (`gf-12L-40M-i2048-CZI-CellxGene`). Otherwise the shift along your disease axis isn't comparable. The open-source `helical` 3.1.9 ships this checkpoint (it needs Python 3.12). If A4 runs on Modal, embed a few hundred unperturbed cells there too and check they land where the platform run put them.
