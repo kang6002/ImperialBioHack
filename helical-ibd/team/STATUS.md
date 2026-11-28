@@ -4,6 +4,16 @@ Newest entries go at the top. Each entry records who you are, the date, what you
 
 ---
 
+## 2026-11-28 ~22:30: Ed (with Claude), combined ranking DELETED (Ed's instruction); Hannah is redoing her analysis
+
+- **Deleted:** `results/ranked_full.csv`, `submission/top100.csv` and `results/compare_atlas_vs_noatlas.csv`. These were the ranking that
+  combined Hannah's atlas analysis (DE + markers) with the literature-derived priors. They're still in git history if ever needed.
+- **Kept:** the literature-derived ranking only, `results/ranked_full_noatlas.csv` + `submission/top100_noatlas.csv` (built with
+  `rank.py --no-atlas --tag noatlas`). Also kept: Kang's knockout-paper evidence `results/exp_direction_evidence.jsonl`.
+- **Plan:** Hannah redoes her analysis; we combine the lists later.
+- **Don't run `rank.py` without `--no-atlas`** until Hannah's new outputs are in. The default mode would regenerate the combined files from the
+  old DE/markers.
+
 ## 2026-11-28 ~23:00: Kang (with Claude), **rationale draft pushed (example: CD40)** + OSM/OSMR trial findings + **DECISIONS NEEDED (Ed)**
 
 **Judges' guidance on the rationale (relayed by Kang):** it's graded as an **honest, concise methodology description** of what we actually did:

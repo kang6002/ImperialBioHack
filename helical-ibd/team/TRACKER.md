@@ -26,7 +26,7 @@ every time someone pushes. Detailed logs are in `STATUS.md`, critiques in `REVIE
 | Rationale (½ page) | **Submission 2 only** | unassigned | ❌ not started | `submission/rationale.md` |
 | Demo video | **Submission 2 only** | unassigned | ❌ not started | (link) |
 
-**Draft submission 1 is ready** (`submission/top100.csv`, passes validation). **Draft top 10:** ITGA4, IL12B, TNFSF15 (TL1A), IL23R, TNF, IL23A, ITGB7, IL12A, S1PR1, S1PR5. These are all approved or
+**Combined ranking deleted (Ed, 22:30): Hannah is redoing her analysis.** Current candidate: the literature-derived list `submission/top100_noatlas.csv` (passes validation). **Draft top 10:** ITGA4, IL12B, TNFSF15 (TL1A), IL23R, TNF, IL23A, ITGB7, IL12A, S1PR1, S1PR5. These are all approved or
 phase-3 IBD drug targets.
 
 **The list's makeup:**
