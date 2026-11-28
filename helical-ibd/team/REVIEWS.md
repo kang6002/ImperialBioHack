@@ -65,3 +65,10 @@ It's 15:50 and nothing is built yet. The critical path to submission 1 (about 19
 
 - Is the hidden list matched on symbols or Ensembl IDs? Submitting Ensembl IDs would sidestep the 2018 → current symbol renaming risk entirely.
 - Is the hidden list Crohn's-specific or IBD-wide? This sets whether UC-only targets are worth ranking.
+
+### Follow-up checks (Kang, with Claude, Sat 28 Nov 15:55)
+
+Two claims from the review above, now tested:
+
+- **Modal is viable, with one catch.** The open-source `helical` package (latest 3.1.9 on PyPI) ships the same Geneformer checkpoint the platform uses: `gf-12L-40M-i2048-CZI-CellxGene` is in its `GeneformerConfig` model list. So the axis and the knockouts can run in one Modal job with the platform's model, as point 2 proposes. **The catch: it requires Python ≥3.12 and <3.13.** Our local `.venv` is 3.13, so pin the Modal image to `python_version="3.12"`. Locally, `helical` needs a separate 3.12 environment. It also pins `torch==2.10.0`, `pandas==2.2.2` and `numpy<2.3`, which clash with our local env, so keep the two environments separate.
+- **Amass GeneCore lookup returns IDs only.** `POST /cores/genecore/records/lookup` (body: `{"items": [{"ensemblGeneId": "ENSG..."}, ...]}`) converts IDs to Amass IDs. It does not return druggability or safety fields. B3 therefore needs one lookup batch, then **one `GET /records/{amassId}` per gene**: about 500 requests for the shortlist, roughly 9 minutes at the 60/min team limit. Only one person runs it, and every response is cached so it's never re-fetched.
