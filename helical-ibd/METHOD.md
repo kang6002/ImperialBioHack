@@ -17,7 +17,9 @@ Last updated: Sat 28 Nov ~23:40 (Ed + Claude): focus weighting added; current li
 | Our data: DE | `de.py` | `de/de_<label>_<contrast>.csv` | Atlas pseudobulk DESeq2, ≥10 cells/donor, `~cohort+sex+age+log2(n_cells)+condition` | Hannah |
 | Our data: expansion markers | `abundance_markers.py` | `markers.csv`, `abundance.csv` | Atlas | Hannah |
 | Helical embedding | `subset_focus.py`, `attach_embedding.py` | `embeddings_gf12L.h5ad` (local) | Helical platform, `gf-12L-40M-i2048-CZI-CellxGene`, 69k focus cells | Hannah |
-| Disease axis (A2) | `axis.py` | `axis_scores_sct.csv` (+ `axis_gene_assoc.csv`, `axis_validation.csv`, …) | The embedding above + raw counts. **Not read by rank.py** (the name is deliberately not `axis_scores.csv`) | Hannah |
+| Disease axis (A2) | `axis.py` | `axis_scores_sct.csv` (+ `axis_gene_assoc.csv`, `axis_validation.csv`, …) | The embedding above + raw counts; score from Fibroblasts / CD163-hi / CD163-lo (ITGA4+ excluded). **Not read by rank.py** (the name is deliberately not `axis_scores.csv`) | Hannah |
+| Data-only ranking (A2b) | `profiles.py` → `data_only_rank.py` | `data_only_rank.csv`, `agonist_ideas.csv` | DE + axis + state markers ONLY (no priors). **Not read by rank.py** | Hannah |
+| KO candidates (A3) | `ko_candidates.py` | `ko_candidates.csv` | Data-only top 400 ∪ `ranked_full_noatlas.csv` top 100 ∪ positive controls ∪ 150 expression-matched negative controls | Hannah |
 | **Rank** | `rank.py` | `ranked_full.csv`, `submission/top100.csv` | `priors.csv` + DE + markers (+ `ko_scores.csv` / `axis_scores.csv` when they exist) | Ed |
 | Validate | `validate_submission.py` | none | Format, current HGNC symbols, no avoid-list genes | Ed |
 

@@ -115,17 +115,46 @@ Two evidence streams run **in parallel** and merge into one gene × evidence mat
 - Gene association is **per donor**: donor-mean axis score vs pseudobulk expression. Correlating per cell treats thousands of
   cells from the same donors as independent (pseudoreplication).
 - **Done (Hannah, `analysis/axis.py`).** Leave-one-donor-out AUC 0.82 / 0.83 / 0.83 / 0.73 (Fibroblasts / CD163-hi / CD163-lo /
-  ITGA4+). Gene `score` = rho if rho > 0 and q < 0.05 across all donors **and** within CD donors only.
+  ITGA4+). Gene `score` = rho if rho > 0 and q < 0.05 across all donors **and** within CD donors only, max over
+  **Fibroblasts, CD163-hi and CD163-lo. ITGA4+ is excluded from `score`** (Kang's review: compositional axis). 1,467 genes > 0
+  (was 2,498 with ITGA4+). ITGA4+ keeps its axis and gene associations in `axis_gene_assoc.csv`.
 - Output: `results/embeddings_gf12L.h5ad` (gitignored, local), **`results/axis_scores_sct.csv`** (per gene), plus
   `axis_gene_assoc.csv`, `axis_validation.csv`, `axis_donor_scores.csv`, `axis_cell_scores.csv.gz`.
 - **Deliberately not named `axis_scores.csv`, so `rank.py` does not read it.** Wired in as-is, it swaps 15 genes in the top 100.
-  Kang's review shows the ITGA4+ axis is largely compositional (monocyte-like cells; CD14 +0.71 there only). Before any wiring, drop
-  ITGA4+ from `score` and use the axis as corroboration only (≤ 0.5× in `data_support`). The decision is Ed's.
+  (That 15-gene figure was measured with ITGA4+ still in the score.) If it is ever wired in, use it as corroboration only (≤ 0.5× in
+  `data_support`). The decision is Ed's.
 
-### A3. Shortlist ~300 candidates · free
-- Rank by DE + expansion marker + axis score; always include known targets and genetics genes from 2B that are expressed in focus cells.
-- Add **≥100 random negative-control genes**, sampled so they span the same expression-level bins as the candidates.
-- Output: `results/candidates.txt` (2B's literature step reads this)
+### A2b. Data-only ranking · free · **done (Hannah, `analysis/data_only_rank.py`)**
+- A gene ranking from the atlas + Helical model **only**. It reads no `priors.csv` / `ranked_full*`, and uses no genetics, clinical,
+  druggability or literature evidence. It is independent of the prior-knowledge list, for comparison and for the KO shortlist.
+- **Universe:** 13,402 genes (≥5% detection in a focus label, technical genes removed).
+- **Ambient-suspect flag (per focus label):** pooled CD_inflamed CPM in an epithelial or plasma lineage > 10× the label's own CPM.
+  It removes that label's contribution. Catches PIGR, REG1A, DMBT1, AGR2, IGHG1, JCHAIN, SERPINA1.
+- **Components, each rank-normalised to 0–1, equal-weight sum:**
+  - `de_score`: inflamed vs healthy, up only, padj < 0.05 gate, log2FC percentile **within** each label, +0.1 if replicated; max
+    over labels; untested = missing;
+  - `axis_score`: from A2;
+  - `state_marker_score`: specificity vs all 57 labels × log2 expansion, max over the expanding labels.
+  - Flags: `replicated_flag`, `graded_flag` (also up in uninflamed vs healthy).
+- Strongly down genes (padj < 0.05, log2FC ≤ −1, never up) → `results/agonist_ideas.csv` (58).
+- Per-label CPM for all 57 labels: `analysis/profiles.py` → `data/label_profiles.npz` (local cache, gitignored).
+- Output: `results/data_only_rank.csv` (13,344 genes, untruncated).
+- **No biology filters yet:** the top includes CD274 (PD-L1, avoid list) and ICAM1 (clinical failure).
+- **Overlap with the prior-knowledge top 100 (`top100_noatlas.csv`, after Ed's focus decision): 7 genes** (PDE4B, ICAM1, PLAU,
+  IL1B, CD40, INHBA, CCR1).
+
+### A3. Shortlist + KO candidates · free · **done as `results/ko_candidates.csv` (Hannah, `analysis/ko_candidates.py`)**
+- **Union of:**
+  - data-only top 400;
+  - prior-knowledge top 100 (`ranked_full_noatlas.csv`);
+  - cell-intrinsic positive controls JAK1, STAT1, NFKB1 (CD163-hi) and OSMR, STAT3 (Fibroblasts). No secreted ligands.
+  - **150 negative controls** matched to the candidates' joint expression-bin distribution (CD_inflamed Fibroblasts × CD163-hi).
+- Every gene carries `source` ∈ {literature, data, both, pos_control, neg_control}, `in_data` / `in_literature`, expression bins
+  0–5 per KO label, and `knockout_testable`. **Carry `source` and the bins through to `ko_scores.csv`.**
+- Current counts: 629 genes (pos 5, both 19, literature 78, data 377, neg 150). 4 literature genes are untestable (CXCR1, IL12B,
+  IL21, IFNG: <1% detection in both KO labels).
+- **Rerun `ko_candidates.py` whenever `ranked_full_noatlas.csv` changes.**
+- (The old `results/candidates.txt` output is replaced by this file.)
 
 ### A4. In silico knockout screen · Modal (preferred) or Helical · get a quote first
 - **Helical's `triggerPerturbation` cannot do this.** It is PerturbGen only: trained on an LPS time course, it masks genes from a

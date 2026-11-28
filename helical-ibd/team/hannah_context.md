@@ -12,17 +12,21 @@ without the original chat. Written Sat 28 Nov 2026 ~22:30. **Read with:** `../ME
   - A1 pseudobulk DE (to spec);
   - abundance + marker tables (first pass);
   - Helical Geneformer embedding of the 69k focus cells;
-  - A2 disease-axis scores (standalone file).
+  - A2 disease-axis scores (standalone file; **ITGA4+ excluded from the score** since ~23:50);
+  - **A2b data-only ranking** (`data_only_rank.csv`, no priors);
+  - **A3 KO candidate list** (`ko_candidates.csv`, 629 genes).
 - **Not done (Hannah's stream), in priority order:**
-  1. A4 knockout screen;
-  2. ITGA4+ handling in the axis score;
-  3. `ambient_suspect` flag in DE;
-  4. per-cohort NaN fix in `de.py`;
-  5. ITGA4+ sensitivity run without `log_n_cells`;
-  6. focus-only abundance denominator + A1b `state_marker_scores.csv`;
-  7. A3 shortlist.
+  1. A4 knockout screen (input ready);
+  2. per-cohort NaN fix in `de.py`;
+  3. ITGA4+ sensitivity run without `log_n_cells`;
+  4. `ambient_suspect` flag inside `de.py` outputs (it exists in `data_only_rank.py` only);
+  5. focus-only abundance denominator;
+  6. biology filters on the data-only list.
 
   Details in §7.
+- **Update (~23:50, `top100.csv` deleted):** Ed deleted the combined (atlas + priors) ranking. The live list is
+  `submission/top100_noatlas.csv` (priors only, with Ed's fibroblast/macrophage focus weighting). The data-only list overlaps it by
+  7/100 (PDE4B, ICAM1, PLAU, IL1B, CD40, INHBA, CCR1). Ed: "Hannah's redone analysis will be combined later."
 - **Hard rules:**
   - never commit `*.h5ad`, `data/`, `.venv/`, `.env` or files >50 MB;
   - join on **Ensembl ID**;
@@ -69,6 +73,7 @@ without the original chat. Written Sat 28 Nov 2026 ~22:30. **Read with:** `../ME
 | Focus subset | `~/biohack-helical/data/focus_69k.h5ad` | 333 MB; rebuilt by `subset_focus.py` |
 | Raw embedding | `~/biohack-helical/data/helical_runs/gf-12L-40M-i2048-CZI-CellxGene.npy` | 69,005 × 512 float32, 141 MB |
 | Embedding + obs | `~/biohack-helical/results/embeddings_gf12L.h5ad` | 153 MB, gitignored; rebuilt by `attach_embedding.py` |
+| 57-label profiles | `~/biohack-helical/data/label_profiles.npz` | 16 MB cache, built automatically by `profiles.py` on first use (one pass over the atlas) |
 
 **Package versions used:** scanpy 1.13.0, anndata 0.13.4, pydeseq2 0.7.0, formulaic 1.2.2, statsmodels 0.15.0,
 scikit-learn 1.9.1, scipy 1.18.1, numpy 2.5.5, pandas 3.1.1, h5py 3.16.0.
@@ -85,6 +90,8 @@ mkdir -p data && curl -fL -o data/IBDverse_TI_atlas_300k_cells.h5ad \
 # embedding: download the .npy from the Helical run (section 3), then
 .venv/bin/python helical-ibd/analysis/attach_embedding.py <npy> data/focus_69k.h5ad results/embeddings_gf12L.h5ad
 .venv/bin/python helical-ibd/analysis/axis.py --emb results/embeddings_gf12L.h5ad --counts data/focus_69k.h5ad --out helical-ibd/results
+.venv/bin/python helical-ibd/analysis/data_only_rank.py --res helical-ibd/results     # builds data/label_profiles.npz if missing
+.venv/bin/python helical-ibd/analysis/ko_candidates.py --res helical-ibd/results --ed-ranking helical-ibd/results/ranked_full_noatlas.csv
 ```
 Hannah ran the scripts from `~/biohack-helical` with relative `data/` and `results/` paths, and with `python -I`.
 `axis.py` imports `excluded()` from `de.py`, so keep the two in the same folder.
@@ -279,9 +286,11 @@ To run it in another checkout, symlink `data/` there.
   - genes kept if CPM ≥ 1 in ≥ 20% of donors;
   - computed across all donors (`rho, p, q`) **and within CD donors only** (`rho_cd, p_cd, q_cd`), BH per label.
 - **`axis_scores_sct.csv`:**
-  - `score` = max over the **4 primary labels** of `rho` where rho > 0, q < 0.05, rho_cd > 0 and q_cd < 0.05; else 0;
+  - `score` = max over **Fibroblasts, CD163-hi and CD163-lo** (`SCORE_LABELS`; **ITGA4+ excluded** since ~23:50, per Kang's
+    review) of `rho` where rho > 0, q < 0.05, rho_cd > 0 and q_cd < 0.05; else 0;
   - columns `ensembl_id, atlas_symbol, score, best_label, rho, q`;
-  - 2,498 of 18,957 genes are > 0. Without the within-CD condition, 4,715 would be.
+  - **1,467** of 18,957 genes are > 0 (CD163-hi 1,055 / CD163-lo 235 / Fibroblasts 177);
+  - with ITGA4+ included it was 2,498, and without the within-CD condition 4,715.
 - **Positive controls** (best primary label, rho / rho_cd):
 
   | Gene | Label | rho / rho_cd |
@@ -295,7 +304,8 @@ To run it in another checkout, symlink `data/` there.
   | IL1B | CD163-hi | 0.32 / 0.41 |
   | TNF, JAK1, IL23R, ITGA4 | — | flat (they act through signalling or trafficking, not expression level) |
 
-- **Ranking impact test** (in a scratch copy, not pushed):
+- **Ranking impact test** (in a scratch copy, not pushed; measured **before** ITGA4+ was excluded, against the since-deleted
+  combined ranking):
   - with the file named `axis_scores.csv`, 15 genes swap in the top 100;
   - out: B3GNT2, CALHM6, ELMO1, ERAP1, ERAP2, FAP, FUCA2, IL18R1, PDE4A, PRKCQ, SHC1, SKAP2, SLC9A3, SNX20, TGFB1;
   - in: ACVR2A, COXFA4, KRAS, LNPEP, NOTCH2, PPP3CA, PRKAA1, PTK2B, S1PR3, SCN3A, SLC22A4, SMAD3, TLR4, TLR8, TNFRSF9;
@@ -307,6 +317,66 @@ To run it in another checkout, symlink `data/` there.
   - Spearman(axis, de_score) = 0.61.
   - **Suggestions:** drop ITGA4+ from `score` (~1,100 genes stay positive); use the axis as corroboration only; use the
     Fibroblast / CD163-hi axes as the A4 readout.
+
+### 5.7 `profiles.py` → `data/label_profiles.npz` (local cache)
+- One chunked pass over all 300k cells.
+- Per (label × condition) group: summed counts, detection counts, library sizes and cell counts.
+- `load()` + `agg(prof, conditions)` give gene × label CPM and detection fraction.
+- Strings are saved as numpy unicode, so the cache loads with `allow_pickle=False`.
+
+### 5.8 `data_only_rank.py` (A2b) → `results/data_only_rank.csv`, `results/agonist_ideas.csv`
+- **Independence:** atlas + Helical model only. It reads no `priors.csv` / `ranked_full*` and uses no genetics, clinical, druggability or
+  literature evidence.
+- **Universe:** 13,402 genes (≥5% detection in a focus label; `de.excluded()` technical genes removed).
+- **Ambient-suspect (per focus label):** pooled CD_inflamed CPM of Enterocyte / Secretory / Stem cell / Plasma B > 10 × (label CPM + 0.1).
+  - Flagged per label: Fibro 350, CD163-hi 981, CD163-lo 1,491, ITGA4+ 1,039.
+  - An ambient gene contributes nothing from that label.
+  - A first version used the max over individual sub-labels; it flagged ~45% of the fibroblast up-genes, so it was replaced by pooled
+    lineages.
+- **`de_score`:** per primary label, up genes with padj < 0.05.
+  - Score = 0.9 × percentile of log2FC within the label + 0.1 × (replicated & padj < 0.05).
+  - Tested-but-not-up = 0; untested = NaN. Max over labels.
+- **`axis_score`:** from `axis_scores_sct.csv`; 0 if ambient in its best label.
+- **`state_marker_score`:**
+  - Expanding labels = `abundance.csv` padj_bh < 0.05 and log2 expansion > 0: CXCL9/10+ 2.14, ITGA4+ 0.80, S100A8/9+ 3.22, SOD2+ 2.93.
+  - Specificity = clip(2·CPM_L/(CPM_L + CPM_max_other) − 1, 0), where "other" = the 56 labels minus the other expanding labels.
+  - Requires ≥10% detection in L. Score = specificity × expansion; max over labels.
+  - `markers.csv` is used only for the `is_focus_marker` annotation.
+- **Combine:** each component rank-normalised to (0,1] among positive values (0/NaN → 0), then an equal-weight sum.
+  Sorted by combined, then n_components, then de_score.
+- **Direction:** genes with padj < 0.05 and log2FC ≤ −1 in a primary label and never up → `agonist_ideas.csv` (58 genes), excluded
+  from the ranking.
+- **Output columns:** `ensembl_id, symbol, data_rank, combined_score, de_score, axis_score, state_marker_score, best_label,
+  replicated_flag, graded_flag, n_components, de_best_label, axis_best_label, state_marker_label, is_focus_marker,
+  de_tested_labels, ambient_suspect_labels`.
+- **Results:**
+  - 13,344 ranked. Components: 0: 9,955 / 1: 2,029 / 2: 1,004 / 3: 356; the whole top 100 has all 3.
+  - Top 10: SOD2, GBP1, NAMPT, GBP5, LIMK2, FCGR1A, CEBPB, LITAF, PDE4B, SOCS3.
+  - Top-100 best_label: CD163-hi 62, S100A8/9+ 12, Fibro 11, SOD2+ 11, CD163-lo 3, ITGA4+ 1.
+  - The list is dominated by interferon/inflammation-response genes.
+  - **No biology filters yet**, so CD274 (avoid list) and ICAM1 (clinical failure) are in the top 20.
+  - `graded_flag` is 0 in fibroblasts (only 1 gene is significant there for uninflamed vs healthy).
+- **Overlap with `top100_noatlas.csv` (Ed's 23:40 version, after the focus decision): 7/100**: PDE4B 9/40, ICAM1 17/86, PLAU 43/19,
+  IL1B 54/93, CD40 81/32, INHBA 82/41, CCR1 100/21 (data rank / Ed rank).
+  - Of Ed's 100, 84 are in the universe and 21 are in the data top 400.
+  - Against Ed's earlier pre-focus list the overlap was 5.
+
+### 5.9 `ko_candidates.py` (A3) → `results/ko_candidates.csv`
+- **Union of:**
+  - data-only top 400;
+  - Ed's `ranked_full_noatlas.csv` rank ≤ 100;
+  - positive controls JAK1, STAT1, NFKB1 (`ko_label` CD163-hi) and OSMR, STAT3 (Fibroblasts). No secreted ligands.
+  - 150 negative controls from the remaining universe (not ambient in Fibro / CD163-hi).
+- **Negative-control matching:** sampled to match the candidates' joint (fibro bin, CD163-hi bin) distribution with largest-remainder
+  allocation, seed 0. Neighbouring bins fill any shortfall.
+- **Expression bins:** per KO label in CD_inflamed cells. 0 = <1% detection (untestable); 1–5 = log-CPM quintiles among expressed
+  universe genes.
+- **Columns:** `ensembl_id, symbol, in_data, in_literature, source, ko_label, data_rank, ed_rank`, then `bin_/cpm_/pct_expr_/
+  n_expr_cells_` × {fibroblasts, cd163hi}, then `knockout_testable`.
+  - `source` precedence: pos_control > both > literature | data.
+- **Current result:** 629 genes = pos 5 / both 19 / literature 78 / data 377 / neg 150. Untestable: CXCR1, IL12B, IL21, IFNG
+  (+1 negative control).
+- **Rerun whenever Ed's `ranked_full_noatlas.csv` changes.** It changed at 23:40 and was rerun.
 
 ---
 
@@ -322,6 +392,11 @@ To run it in another checkout, symlink `data/` there.
 7. **The axis score requires within-CD association too**, so it measures what the embedding adds beyond the condition label.
 8. **The axis stays standalone** (`axis_scores_sct.csv`) and is not wired into `rank.py`. Ed's ranking is primarily prior
    knowledge; wiring and weighting are Ed's call.
+9. **ITGA4+ is excluded from the axis gene score** (Kang: compositional).
+10. **The data-only ranking is built completely independently of the priors**, so it can be compared with Ed's list and fed into the
+    KO screen: equal weights, no biology filters for now, ambient filter via pooled lineages.
+11. **The KO screen input** = data top 400 ∪ literature top 100 ∪ cell-intrinsic positive controls ∪ 150 expression-matched negative
+    controls.
 
 ---
 
@@ -337,9 +412,10 @@ To run it in another checkout, symlink `data/` there.
      unperturbed cells there too and check they land where the platform run put them.
    - **Option 2 (Helical):** all perturbed cells in **one** dataset and **one** job (≈ 60k cells ≈ 0.7–1 credit).
    - Output: `results/ko_scores.csv` (keyed on `ensembl_id`, column `score`; `rank.py` reads `ko_score` from it).
-2. **ITGA4+ in the axis score:** recompute `score` over Fibroblasts / CD163-hi / CD163-lo only, or require confirmation in a second
-   label. Re-check the 15-gene swap.
-3. **`ambient_suspect` flag in DE:** flag genes with epithelium CPM / label CPM > 10 (WORKFLOW Step 1 rule) and exclude them from
+   **The gene list is ready:** `results/ko_candidates.csv` (629 genes with source + expression-bin tags).
+2. ~~ITGA4+ in the axis score~~ **done (~23:50)**: the score now uses Fibroblasts / CD163-hi / CD163-lo only.
+3. **`ambient_suspect` flag in DE** (already applied inside `data_only_rank.py`; still missing from `de.py` outputs, which Ed's
+   `de_score` would read): flag genes with epithelium CPM / label CPM > 10 (WORKFLOW Step 1 rule) and exclude them from
    `de_score`. Known examples: DMBT1, REG1A, PIGR, AGR2, SERPINA1, IFI27. Needed before submission 2.
 4. **`de.py` per-cohort NaN bug:** each cohort model filters genes on its own, so strong hits can be untestable in one cohort
    (e.g. SOCS3) and get `replicated=False`. Affected genes: 109 / 96 / 53 strong hits in Fibro / CD163-hi / CD163-lo.
@@ -349,7 +425,9 @@ To run it in another checkout, symlink `data/` there.
    lot, prefer the model without it and say so in the rationale.
 6. **Abundance denominator → focus cells only** (Ed's decision), then build **A1b `results/state_marker_scores.csv`**: specificity
    vs all 57 labels × log fold-expansion (cells per donor, inflamed vs healthy), max over expanding labels.
-7. **A3 shortlist:** ~300 candidates + ≥100 expression-matched negative controls → `results/candidates.txt`.
+7. ~~A3 shortlist~~ **done** as `results/ko_candidates.csv`.
+   - **New:** add biology filters to the data-only list (avoid list, clinical failures, druggability), if it is to be used as a
+     target list rather than as KO input.
 8. **Treat CD163-lo DE as low-sensitivity** (1.2k UMIs/cell; 3,047 genes tested). Consider a CPM-based gene filter.
 
 ---

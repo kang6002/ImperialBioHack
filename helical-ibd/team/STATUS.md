@@ -4,6 +4,34 @@ Newest entries go at the top. Each entry records who you are, the date, what you
 
 ---
 
+## 2026-11-28 ~23:50: Hannah (with Claude), **data-only ranking + KO candidate list**; axis score now excludes ITGA4+
+
+- **A2 updated:** `axis_scores_sct.csv` is regenerated with **ITGA4+ excluded from `score`** (Kang's review). 1,467 genes > 0
+  (CD163-hi 1,055 / CD163-lo 235 / Fibroblasts 177). Still standalone; rank.py doesn't read it.
+- **New `analysis/data_only_rank.py` → `results/data_only_rank.csv`:** atlas + Helical model ONLY. It reads no priors / ranked_full files.
+  - Components: within-label-percentile DE, the axis, and state markers (specificity vs all 57 labels × expansion);
+    rank-normalised, equal weight.
+  - Per-label ambient-suspect filter (pooled epithelial/plasma CPM > 10×).
+  - Down genes → `results/agonist_ideas.csv` (58).
+  - 13,344 genes ranked. By number of components: 0: 9,955 · 1: 2,029 · 2: 1,004 · 3: 356. **The whole top 100 has all 3.**
+  - Top 10: SOD2, GBP1, NAMPT, GBP5, LIMK2, FCGR1A, CEBPB, LITAF, PDE4B, SOCS3.
+  - CD163-hi is the best label for 62/100 (via the axis).
+  - **No biology filters yet:** CD274 (avoid list) and ICAM1 (clinical failure) are in the top 20.
+- **Overlap with Ed's current `top100_noatlas.csv` (post focus decision): 7/100**: PDE4B (data #9 / Ed #40), ICAM1 (17/86),
+  PLAU (43/19), IL1B (54/93), CD40 (81/32), INHBA (82/41), CCR1 (100/21).
+  - Of Ed's 100, 84 are in the data universe and 21 reach the data top 400.
+- **New `analysis/ko_candidates.py` → `results/ko_candidates.csv` (A4 input), 629 genes:** pos_control 5, both 19, literature 78,
+  data 377, neg_control 150.
+  - Negative controls are matched on joint expression bins (CD_inflamed Fibroblasts × CD163-hi).
+  - Untestable (<1% detection in both): CXCR1, IL12B, IL21, IFNG.
+  - **Built against Ed's 23:40 `ranked_full_noatlas.csv`; rerun it if that file changes.**
+- **New `analysis/profiles.py`:** per-label CPM/detection for all 57 labels; local cache `data/label_profiles.npz`, gitignored.
+- **Docs:** WORKFLOW A2 / A2b / A3, METHOD §1, TRACKER §1 and `team/hannah_context.md` updated.
+- **Not done yet:** the ITGA4+ DE sensitivity run without `log_n_cells`; the per-cohort NaN fix.
+- **Next (Hannah):** A4 knockout screen on `ko_candidates.csv`.
+- **Stage:** 2A / A1 done, A2 done (ITGA4+ excluded), A2b data-only ranking done, A3 KO candidates done, A4 not started.
+  2B: see Ed's 23:40 entry.
+
 ## 2026-11-28 ~23:40: Ed (with Claude), **focus decision applied**: very strong weight to fibroblasts + macrophages, monocytes within reason
 
 **Ed's decision (TRACKER §3.11):** *"focus with a very very strong weight towards fibroblasts and macrophages. Monocytes should be included as well within reason."*

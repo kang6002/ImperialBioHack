@@ -18,7 +18,9 @@ Outputs (results/):
   axis_cell_scores.csv.gz per cell: axis score for its own label
   axis_gene_assoc.csv     per gene x label: rho, p, q (all donors) and rho_cd, p_cd (CD donors only), tier
   axis_scores_sct.csv     per gene (deliberately NOT named axis_scores.csv, so rank.py does not read it): ensembl_id, atlas_symbol, score, best_label, rho, q.
-                          score = max over PRIMARY labels of the all-donor rho where rho > 0 and q < 0.05 AND the
+                          score = max over SCORE_LABELS (Fibroblasts, CD163-hi, CD163-lo; ITGA4+ is EXCLUDED because
+                          its axis is compositional, i.e. monocyte-like cells; Kang's review 22:20) of the all-donor
+                          rho where rho > 0 and q < 0.05 AND the
                           within-CD association also holds (rho_cd > 0, q_cd < 0.05), else 0. The within-CD condition
                           keeps genes that track the axis beyond the Healthy/CD label, which is the embedding's added
                           value over A1 DE. Without it, ~4.7k genes qualify; with it, ~2.5k.
@@ -45,7 +47,9 @@ from de import excluded  # noqa: E402  same technical-gene filter as A1
 
 PRIMARY = ["Fibroblasts", "Macrophages CD163-hi", "Macrophages CD163-lo", "Macrophages ITGA4+"]
 EXPLORATORY = ["Macrophages CCL3/4+ CXCL9/10+", "Monocytes S100A8/9+", "Monocytes SOD2+"]
-MIN_CELLS = 10        # same donor threshold as A1
+# labels allowed to contribute to the per-gene `score` (ITGA4+ still gets an axis + gene association, just not a score)
+SCORE_LABELS = ["Fibroblasts", "Macrophages CD163-hi", "Macrophages CD163-lo"]
+MIN_CELLS = 10       # same donor threshold as A1
 MIN_CPM, MIN_FRAC = 1.0, 0.2   # gene kept if CPM >= 1 in >= 20% of that label's donors
 Q = 0.05
 
@@ -171,7 +175,7 @@ def main():
     A = pd.concat(assoc)
     A.to_csv(out / "axis_gene_assoc.csv", index=False)
 
-    P = A[(A.tier == "primary") & (A.rho > 0) & (A.q < Q) & (A.rho_cd > 0) & (A.q_cd < Q)].sort_values("rho", ascending=False).drop_duplicates("ensembl_id")
+    P = A[A.label.isin(SCORE_LABELS) & (A.rho > 0) & (A.q < Q) & (A.rho_cd > 0) & (A.q_cd < Q)].sort_values("rho", ascending=False).drop_duplicates("ensembl_id")
     allg = A.drop_duplicates("ensembl_id")[["ensembl_id", "atlas_symbol"]].set_index("ensembl_id")
     S = allg.join(P.set_index("ensembl_id")[["label", "rho", "q"]].rename(columns={"label": "best_label"}))
     S["score"] = S["rho"].clip(0, 1).fillna(0.0)
