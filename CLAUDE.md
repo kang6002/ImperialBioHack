@@ -20,3 +20,9 @@ A useful review is specific and critical, not a summary. Cover:
 4. **Feasibility** before the Sunday 12:00 deadline, and Helical credit cost (about 5 credits in total).
 5. **Gaps and risks** that neither plan covers.
 6. **Recommendations:** concrete changes ranked by expected impact on the score, each with the section it applies to.
+## Amass: main pipeline, every call gated (Ed's decision, Sat 28 Nov ~18:25)
+
+Amass stays our **main evidence pipeline**: clinical trials, drugs, regulatory records and literature, with citations.
+Credits are scarce: ~21,300 left of 25,472, after ~$41 was lost to a search bug. So **every Amass call is critiqued harshly
+before it runs.** Follow the "Amass spend gate" in `helical-ibd/WORKFLOW.md` (Step 2B). Never make bulk Amass calls without
+an approved request logged in `helical-ibd/team/STATUS.md`.

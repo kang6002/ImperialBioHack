@@ -139,7 +139,46 @@ Two evidence streams run **in parallel** and merge into one gene × evidence mat
 Amass setup: put `AMASS_API_KEY=...` in the repo-root `.env` (gitignored). **Never** paste the key into a tracked script or a
 shell command. The `amass-api` skill is already committed (`.claude/skills/amass-api`).
 API reference: https://platform.amass.tech/documentation/for-ai-agents/llm-quick-reference
-**Rate limit: 60 requests/min shared across the team.** Cache raw responses in `results/amass_cache/`; only one person runs bulk jobs at a time.
+**Rate limit: 60 requests/min per Amass account.** Cache raw responses in `results/amass_cache/`; only one person runs Amass jobs at a time.
+
+### Amass: our main pipeline, with a harsh spend gate (Ed's decision, Sat 28 Nov ~18:25)
+
+**Role.** Amass is the **main evidence pipeline** for 2B. It's the one tool that searches trials, drugs, FDA/EMA records,
+papers and patents together with citations, which is exactly what the hidden list ("genetic, clinical and experimental
+evidence") and the rationale (25 pts) reward. Open Targets (free) is the **cross-check and gap-filler**:
+- structured mechanism and action types (DrugCore descriptions don't carry them);
+- genetics;
+- the free OT `target` fields, which match Amass GeneCore.
+
+**Budget.** 25,472 credits at the start (~$255). **~21,300 left**: ~4,150 spent, 74% of it on the B1 "disease" search bug.
+1 credit = $0.01. Search: $0.05 per 20 results. Record fetch: $0.01.
+
+**The spend gate. No Amass call runs until all six steps pass:**
+1. **Request logged in `team/STATUS.md`** as `AMASS REQUEST: <purpose> | rubric points it moves | est. credits | why a free
+   source (OT, cache) can't do it | cache checked? y/n`.
+2. **Harsh critique by the other person** (Kang ↔ Ed). Reject the request if:
+   - a free source gives the same answer;
+   - the output feeds a column `rank.py` won't use;
+   - the query uses generic words ("disease", "patients", "treatment");
+   - it's a search where a lookup by ID would do;
+   - `limit` is larger than needed.
+3. **Pilot ≤ 3 calls first** on known answers (e.g. TL1A → tulisokibart/duvakitug). Scale only if the pilot is right.
+4. **Hard cap per request** (`--max-credits`). Anything over **100 credits (~$1)** needs Ed's explicit OK.
+5. **Log the actual spend afterwards** in STATUS, with a running total.
+6. **Cache everything.** A repeat call must cost 0.
+
+**Planned Amass work, ranked by score impact** (all within the gate):
+
+| # | Use | Feeds | Est. cost |
+|---|---|---|---|
+| 1 | **Recent-clinical curation:** for phase ≥2 drugs that OT can't link to a gene (`results/b1_drugs_without_target.csv`, 115 rows; skip antibiotics, iron, vitamins and cell therapies, leaving ~30), use DrugCore/TrialCore to confirm target, phase and status → `recent_clinical` (e.g. tulisokibart, duvakitug, afimkibart → TNFSF15; vercirnon → CCR9; icotrokinra → IL23R) | Tier 1, hit recovery | ~30–60 credits |
+| 2 | **Recency check by target name** for candidates with OT clinical < 0.1: TrialCore `query=<target protein name>` (e.g. "TL1A", "IL-36R", "OSMR"), IBD condition filter, `limit=10` | Tier 1/2, hit recovery | ≤100 genes ≈ 250 credits |
+| 3 | **Failure and harm evidence** for `avoid` / `clinical_failure` genes (IL17A/RA, IFNG, SMAD7, CD80/86, ICAM1, MMP9): TrialCore `whyStopped` + results, BiomedCore key papers | Filters, rationale "genes avoided" | ~30 credits |
+| 4 | **Rationale citations** for the worked example target and the top Tier-1 mechanisms: BiomedCore + RegulatoryCore (FDA/EMA labels) | Rationale (25) | ~30 credits |
+| 5 | **Patent landscape** for the example target and 2–3 novel Tier-3 picks (PatentCore): "where pharma is betting next" | Rationale, presentation | ~20 credits |
+| — | ~~Bulk trial search~~ (cancelled: the "disease" bug), ~~B3 GeneCore for remaining genes~~ (OT `target` is free and identical), ~~B4 literature counts~~ (symbol queries undercount cytokines 31×) | — | 0 |
+
+Expected total for the rest of the hackathon: **≤ ~450 credits (~$4.50)**, leaving a large reserve for Sunday's rationale work.
 
 ### B1. Known IBD drug targets · Amass
 - TrialCore: Crohn's / IBD trials, phase 2–4, interventional, `include=referencesDrugCore`.

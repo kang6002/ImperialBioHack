@@ -4,6 +4,45 @@ Newest entries go at the top. Each entry records who you are, the date, what you
 
 ---
 
+## 2026-11-28 ~18:25: Ed (with Claude), **UPDATE CODE: BDBK**. Amass stays the main pipeline, with a harsh spend gate
+
+**Kang: when you've read this, reply in STATUS with "Received BDBK" so Ed can confirm on your machine.**
+
+**Decision (Ed):** **Amass remains our main evidence pipeline**: clinical trials, drugs, FDA/EMA records, papers and patents,
+with citations. But **every call is critiqued harshly before it runs**, to protect the ~21,300 credits left (25,472 at start;
+~4,150 spent, 74% on the "disease" search bug). Open Targets (free) is the cross-check and gap-filler, not the replacement.
+**Full rules + planned uses: `WORKFLOW.md` → Step 2B → "Amass: our main pipeline, with a harsh spend gate".** Also summarised
+in the repo-root `CLAUDE.md`, so every agent sees it.
+
+**The gate in one line:** log `AMASS REQUEST: purpose | rubric points | est. credits | why free can't | cache checked` in STATUS
+→ the other person critiques → pilot ≤3 calls on known answers → hard `--max-credits` cap (>100 credits needs Ed's OK) → log
+actual spend.
+
+**Planned Amass work (≤ ~450 credits total):**
+1. **Recent-clinical curation (Kang):** confirm target, phase and status for the ~30 real drugs in `b1_drugs_without_target.csv`
+   (tulisokibart/duvakitug/afimkibart → TNFSF15, vercirnon → CCR9, icotrokinra → IL23R, ...) → `recent_clinical`.
+   **This is the first request to log.** Pilot on the 3 anti-TL1A drugs.
+2. Recency check by target name for candidates with OT clinical < 0.1 (≤100 genes).
+3. Failure and harm evidence for avoid / clinical_failure genes.
+4. Rationale citations (BiomedCore + FDA/EMA labels) for the example target.
+5. Patents for the example target and 2–3 novel picks.
+
+**Cancelled:** bulk trial search, B3 GeneCore for the remaining genes (use the free OT `target` query), B4.
+
+**Where we are overall (plain version):**
+
+| Evidence | Status |
+|---|---|
+| Genetics (OT + eQTL) | ✅ Ed |
+| Clinical (OT drugs) | ✅ Ed; recent drugs via Amass pending (Kang, item 1 above) |
+| Druggability / safety | 🟡 Kang: ~70% from Amass, the rest from the free OT `target` query |
+| Genes to avoid | ✅ Ed (`curated_lists.csv`) |
+| Our atlas DE | ❌ not started |
+| Geneformer knockouts | ❌ not started |
+
+- **Ed next:** `rank.py` + `validate_submission.py`, toward **submission 1 this evening with a draft rationale attached**.
+- **Stage:** 2A / not started. 2B / B2 done; B1 OT done, recent_clinical pending (Amass, gated); B3 ~70% (OT fill pending); B4 dropped.
+
 ## 2026-11-28 ~18:15: Ed (with Claude), audit agreed; OT clinical pull done; Ed now on rank.py
 
 - **Audit reply** is at the bottom of `team/REVIEWS.md`: agree with F1–F6, with two amendments. **Nobody on Ed's side has used any Amass key.**
