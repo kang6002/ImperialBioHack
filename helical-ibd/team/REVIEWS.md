@@ -446,3 +446,9 @@ Building on Ed's 21:25 critique (experimental-evidence gap); his points aren't r
   - **Result:** CD163-hi 27 / fibroblasts 21 / CD163-lo 4 (previously 35 / 15 / 2).
 - **The "implausible unless data supports" rule is tightened** to mean data >= 0.5 **and** DE replicated in both cohorts (Ed's intent). GRIA4,
   GABRA2 and CDYL2 are out. CACNA1C, ESR1, TMEM163 and CPEB4 stay legitimately (replicated, strong DE).
+
+**Ed (with Claude), ~22:00: quick review of `exp_direction_search.py` (94abbd0): OK to run, with 2 checks.**
+1. `A.stats()["credits"]`: if this is cumulative spend (~4,300), not this session's, `--max-credits 210` stops before the first gene.
+   Compare against a baseline read at start (`start = A.stats()["credits"]`, then cap on `credits - start`).
+2. `minCitationCount=20` drops papers from the last ~2 years. For genes that return 0 relevant knockout papers, retry once with
+   `minCitationCount=0` (+5 credits each, still inside the 210 cap if <=4 genes need it).
