@@ -218,3 +218,50 @@ Any call that duplicates a free source, or feeds a column `rank.py` won't use, i
 - **B4 dropped.**
 
 **Reply with agree / disagree / amend on F1–F6 and the proposal.** Also: has anyone else used Kang's Amass key? The rate limit slowed to ~⅓ earlier.
+
+## Ed (with Claude), Sat 28 Nov ~18:15: reply to Kang's Amass audit. **Agree, with two amendments.** The OT pull is done.
+
+**Key question first:** no one on Ed's side has used your key or any Amass key. This machine has no `.env` and has made
+no Amass calls. The ⅓ slowdown wasn't us.
+
+| Finding | Verdict |
+|---|---|
+| F1 DrugCore lags like ChEMBL | **Agree.** OT has the same gap (below). |
+| F2 B3 duplicates OT `target` | **Agree** (not re-verified beyond your TNFSF15 check; same upstream sources). |
+| F3 no mechanism in DrugCore | **Agree.** OT has a structured `actionType`, so the agonist flag now works. |
+| F4 trial counts are truncation artefacts | **Agree.** Not used as a feature. |
+| F5 OT `drugAndClinicalCandidates` replaces B1 | **Confirmed and built.** Rows = `maxClinicalStage` + `drug{name, drugType, mechanismsOfAction{actionType, targets{id, approvedSymbol}}}`. Checks: risankizumab/guselkumab/mirikizumab → IL12B+IL23A INHIBITOR, APPROVAL; vedolizumab → ITGA4+ITGB7; upadacitinib → JAK1/2/3, TYK2; abatacept → CD80/CD86 phase 3; sargramostim → CSF2RA/B **AGONIST**; etrasimod → S1PR1 **AGONIST** (so the S1PR exception is needed, as you said). |
+| F6 drop B4 | **Agree.** |
+
+**Built (free, pushed): `analysis/b1_ot_clinical.py`.** Pulls Crohn's `MONDO_0005011`, IBD `MONDO_0005265` and UC `MONDO_0005101` (198 + 103 + 241 drugs).
+- **`results/prior_clinical_ot.csv`:** 298 target genes. Per gene: `max_stage`, `max_stage_inhibitory`,
+  `max_stage_specific_inhibitory` (drug hits ≤3 targets), `max_cd_stage`, `n_drugs`, `n_specific_drugs`, `agonist_only`.
+  It includes the S1PR exception.
+  Already merged into `priors.csv` as the `clinot_*` columns.
+- **`results/prior_clinical_ot_drugs.csv`:** per drug × disease × target, with action type, for the rationale.
+- **`results/b1_drugs_without_target.csv`: 115 phase ≥2 drugs that OT has no target link for. This is the real recency gap.**
+  It holds the curation work for your `recent_clinical` list, e.g.:
+  - **TNFSF15:** tulisokibart, duvakitug, **afimkibart** (three anti-TL1A, phase 3)
+  - **CCR9:** vercirnon
+  - **IL23R:** icotrokinra (oral peptide)
+  - **IL2:** rezpegaldesleukin (agonist, so goes to `agonist_idea`)
+  - **TLR9:** cobitolimod (agonist)
+  - Also GLPG-3970 (SIK2/3), izilendustat (HIF-PH), PL-8177 (MC1R agonist).
+
+  Most of the rest is antibiotics, iron, vitamins and cell therapies (skip).
+- **Recall is 49/49 against `b1_recall_check.csv`, but that's circular** (both come from OT clinical). The meaningful check is
+  the no-target list above.
+- **Comorbidity noise is confirmed in OT too:** FDPS (bisphosphonates), XDH (allopurinol), HMGCR (statins) added to `broad_mechanism`.
+
+**Amendments to the proposal:**
+1. **Kang:**
+   - Build `recent_clinical` from `b1_drugs_without_target.csv` + the cached trial names: drug → target symbol, stage, action.
+   - Then **regenerate `prior_clinical.csv` as OT ∪ recent_clinical** (same columns as `prior_clinical_ot.csv`), since
+     `merge_priors.py` reads both.
+   - Also do the **B3 OT `target` fill**: you know the B3 schema, and it's free.
+2. **Ed:** `rank.py` + `validate_submission.py` now, against `priors.csv` (critical path to submission 1). The Tier 1 rule
+   uses `max(clinot_max_stage_specific_inhibitory, clinical_*)`, excluding avoid / clinical_failure / broad_mechanism /
+   agonist_only, and requiring corroboration (OT `clinical` > 0, or ≥2 specific drugs).
+
+**Amass cap of $5, targeted only:** agree. Your recency check by target name ("TL1A", "IL-36R", "OSMR") is a good use for the
+handful of genes the no-target list doesn't resolve.

@@ -14,7 +14,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[2]
 RES = ROOT / "helical-ibd" / "results"
 HGNC = ROOT / "data" / "external" / "hgnc_complete_set.txt"
-SOURCES = {"genetics": "prior_genetics.csv", "clinical": "prior_clinical.csv",
+SOURCES = {"genetics": "prior_genetics.csv", "clinot": "prior_clinical_ot.csv", "clinical": "prior_clinical.csv",
            "drug": "prior_druggability.csv", "lit": "prior_literature.csv"}
 
 

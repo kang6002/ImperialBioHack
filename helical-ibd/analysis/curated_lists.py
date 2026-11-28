@@ -77,7 +77,8 @@ BROAD = {
     "MTOR": "Sirolimus / everolimus", "TUBB": "Thalidomide-class annotation",
     "PPAT": "Azathioprine / thiopurine annotation", "CRBN": "Thalidomide (cereblon)", "DDB1": "Thalidomide (cereblon complex)",
     "CUL4A": "Thalidomide (cereblon complex)", "RBX1": "Thalidomide (cereblon complex)", "MC2R": "ACTH (corticotropin)",
-    "VDR": "Vitamin D supplementation", "NCBP1": "Non-specific drug annotation", "NCBP2": "Non-specific drug annotation",
+    "VDR": "Vitamin D supplementation", "FDPS": "Bisphosphonates (bone comorbidity)",
+    "XDH": "Allopurinol (thiopurine co-therapy / gout)", "HMGCR": "Statins (comorbidity)", "NCBP1": "Non-specific drug annotation", "NCBP2": "Non-specific drug annotation",
 }
 
 PATHWAYS = {

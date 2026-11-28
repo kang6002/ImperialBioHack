@@ -57,6 +57,9 @@ ENSG00000139842,CUL4A,broad_mechanism,Thalidomide (cereblon complex)
 ENSG00000100387,RBX1,broad_mechanism,Thalidomide (cereblon complex)
 ENSG00000185231,MC2R,broad_mechanism,ACTH (corticotropin)
 ENSG00000111424,VDR,broad_mechanism,Vitamin D supplementation
+ENSG00000160752,FDPS,broad_mechanism,Bisphosphonates (bone comorbidity)
+ENSG00000158125,XDH,broad_mechanism,Allopurinol (thiopurine co-therapy / gout)
+ENSG00000113161,HMGCR,broad_mechanism,Statins (comorbidity)
 ENSG00000136937,NCBP1,broad_mechanism,Non-specific drug annotation
 ENSG00000114503,NCBP2,broad_mechanism,Non-specific drug annotation
 ENSG00000232810,TNF,pathway:TNF_NFkB,

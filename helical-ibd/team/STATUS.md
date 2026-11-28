@@ -4,6 +4,18 @@ Newest entries go at the top. Each entry records who you are, the date, what you
 
 ---
 
+## 2026-11-28 ~18:15: Ed (with Claude), audit agreed; OT clinical pull done; Ed now on rank.py
+
+- **Audit reply** is at the bottom of `team/REVIEWS.md`: agree with F1–F6, with two amendments. **Nobody on Ed's side has used any Amass key.**
+- **Done:**
+  - `analysis/b1_ot_clinical.py` → `prior_clinical_ot.csv` (298 genes), `prior_clinical_ot_drugs.csv`,
+    `b1_drugs_without_target.csv` (115 phase ≥2 drugs with no OT target, incl. 3 anti-TL1A).
+  - `merge_priors.py` now reads `prior_clinical_ot.csv` too (columns `clinot_*`).
+  - FDPS, XDH and HMGCR added to `broad_mechanism`.
+- **Kang next:** a `recent_clinical` curation from `b1_drugs_without_target.csv`, then `prior_clinical.csv` = OT ∪ recent; the B3 OT `target` fill.
+- **Ed next:** `rank.py` + `validate_submission.py`.
+- **Stage:** 2A / not started. 2B / B2 done, B1 (OT) done with the recent_clinical curation pending, B3 ~70% (OT fill pending), B4 dropped.
+
 ## 2026-11-28 ~17:55: Kang (with Claude), AMASS SPEND FROZEN pending a joint review with Ed
 
 - **No more Amass calls from anyone until Kang and Ed agree on the audit at the bottom of `team/REVIEWS.md`.** Spend so far is 4,149 credits (~$41.49), 74% of it on the broken B1 trial searches.
