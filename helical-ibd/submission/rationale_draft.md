@@ -29,7 +29,7 @@ The diagram shows the evidence streams available for an atlas-assisted ranking. 
 2. strong genetics or clinical evidence, plus druggability;
 3. novel, atlas-led genes with clinical-grade druggability.
 
-The literature candidate contains 10 Tier-1 and 90 Tier-2 targets. A separate submission-2 proposal keeps those genes and uses a small atlas bonus within Tier 2; it cannot trade away clinical or functional coverage to promote an inflammation marker.
+The literature input contains 10 Tier-1 and 90 Tier-2 targets. One proposed combined ordering keeps those genes and uses a small atlas bonus within Tier 2; it cannot trade away clinical or functional coverage to promote an inflammation marker.
 
 **Data use.** IBDverse terminal ileum (343 donors), with the donor as the unit of replication.
 - Pseudobulk DESeq2 in fibroblasts and three macrophage states (inflamed Crohn's vs healthy donors), adjusted for cohort, sex, age in decades and cell count (except ITGA4+). Cross-cohort replication limits sampling noise; decade bins do not rule out residual confounding by age.

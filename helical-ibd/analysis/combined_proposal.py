@@ -1,4 +1,4 @@
-"""Optional submission-2 ordering of the literature top 100. Never writes to submission/.
+"""Optional combined ordering of the literature top 100. Never writes to submission/.
 
 Usage (from helical-ibd): python analysis/combined_proposal.py
 """

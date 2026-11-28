@@ -6,7 +6,7 @@ Newest entries go at the top. Each entry records who you are, the date, what you
 
 ## Kang (with Devin), ranking recommendations checked against `09d7bfe` and Hannah's `3ea3072` pilot
 
-**Release decision:** keep `submission/top100_noatlas.csv` as the submission-1 candidate. The following submission-2 options do not overwrite it. No model jobs, paid calls or submissions were made in this follow-up.
+**Scope:** `submission/top100_noatlas.csv` is the literature input to Kang's combined submission, not the submission itself (Ed's clarification below). The bounded ordering is one tested option for that combination; it does not select or upload the final list. No model jobs, paid calls or submissions were made in this follow-up.
 
 | Recommendation | What the current data support |
 |---|---|
@@ -21,6 +21,17 @@ Newest entries go at the top. Each entry records who you are, the date, what you
 **Rubric check, not a leaderboard claim.** Across Ed's three landed fixes the overlap with the protein-coding OT top 100 rose **26→51** (26 was immediately after NOD2 removal, 27 in the earlier review). OT is an input, not an independent benchmark. As a simple local DE baseline we selected 100 focus-eligible, HGNC protein-coding genes by largest positive raw log2FC with pooled FDR <0.05 across the four primary labels. It recovered 1 target at specific inhibitory IBD stage ≥3, hit 6 curated pathway buckets and included 1 avoid gene; the literature list and capped proposal each have 10, 11 and 0 respectively. These checks do not measure the hidden list, the judges' functional score or a clinical effect.
 
 **Handoff:** 2A / A1–A3 available; A4 fibroblast pilot negative, readout validation before expansion. 2B / priors landed; curated direction labels pending. Next: Ed reviews the bounded ordering; Hannah assesses the controls. Rebuild with `analysis/combined_proposal.py`, and run `python analysis/test_ranking_proposal.py` from `helical-ibd`.
+
+## 2026-11-29 ~02:35: Ed (with Claude), **correction: submission 1 is NOT the literature-only list**
+
+- **Ed:** submission 1 will be **a list combining various ways of ranking, each justified with a biological rationale. Kang is building it now.**
+- The literature-only ranking (`submission/top100_noatlas.csv`, 02:30 fixes) is **one input** to Kang's combination, alongside Hannah's data-only
+  ranking. Earlier STATUS/TRACKER wording calling it "the submission 1 candidate" is superseded.
+- **Ed's Claude's role:** sanity-check Kang's combined list when it lands:
+  - `validate_submission.py`;
+  - avoid/failure lists respected;
+  - each component's rationale matches what the code does;
+  - proxy metrics vs the inputs.
 
 ## 2026-11-29 ~02:40: Hannah (with Claude), **A4 knockout PILOT (fibroblasts, 20 genes): pipeline valid, readout NOT sensitive yet**
 

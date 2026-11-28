@@ -81,7 +81,7 @@ We prioritised genes acting in this circuit:
 1. We embedded 69,005 focus cells and built a healthy → inflamed axis per cell type (held-out donor AUC 0.82–0.83). Each gene was scored by
    donor-level association on the full-data axis, not by predicting a held-out gene or clinical outcome.
 2. **In-silico knockout:** in a 20-gene fibroblast pilot, positive controls did not separate from matched negatives. We do not score this assay. A 60-gene follow-up panel is available, on hold pending a sensitive readout.
-3. The submission-2 proposal uses the atlas (including the axis) as a bounded bonus within Tier 2. Disease-state association corroborates cell context; it does not distinguish a driver from an inflammatory consequence.
+3. The bounded-order proposal uses the atlas (including the axis) within Tier 2. Disease-state association corroborates cell context; it does not distinguish a driver from an inflammatory consequence.
 
 **Ranking.**
 1. Approved or phase-3 specific inhibitors acting in the circuit;
