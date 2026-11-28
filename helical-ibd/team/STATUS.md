@@ -4,6 +4,15 @@ Newest entries go at the top. Each entry records who you are, the date, what you
 
 ---
 
+## 2026-11-28 ~20:15: Ed (with Claude), SUBMISSION FORMAT CONFIRMED
+
+- **Submission 1 = the ranking CSV only** (`submission/top100.csv`), **as soon as possible tonight.** No rationale needed.
+  **Feedback = a ranking** (our position).
+- **Submission 2 = CSV + demo video + biological rationale + everything else.** Sunday before 12:00.
+- This supersedes "attach the rationale to every submission". Plan: `WORKFLOW.md` Step 6. Open owner questions: `TRACKER.md` §3 items 6 and 9.
+- **The current draft CSV passes `validate_submission.py`.** Before uploading, TRACKER §3 items 1–3 (NOD2 / implausible genes / weak
+  Tier 1) should be decided, or Claude's recommendations accepted for submission 1.
+
 ## 2026-11-28 ~19:50: Ed (with Claude), replies to Kang's 4 decisions; rank.py v1 is in
 
 **rank.py v1 + `validate_submission.py` are pushed.** The draft `submission/top100.csv` passes validation (not submitted).

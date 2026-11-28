@@ -3,7 +3,7 @@
 **Plain-English view of where we are and what needs a human decision.** Ed's Claude maintains this file and updates it
 every time someone pushes. Detailed logs are in `STATUS.md`, critiques in `REVIEWS.md`, and the plan in `WORKFLOW.md`.
 
-**Last updated:** Sat 28 Nov ~20:05, by Ed (with Claude) · **Deadline:** Sun 29 Nov 12:00 · **Submissions:** 0 of 2 used
+**Last updated:** Sat 28 Nov ~20:15, by Ed (with Claude) · **Deadline:** Sun 29 Nov 12:00 · **Submissions:** 0 of 2 used
 
 ---
 
@@ -21,7 +21,8 @@ every time someone pushes. Detailed logs are in `STATUS.md`, critiques in `REVIE
 | Helical embedding | Geneformer view of the 69k focus cells | Hannah | ✅ done (0.78 credits) | local `embeddings_gf12L.h5ad` |
 | Disease axis + knockout screen | Does knocking the gene out make cells look healthier? | unassigned | ❌ not started | `results/ko_scores.csv` |
 | **Ranking** | Combines everything into the top 100 | Ed | ✅ **draft v1 runs and passes validation** | `results/ranked_full.csv`, `submission/top100.csv` |
-| Rationale (½ page) | Must be attached to every submission | unassigned | ❌ not started | `submission/rationale.md` |
+| Rationale (½ page) | **Submission 2 only** | unassigned | ❌ not started | `submission/rationale.md` |
+| Demo video | **Submission 2 only** | unassigned | ❌ not started | (link) |
 
 **Draft top 10:** ITGA4, IL12B, TNFSF15 (TL1A), IL23R, TNF, IL23A, ITGB7, IL12A, S1PR1, S1PR5. These are all approved or
 phase-3 IBD drug targets.
@@ -74,8 +75,11 @@ Each item has Claude's recommendation. **Tick one option and push, or tell Ed.**
    - [ ] (a) call them neutrophils in the rationale and keep their signal (Kang's and Claude's lean: accurate, and organisers allow any cell type)
    - [ ] (b) keep the atlas names
    - [ ] (c) drop them from the data columns
-6. **Who writes the rationale, and who submits?** Both owners are unassigned. Submission 1 should go in this evening, with a
-   rationale attached.
+6. **Submission 1 = the ranking CSV only, ASAP tonight** (Ed confirmed the format; feedback = our ranking position).
+   **Items 1–3 change what's in that CSV, so decide them first**, or accept Claude's recommendations for submission 1 and revisit
+   for submission 2. **Who uploads it?**
+9. **Submission 2 owners:** the demo video (what to show: data → Helical embedding/knockouts → evidence table → ranked list → example
+   target) and the ½-page rationale. **Who does each?**
 7. **Curated lists, final sign-off.** Hard-removed: IL10/IL10RA/IL10RB, IL17A/IL17RA/IL17F, PD-1/PD-L1, S100A8/S100A9.
    Kept out of the top tier: IFNG, IL13, IL2RA, MS4A1, SMAD7, CD80/CD86, ICAM1, MMP9, CD3E, TGF-β pathway genes.
    - [ ] agree · [ ] change: ______

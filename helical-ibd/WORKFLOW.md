@@ -16,7 +16,8 @@
 >   a suggested focus, not a requirement.
 > - The leaderboard only takes **1–5 scores**, so the real /100 scores (three categories) may come **privately by email or
 >   message** after submitting. A live spreadsheet will follow once a handful of teams have submitted.
-> - **Attach the biological rationale to every submission.** The organisers flagged a team that submitted without one.
+> - ~~Attach the rationale to every submission~~ **Superseded (Ed, Sat ~20:15):** submission 1 is **the ranking CSV only**.
+>   Submission 2 includes the CSV + a **demo video** + the biological rationale and everything else.
 
 Two evidence streams run **in parallel** and merge into one gene × evidence matrix. This is not a funnel: a known target with weak DE signal must not be cut early.
 
@@ -256,17 +257,30 @@ Output: `results/ranked_full.csv`
 - Supporting citation: the IBDverse paper (Nature Genetics 2026) found that genes specific to S100A8/9+ and SOD2+ monocytes,
   CXCL9/10+ macrophages and CD163+ macrophages are enriched for Crohn's heritability.
 
-**Submissions:**
-Feedback will be slow and coarse: a 1–5 leaderboard score, with the /100 breakdown sent privately at some point. Don't
-plan on fine-tuning weights from it. Plan for it like this:
-1. **Saturday evening, as early as possible:** prior-weighted ranking (genetics + clinical, with DE and expansion markers as
-   modifiers; no KO yet), **with a draft rationale attached**. Submitting early gives the private /100 breakdown the most time
-   to arrive before submission 2.
-2. **Ask the organisers to send our three category scores for submission 1 privately**, since those say which part to fix.
-   If they haven't arrived by Sunday 09:00, go with our own judgement.
-3. **Sunday ~11:00:** final submission with KO, novel angles and the final rationale. Make it our best guess, not an experiment:
-   only the better score counts, and we may never learn what the experiment would have shown.
+**Submissions (format confirmed by Ed, Sat ~20:15):**
 
+| | What we send | When | Feedback |
+|---|---|---|---|
+| **Submission 1** | `submission/top100.csv` (rank,gene) **only** | **ASAP tonight** | We get back **a ranking**, i.e. our position (vs other teams and the DE baseline) |
+| **Submission 2 (final)** | CSV + **demo video** + biological rationale (½ page: data use, model use, ranking logic, genes avoided, one example target) + anything else | Sun before 12:00 (target ~11:00) | Final score |
+
+**How to use the feedback.** One ranking position can't tell us *which* part of the method worked. So:
+- **Submission 1 = our honest best guess**, not an experiment. It answers the one question a position can answer: are we clearly above the
+  DE baseline and competitive?
+- **Read it like this:**
+  - well above the baseline → keep the tier structure; improve the order with the KO screen + recency check;
+  - near or below the baseline → the prior is mis-weighted. Move weight towards genetics and clinical evidence and check Tier-1 noise first.
+- **Ask the organisers** whether they can also tell us how many of our 100 hit their list. That number would separate "wrong genes"
+  from "wrong order".
+
+**Submission 2 adds:**
+- the KO screen (A4);
+- the disease-axis score (A2);
+- the Amass recency check;
+- the ambient flag;
+- the human-review decisions.
+
+The rationale and video get written from `ranked_full.csv` (per-gene score components).
 ---
 
 ## Repo conventions (for agents)
