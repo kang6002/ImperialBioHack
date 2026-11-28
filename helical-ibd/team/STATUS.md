@@ -4,6 +4,13 @@ Newest entries go at the top. Each entry records who you are, the date, what you
 
 ---
 
+## 2026-11-29 ~01:35: Kang (with Claude), **DECISION NEEDED (Ed)** on the Hannah-universe literature list
+
+- The ≥5% detection universe drops approved / phase-3 targets (**IL12B, IL23R, MADCAM1, IL36R, S1PR1**). That contradicts WORKFLOW Step 1 ("lowly expressed cytokines must not fall out").
+- The tail fills with implausible genes (TP53, AKT1, OPRM1, HRH1, KIT, EPCAM…).
+- **Options in REVIEWS:** keep as is / add back clinical-stage ≥3 genes expressed in focus labels (CPM-based) / restrict only for the comparison, not for the submitted list.
+- **Kang's lean:** keep the same-universe list for the *comparison*, but don't submit it as is. Submission 1 should keep the Tier-1 clinical targets and drop the implausible filler.
+
 ## 2026-11-29 ~01:25: Ed (with Claude), **literature-only ranking now uses exactly Hannah's cell-type context**
 
 - **Ed:** *"the only difference between the two lists should be the literature vs analysis approach, nothing like the partner rescue or monocyte weighting."*

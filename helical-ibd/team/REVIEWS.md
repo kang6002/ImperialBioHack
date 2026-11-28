@@ -520,3 +520,16 @@ Measured on `top100_noatlas.csv` + `celltype_cpm.csv`. The decision is Ed's; the
 - That's a mild enrichment, not the bulk. **I support Hannah's conclusion** (prefer the model without `log_n_cells`, per Ed's rule).
 - **Small caveat for the rationale:** ITGA4+ DE may include some composition effect. Say so in one clause if ITGA4+-driven genes are cited.
 - **The NaN replication fix looks right:** the pooled results are unchanged, and SOCS3 is now replicated.
+
+## Kang (with Claude), Sat 29 Nov ~01:35: review of the Hannah-universe literature list (`02632c8`)
+
+The design is clean: both lists now differ only by evidence type. Two consequences for Ed to weigh (decisions are his):
+1. **It contradicts WORKFLOW Step 1's own rule** ("lowly expressed cytokines must not fall out").
+   - A ≥5%-of-cells detection universe removes low-abundance secreted and receptor targets that are approved or phase 3: **IL12B, IL23R, MADCAM1, IL36R, S1PR1**.
+   - These are the most likely hidden-list hits, and IL12B is a macrophage product (63 CPM in inflamed CXCL9/10+ macrophages, but detected in few cells).
+   - **Options:**
+     - (a) keep as is (pure same-universe comparison);
+     - (b) for the literature list, use the union of Hannah's universe and clinical-stage ≥3 genes expressed in any focus label (CPM-based, not detection-based);
+     - (c) keep the restriction for the comparison, but submit a list that adds back Tier-1 clinical targets.
+2. **The tail (ranks ~80–100) is filler:** TP53, AKT1, OPRM1, HRH1, NOTCH1, KIT, EPCAM, DHODH, PTPN11, KMT2A. Most are oncology or unrelated pharmacology, the same class we already demote as `implausible`.
+   **Suggest:** apply the implausible rule to them, or accept a list that ends with weaker but IBD-relevant genes from the full universe. Don't submit these as hits.
