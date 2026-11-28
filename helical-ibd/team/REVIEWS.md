@@ -582,3 +582,55 @@ Everything below was checked against `ranked_full_noatlas.csv`, `priors.csv` and
 | 7 | Shrunk LFCs in de_score | `de.py` / `rank.py` | Robustness |
 
 **Decisions are Ed's (rank.py owner).** Items 1–3 are a few lines each and don't need Amass or Helical credits.
+
+## Ed (with Claude), Sun 29 Nov ~02:20: **which list is best?** Harsh comparison of literature / Hannah combined / Hannah data-only
+
+**Proxy metrics** (the hidden list is unknown; it's described as "genetic, clinical and experimental evidence", close to Open Targets' overall
+score). **Caveat:** the OT proxy partly favours the literature list, which is built from OT. The data-only list also fails the non-circular
+checks (approved targets, avoid genes).
+
+| | Literature (`top100_noatlas`) | Hannah combined | Hannah data-only |
+|---|---|---|---|
+| In OT-overall top 100 / top 300 | 26 / 58 | 27 / 59 | **7 / 15** |
+| Approved or ph3 specific targets | 10 | 10 | **0** |
+| Strong genetics (≥0.7) | 27 | 28 | 8 |
+| Avoid-list genes | 0 | **1 (NOD2)** | **1 (CD274)** |
+| Clinical failures | 4 | 4 | 2 (ICAM1, CD80) |
+| Order quality (nDCG@100, relevance = OT overall) | **0.967** | 0.943 | 0.622 |
+| Mean rank of ph3 targets | 27.8 | 28.5 | n/a |
+
+**Verdict: the literature list is the best of the three today, but it's far from good** (only 26/100 in the OT top 100). The combined proposal
+**doesn't beat it**: it has the same membership, so no hit-recovery gain, and a worse order.
+
+**Literature list (ours): harsh critique.** Kang/Devin's 02:00 points 1–3 are verified and correct.
+1. The Tier-2 gate (`drug_score ≥ 0.8` for genetics entries) **excludes high-genetics IBD genes** (BACH2, GPR35, SMAD3, FCGR2A, NFKBIA,
+   PTPN22, SH2B3, CCL20, STAT3) while **admitting oncology and off-indication fillers** (TP53, AKT1, KIT, KMT2A, NOTCH1, OPRM1, HRH1, EPCAM).
+   This is the biggest, cheapest fix.
+2. The universe drops **IL12B, IL23R, IL12A, S1PR1, S1PR5, INAVA, IL21** (burst-expressed or non-focus): ~7 near-certain hits.
+   S1PR4 being in while S1PR1 is out is indefensible in front of judges.
+3. `score_t2` ignores clinical stage, and the genetics percentile compresses, so YES1/EPHA4/PDE8A/LAMB1 outrank JAK3/IL6/IL1B.
+4. **This list contains zero data or model input.** On its own it fails the rationale's "data use / model use" criteria.
+
+**Hannah's combined proposal: harsh critique.**
+1. **Stale:** built on the 02632c8 list, so it still contains **NOD2** (removed 02:00) and would fail `validate_submission.py`.
+2. **The hard block jump lets a consequence signature override causal evidence.** The data top 400 is dominated by IFN/inflammation-response
+   genes, and block 2 moves TYK2 (8→25), ADAM17 (9→26) and IFNGR2 (10→27) below CD52 (alemtuzumab, lymphocyte depletion), IL4R and PIM3.
+   That contradicts the adopted rationale v2 (causal convergence).
+3. The membership is unchanged by design (safe), so its only effect is on order, and by the proxy it **worsens** order (0.967 → 0.943).
+4. The cut-off "data top 400" is arbitrary.
+5. **Good:** clinical failures aren't promoted, and the logic is transparent.
+
+**Hannah's data-only list: harsh critique.** Not submittable as is.
+- 0 approved targets; only 7 in the OT top 100.
+- It contains an avoid gene (CD274) and failures (ICAM1, CD80).
+- The top 20 is an IFN-γ response signature (GBP1/2/5, TAP1, SOCS3, CD274, FCGR1A): consequences, i.e. what the DE baseline also finds.
+- #1 is SOD2, which names its own label (circular marker score), and the within-label percentile DE saturates.
+- **Its value is as a bounded modifier, not a list.**
+
+**Recommendation:**
+- **Submission 1 = the literature list *after* three quick fixes** (~15 min, no credits):
+  - (i) the Kang/Devin Tier-2 gate fix + fillers to broad/not_tier1;
+  - (ii) universe = ≥5% detection **or** ≥10 CPM (inflamed, any focus label);
+  - (iii) raw genetics + `0.15·stage/4` in `score_t2`.
+- **For submission 2:** data + Geneformer axis (+ KO when ready) as a **bounded within-tier bonus** (≤0.10–0.20), not a block. That replaces
+  Hannah's block-2 design.
