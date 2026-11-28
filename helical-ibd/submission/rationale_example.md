@@ -1,6 +1,6 @@
 # Example biological rationale (half page)
 
-An example of the final text, written from the notes in biological_rationale_notes.md. All figures refer to the current list in top100_combined.csv. It runs to about 440 words and may need trimming.
+An example of the final text, written from the notes in biological_rationale_notes.md. All figures refer to the current list in top100_combined.csv. It runs to about 510 words and may need trimming.
 
 ---
 
