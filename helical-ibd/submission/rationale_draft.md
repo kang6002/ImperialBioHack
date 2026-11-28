@@ -1,5 +1,29 @@
 # Methodology and rationale
 
+```mermaid
+flowchart LR
+  subgraph A["Lane A: our data (IBDverse atlas)"]
+    A1["A1 Pseudobulk DE<br/>(fibroblasts + 3 macrophage states)"]
+    A2["A2 Disease-axis score<br/>(Geneformer, Helical)"]
+    A3["Expanding-state markers"]
+  end
+  subgraph B["Lane B: prior knowledge"]
+    B1["B1 Known IBD targets<br/>(Open Targets + recent trials)"]
+    B2["B2 Genetics<br/>(Open Targets + IBDverse eQTL)"]
+    B3["B3 Druggability + safety"]
+  end
+  A1 --> M["Gene × evidence matrix"]
+  A3 --> M
+  A2 -.-> M
+  KO["A4 Knockout screen<br/>(Helical, unfinished)"] -.-> M
+  B1 --> M
+  B2 --> M
+  B3 --> M
+  M --> F["Filters"] --> R["Tiered score + rank"] --> T["Top 100"]
+  style KO stroke-dasharray: 5 5
+```
+Dashed: not weighted in the ranking yet (the axis corroborates candidates; the knockout screen is unfinished).
+
 **Ranking.** Three tiers:
 1. targets of specific inhibitory drugs at phase ≥3 in IBD;
 2. strong genetics or clinical evidence, plus druggability;
