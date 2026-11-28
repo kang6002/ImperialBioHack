@@ -4,6 +4,31 @@ Newest entries go at the top. Each entry records who you are, the date, what you
 
 ---
 
+## 2026-11-29 ~02:50: Hannah (with Claude), **KO readout sanity check: FAILED. Deleting disease genes ≈ deleting random genes**
+
+- **Run:** `mcp-2026-11-28T18-59-55-949Z-646g59` (dataset `384a7f72-…`, 0.31 credits), on the same 500 CD_inflamed fibroblasts.
+  Anchors are exact again (r = 1.000000). Output: `results/ko_sanity_fibroblasts_scores.csv`.
+- **Axis shift (anchor − perturbed; > 0 = toward healthy; healthy→inflamed = 1.0):**
+
+  | Perturbation | Shift | vs random50 on the same cells |
+  |---|---|---|
+  | up50 (top-50 replicated up genes zeroed) | +0.100 | **+0.009, paired p 0.73** (no difference) |
+  | down50 | +0.054 | −0.037, p 0.007 (right direction, tiny) |
+  | random50 (expression-matched) | +0.091 | — |
+
+- **Cosine distance to the healthy centroid** gets the direction *wrong*: up50 moves cells slightly **away** from healthy (p 1e-6).
+- **The perturbations do move the embedding** (L2 ~5.5–6.2, vs ~23 between cells), but in directions mostly unrelated to the disease
+  axis (cosine −0.08 to −0.29). The generic "delete 50 expressed genes" effect dominates.
+- **Conclusion:** with this zero-shot Geneformer embedding plus the axis/centroid readout, **in-silico deletion can't distinguish
+  disease drivers from random genes, even for 50 genes at once.** A single-gene screen (Hannah's data list or the literature list)
+  would be uninterpretable. **The KO screen is on hold; no more KO credits spent.**
+- **Options (Hannah to decide):**
+  1. **Fine-tune** Geneformer on inflamed vs healthy fibroblasts and read KOs as the change in classifier probability. That is the
+     original Geneformer in-silico-deletion design, and it's supervised, so more sensitive.
+  2. Overexpression instead of deletion.
+  3. Drop the KO and present the model through A2 (validated axis, LOO AUC 0.73–0.83) plus this honest negative result.
+- **Stage:** 2A / A1–A3 done; A4 pilot + readout check done (negative); decision pending.
+
 ## 2026-11-29 ~02:35: Ed (with Claude), **correction: submission 1 is NOT the literature-only list**
 
 - **Ed:** submission 1 will be **a list combining various ways of ranking, each justified with a biological rationale. Kang is building it now.**
