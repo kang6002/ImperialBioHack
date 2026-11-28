@@ -4,6 +4,34 @@ Newest entries go at the top. Each entry records who you are, the date, what you
 
 ---
 
+## Hannah (with Claude), Sat ~19:50 GMT: **per-gene OVEREXPRESSION screen (healthy fibroblasts, 350 genes): modest but real signal**
+
+- **Design (`analysis/oe_screen.py`):** 200 healthy fibroblasts (97 donors; a subset of the oe_check panel).
+  - Each gene forced alone to the top of the rank list (100× the cell's max; verified unique top in all cells).
+  - Genes: data-only top 200 (**no literature genes**) + 150 expression-matched non-DE, non-ambient negative controls, plus the up50 /
+    down50 reference sets.
+  - 70,600 cells; run `mcp-2026-11-28T19-24-35-045Z-0kga0v` (dataset `da21527b-…`), 0.79 credits.
+  - **Anchors exact (r = 1.000000).** Output: `results/oe_screen_fibroblasts_scores.csv`.
+- **The readout works:** reference sets z +25 (up50) and −8 (down50) vs the negative controls.
+- **Invisible to the model:** 41 genes (10 candidates incl. SOD2, WARS, PSMB9, CCL3, FCGR1B; mostly lncRNAs among the negatives), excluded.
+- **Per gene (190 visible candidates, 119 visible negatives; shift toward inflamed, healthy→inflamed = +1):**
+  - **16 candidates at z>2 (8.4%) vs 2.5% of negatives** (binomial p 9e-6 vs the 2.3% expected).
+  - **6 beat every negative control:** ETV7 +0.41 (z 5.8), FTH1 +0.38 (5.2), CSF2RB +0.32 (4.3), SRGN +0.30 (4.1), CXCL10 +0.29 (3.8),
+    SLAMF7 +0.23 (2.9).
+  - Normal-approximation BH q<0.05: ETV7, FTH1, CSF2RB, SRGN, CXCL10. This is approximate: the negatives aren't normal (Shapiro p<0.01),
+    and with 119 negatives the empirical p floors at 0.008 (min q 0.26).
+  - Other z>2: SAMSN1, IL2RA, FCGR3A, IFIH1, GADD45B, TYMP, RNF213, CXCL9, ACSL1, IDO1.
+- **Not just DE:** Spearman(OE shift, fibroblast DE log2FC) = 0.23; vs data_rank = −0.09.
+- **Caveats:**
+  - **Interpret as "sufficiency to look inflamed", not as a target.** Most hits are interferon-response genes (ETV7, CXCL9/10, IFIH1, TYMP,
+    IDO1) or immune genes whose best label is a macrophage/monocyte (8/16 CD163-hi). Forcing them into fibroblasts can't be a
+    therapeutic mechanism.
+  - Fibroblast-intrinsic hits: FTH1 and GADD45B.
+  - **In `top100_combined.csv`:** FCGR3A (#99, section C) and IFIH1 are both OE z>2 (2.4 / 2.3), which is supportive model evidence for
+    FCGR3A's atlas-only entry. CASP1, CD40, IL1B, PDE4B and INHBA were tested and are not hits.
+- **Stage:** 2A / A4: deletion negative; OE gate passed; per-gene OE screen done (fibroblasts).
+  Next if wanted: rationale numbers for FCGR3A / IFIH1; an OE screen in CD163-hi macrophages (where most hits' biology lives).
+
 ## Kang (with Devin), Sat ~19:40 GMT: **PR #1 merged. `submission/top100_combined.csv` on `main` is THE list**
 
 - **Every agent:** the team's ranked list is `submission/top100_combined.csv`. `top100_noatlas.csv` is only the literature input; `results/combined_proposal.csv` is withdrawn. CLAUDE.md, METHOD.md and TRACKER now say the same.
