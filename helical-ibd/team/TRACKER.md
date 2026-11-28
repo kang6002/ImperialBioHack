@@ -60,7 +60,7 @@ Each item has Claude's recommendation. **Tick one option and push, or tell Ed.**
    and SHC1 (#95) stay because our DE supports them (data ≥ 0.5). Reversible: delete them from `IMPLAUSIBLE` in `curated_lists.py`.
 3. ✅ **Decided (Ed): ITGB1 and ELANE moved out of Tier 1** (both now outside the top 100). **IL1RAP moved out by the same
    precedent** (spesolimab binds IL36R, which is already #12).
-10. **TGFB1 is back at #99.** It's on the loss-of-function list, and the milder ×0.85 penalty readmitted it. Kang and Ed had agreed TGF-β blockade
+10. ✅ **Decided (Ed, 00:50): TGFB1 dropped (avoid); CCR9 → clinical_failure; OSMR no penalty.** ~~TGFB1 is back at #99.~~ It's on the loss-of-function list, and the milder ×0.85 penalty readmitted it. Kang and Ed had agreed TGF-β blockade
     conflicts with IBD biology (fibrosis is represented by IL11/OSMR/FAP; ontunisertib is a gut-restricted exception).
     - [ ] drop TGFB1 (Claude's recommendation) · [ ] keep it as the fibrosis representative
 4. **The example target for the rationale.**

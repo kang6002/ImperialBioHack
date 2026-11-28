@@ -5,6 +5,7 @@ ENSG00000243646,IL10RB,avoid,Loss of function causes very-early-onset IBD
 ENSG00000112115,IL17A,avoid,Secukinumab worsened Crohn's disease (Hueber 2012)
 ENSG00000177663,IL17RA,avoid,Brodalumab worsened Crohn's disease; trial stopped early
 ENSG00000112116,IL17F,avoid,IL-17 axis blockade worsens Crohn's (same rationale as IL17A)
+ENSG00000105329,TGFB1,avoid,"Loss of TGF-beta signalling drives colitis; blocking it conflicts with IBD biology (Ed decision, 00:50)"
 ENSG00000188389,PDCD1,avoid,Checkpoint blockade causes immune-mediated colitis; agonism (rosnilimab) is the IBD idea
 ENSG00000120217,CD274,avoid,PD-L1 blockade causes immune-mediated colitis
 ENSG00000143546,S100A8,avoid,"Biomarker (faecal calprotectin), not a drug target"
@@ -21,7 +22,6 @@ ENSG00000100365,NCF4,lof_risk,NADPH oxidase loss causes CGD-associated colitis
 ENSG00000049768,FOXP3,lof_risk,Treg master regulator; loss causes IPEX enteropathy
 ENSG00000163599,CTLA4,lof_risk,Loss of function causes immune-dysregulation enteropathy
 ENSG00000198589,LRBA,lof_risk,Loss of function causes immune-dysregulation enteropathy
-ENSG00000105329,TGFB1,lof_risk,Loss of TGF-beta signalling drives colitis; inhibition conflicts with biology (Kang review pt 5)
 ENSG00000106799,TGFBR1,lof_risk,Loss of TGF-beta signalling drives colitis
 ENSG00000163513,TGFBR2,lof_risk,Loss of TGF-beta signalling drives colitis; monogenic IBD gene
 ENSG00000119772,DNMT3A,implausible,"Heart channel / cancer enzyme / neuronal gene; IBD signal is genetic only (Ed decision, submission 1)"
@@ -58,6 +58,7 @@ ENSG00000121594,CD80,clinical_failure,Abatacept failed in Crohn's and UC (phase 
 ENSG00000114013,CD86,clinical_failure,Abatacept failed in Crohn's and UC (phase 3)
 ENSG00000090339,ICAM1,clinical_failure,Alicaforsen failed in Crohn's (phase 3)
 ENSG00000100985,MMP9,clinical_failure,Andecaliximab failed in UC; no Crohn's efficacy
+ENSG00000173585,CCR9,clinical_failure,"Vercirnon (CCR9 antagonist) phase 3 SHIELD failed in Crohn's (Ed decision, 00:50)"
 ENSG00000169194,IL13,clinical_failure,Tralokinumab and anrukinzumab failed in UC; QAX-576 failed in Crohn's
 ENSG00000156738,MS4A1,clinical_failure,Rituximab failed in UC
 ENSG00000134460,IL2RA,clinical_failure,Daclizumab and basiliximab (anti-CD25) failed in UC; current IBD approach is IL-2 agonism

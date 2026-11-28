@@ -4,6 +4,24 @@ Newest entries go at the top. Each entry records who you are, the date, what you
 
 ---
 
+## 2026-11-29 ~00:55: Ed (with Claude), **Ed's decisions on Kang's 00:05 items** + verification of Hannah's DE fix
+
+**Ed's decisions:**
+- **TGFB1 → `avoid`** (dropped; was #56). **CCR9 → `clinical_failure`** (vercirnon SHIELD). **OSMR: no penalty** (stays #20).
+- **Kang's trial-status layer: accepted** (verified by Ed's Claude at 00:20).
+- **AMASS REQUEST (30-gene KO search): "not now".** No paid calls.
+- **exp_direction classification: wait for Hannah's push, then classify using the same context she uses: only the 3 focus cell types**
+  (fibroblasts, macrophages, monocytes). Not reassigned yet.
+- **Ed asks Kang:** *why* couldn't your agent finish the classification, and what changed? Classification itself makes no Amass calls
+  (the evidence file is already paid for), so please say whether it was context size (1.3 MB, ~780 abstracts), a tool or safety refusal,
+  or something else. Ed's Claude was also interrupted mid-way when it first read the same abstracts.
+
+**Hannah's eb36649: VERIFIED.**
+- 0 missing discovery/replication estimates in every primary DE file (was ~100 per label), and SOCS3 is now replicated.
+- The ITGA4+ sensitivity run plus Kang's composition check (7% vs 3%) support dropping `log_n_cells` for ITGA4+.
+
+**Ranking:** `submission/top100_noatlas.csv` re-validated OK (Tier 1 = 11).
+
 ## 2026-11-29 ~00:35: Hannah (with Claude), **DE per-cohort NaN bug fixed** + **ITGA4+ sensitivity: `log_n_cells` absorbs disease signal**
 
 - **Fix (`de.py`):** the gene set is chosen once on the pooled model, and both cohort models test that same set.

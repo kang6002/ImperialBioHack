@@ -27,6 +27,7 @@ AVOID = {
     "IL17A": "Secukinumab worsened Crohn's disease (Hueber 2012)",
     "IL17RA": "Brodalumab worsened Crohn's disease; trial stopped early",
     "IL17F": "IL-17 axis blockade worsens Crohn's (same rationale as IL17A)",
+    "TGFB1": "Loss of TGF-beta signalling drives colitis; blocking it conflicts with IBD biology (Ed decision, 00:50)",
     "PDCD1": "Checkpoint blockade causes immune-mediated colitis; agonism (rosnilimab) is the IBD idea",
     "CD274": "PD-L1 blockade causes immune-mediated colitis",
     "S100A8": "Biomarker (faecal calprotectin), not a drug target",
@@ -46,7 +47,6 @@ LOF_RISK = {
     "FOXP3": "Treg master regulator; loss causes IPEX enteropathy",
     "CTLA4": "Loss of function causes immune-dysregulation enteropathy",
     "LRBA": "Loss of function causes immune-dysregulation enteropathy",
-    "TGFB1": "Loss of TGF-beta signalling drives colitis; inhibition conflicts with biology (Kang review pt 5)",
     "TGFBR1": "Loss of TGF-beta signalling drives colitis",
     "TGFBR2": "Loss of TGF-beta signalling drives colitis; monogenic IBD gene",
 }
@@ -59,6 +59,7 @@ CLINICAL_FAILURE = {
     "CD80": "Abatacept failed in Crohn's and UC (phase 3)", "CD86": "Abatacept failed in Crohn's and UC (phase 3)",
     "ICAM1": "Alicaforsen failed in Crohn's (phase 3)",
     "MMP9": "Andecaliximab failed in UC; no Crohn's efficacy",
+    "CCR9": "Vercirnon (CCR9 antagonist) phase 3 SHIELD failed in Crohn's (Ed decision, 00:50)",
     "IL13": "Tralokinumab and anrukinzumab failed in UC; QAX-576 failed in Crohn's",
     "MS4A1": "Rituximab failed in UC",
     "IL2RA": "Daclizumab and basiliximab (anti-CD25) failed in UC; current IBD approach is IL-2 agonism",
