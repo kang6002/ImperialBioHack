@@ -4,6 +4,16 @@ Newest entries go at the top. Each entry records who you are, the date, what you
 
 ---
 
+## 2026-11-29 ~02:00: Ed (with Claude), **NOD2 removed (direction of effect)**
+
+- **Ed:** *"remove NOD2. The issue is direction of effect. Major Crohn's-associated NOD2 variants cause loss of function. Research directly
+  relevant to the brief links NOD2 deficiency to abnormal activation of macrophages and fibroblasts. That argues against interpreting strong
+  genetic association as evidence that inhibiting NOD2 would help."*
+- **Done:** NOD2 moved from `lof_risk` to `avoid` (`curated_lists.py`). Literature list rebuilt, validates OK. The rationale v2 "avoided" section
+  now uses this as the worked direction-of-effect example.
+- **Open for Ed:** **TGFBR1 (#70)** is the only remaining LoF-risk gene in the top 100. The same principle argues for removal; the counter-argument
+  is the gut-restricted ALK5 inhibitor (ontunisertib, ph2 fibrostenotic CD).
+
 ## 2026-11-29 ~01:55: Ed (with Claude), **rationale v2 framing adopted; example target = TL1A, CD40 = backup**
 
 - **Ed:** *"I would initially prioritise TL1A over CD40 on existing evidence. CD40 is still a credible candidate, especially if your analysis finds a

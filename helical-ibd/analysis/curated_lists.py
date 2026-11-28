@@ -28,6 +28,8 @@ AVOID = {
     "IL17RA": "Brodalumab worsened Crohn's disease; trial stopped early",
     "IL17F": "IL-17 axis blockade worsens Crohn's (same rationale as IL17A)",
     "TGFB1": "Loss of TGF-beta signalling drives colitis; blocking it conflicts with IBD biology (Ed decision, 00:50)",
+    "NOD2": ("Direction of effect: major Crohn's NOD2 variants are loss of function, and NOD2 deficiency is linked to abnormal "
+             "macrophage and fibroblast activation, so genetic association does not support inhibition (Ed decision, 02:00)"),
     "PDCD1": "Checkpoint blockade causes immune-mediated colitis; agonism (rosnilimab) is the IBD idea",
     "CD274": "PD-L1 blockade causes immune-mediated colitis",
     "S100A8": "Biomarker (faecal calprotectin), not a drug target",
@@ -35,7 +37,6 @@ AVOID = {
 }
 
 LOF_RISK = {
-    "NOD2": "Risk variants are loss of function; inhibiting NOD2 would mimic disease",
     "ATG16L1": "Risk variant T300A impairs autophagy; inhibition would mimic disease",
     "IRGM": "Risk is reduced autophagy; inhibition would mimic disease",
     "PTPN2": "Loss of function increases IBD risk",

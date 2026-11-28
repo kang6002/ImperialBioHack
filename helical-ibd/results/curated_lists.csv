@@ -6,11 +6,11 @@ ENSG00000112115,IL17A,avoid,Secukinumab worsened Crohn's disease (Hueber 2012)
 ENSG00000177663,IL17RA,avoid,Brodalumab worsened Crohn's disease; trial stopped early
 ENSG00000112116,IL17F,avoid,IL-17 axis blockade worsens Crohn's (same rationale as IL17A)
 ENSG00000105329,TGFB1,avoid,"Loss of TGF-beta signalling drives colitis; blocking it conflicts with IBD biology (Ed decision, 00:50)"
+ENSG00000167207,NOD2,avoid,"Direction of effect: major Crohn's NOD2 variants are loss of function, and NOD2 deficiency is linked to abnormal macrophage and fibroblast activation, so genetic association does not support inhibition (Ed decision, 02:00)"
 ENSG00000188389,PDCD1,avoid,Checkpoint blockade causes immune-mediated colitis; agonism (rosnilimab) is the IBD idea
 ENSG00000120217,CD274,avoid,PD-L1 blockade causes immune-mediated colitis
 ENSG00000143546,S100A8,avoid,"Biomarker (faecal calprotectin), not a drug target"
 ENSG00000163220,S100A9,avoid,"Biomarker (faecal calprotectin), not a drug target"
-ENSG00000167207,NOD2,lof_risk,Risk variants are loss of function; inhibiting NOD2 would mimic disease
 ENSG00000085978,ATG16L1,lof_risk,Risk variant T300A impairs autophagy; inhibition would mimic disease
 ENSG00000237693,IRGM,lof_risk,Risk is reduced autophagy; inhibition would mimic disease
 ENSG00000175354,PTPN2,lof_risk,Loss of function increases IBD risk

@@ -96,7 +96,7 @@ focus cell type (≥5% detection or ≥10 CPM, which keeps burst-expressed cytok
 Genetic support roughly doubles clinical success rates, so it weighs heavily.
 
 **Avoided:**
-- loss-of-function risk genes (IL10/IL10R; NOD2 handled via RIPK2);
+- **direction-of-effect failures:** loss-of-function risk genes, where strong genetic association does *not* support inhibition: IL10/IL10R, and **NOD2** (major Crohn's variants are loss of function, and NOD2 deficiency is linked to abnormal macrophage and fibroblast activation);
 - targets whose blockade worsened Crohn's (IL-17A/RA) or causes colitis (PD-1/PD-L1);
 - biomarkers (calprotectin S100A8/9);
 - failed programmes (SMAD7, IFNG, vercirnon/CCR9), non-specific drugs, and essential or housekeeping genes.
@@ -121,7 +121,7 @@ TL1A shows the convergence we rank on, and it's a target pharma has already bet 
 | 1 | **Universe = ≥5% detection OR ≥10 CPM (inflamed) in a focus label**, in both lists | Restores IL12B, IL23R, MADCAM1 (approved targets) | Hannah (data) + Ed (literature) | 10 min |
 | 2 | **Axis score as a ranking input** (already computed) | Makes "model use" true now | Ed | 15 min |
 | 3 | **KO screen** on the Helical platform, one batched job (~1.5 credits), same checkpoint as the axis | The driver-vs-marker claim | Hannah | 1–2 h |
-| 4 | **NOD2 decision**: remove, or keep with the RIPK2 framing | Consistency with "avoided genes" | Ed | 1 min |
+| 4 | ✅ **NOD2 removed (Ed, 02:00)**, on direction of effect. Open: TGFBR1 (#70), the only remaining LoF-risk gene | Consistency with "avoided genes" | Ed | done / 1 min |
 | 5 | **Combine rule:** literature tiers as backbone; data + model reorder within tiers and replace the weak tail | Coherent single list | Ed | 20 min |
 | 6 | Circuit-class labels per gene (recruitment / effector / responder / hub / cross-talk) | Functional coverage + rationale | Ed | 15 min |
 | 7 | Verify TL1A facts: the deal values. **DE checked 01:50: +0.48, padj 0.012, NOT replicated** (the older +0.70/3e-4 is superseded). The weaker DE argues for TL1A on genetics + clinical + cell type, not DE | No wrong numbers in front of judges | Kang (Amass connector) | 10 min |

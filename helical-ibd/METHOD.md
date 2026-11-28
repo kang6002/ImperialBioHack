@@ -78,7 +78,9 @@ Last updated: Sun 29 Nov ~01:15 (Ed + Claude): focus = Hannah's 7 focus labels, 
 | Implausible genes demoted unless data supports them (DNMT3A, KCNH8, CACNA1C, MYL2, ESR1, NRXN1, GABRA2; + GRIA4, CDYL2, SHC1, TMEM163, CPEB4 by precedent) | Ed (+ precedent) | 20:35 / 21:00 |
 | ITGB1, ELANE, IL1RAP out of Tier 1 (mapping artefacts) | Ed (+ precedent) | 20:35 / 21:00 |
 | Avoid: IL10/IL10RA/IL10RB, IL17A/IL17RA/IL17F, PD-1/PD-L1, S100A8/9. Clinical failure: IFNG, IL13, IL2RA, MS4A1, SMAD7, CD80/86, ICAM1, MMP9, CD3E | Ed + Kang | afternoon |
-| **Open:** TGFB1 (#99), example target (OSMR vs TL1A), neutrophil labels, owners for upload / video / rationale | **Ed** | TRACKER §3 |
+| NOD2 → avoid (direction of effect: LoF risk variants; NOD2 deficiency → abnormal macrophage/fibroblast activation) | Ed | Sun 02:00 |
+| TGFB1 → avoid; CCR9 → clinical_failure; OSMR no penalty | Ed | Sun 00:50 |
+| **Open:** TGFBR1 (#70), example target (OSMR vs TL1A), neutrophil labels, owners for upload / video / rationale | **Ed** | TRACKER §3 |
 
 ## 5. Where the signal comes from (honest accounting)
 
