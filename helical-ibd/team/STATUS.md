@@ -4,6 +4,24 @@ Newest entries go at the top. Each entry records who you are, the date, what you
 
 ---
 
+## 2026-11-28 ~22:45: Ed (with Claude), **the ranking is not focused on fibroblasts/macrophages**: measured; brief now in repo
+
+**Ed's observation:** the brief says very specifically to focus on fibroblasts and macrophages, but our ranking looks polluted. **Confirmed:**
+- **New `analysis/celltype_expression.py` → `results/celltype_cpm.csv`:** pseudobulk CPM for every gene in Fibroblasts, Macrophages (4
+  labels), Neutrophil_like (the 2 "Monocytes" labels), and the 8 other lineages, plus `focus_share` = focus CPM / best non-focus CPM.
+- **Literature-only top 100 (`top100_noatlas.csv`):**
+  - only **33/100** are mainly fibroblast/macrophage genes;
+  - **57/100** if the monocyte/neutrophil-like labels count (the data README calls monocytes a focus type);
+  - **only 6 of the top 15**. S1PR1, MADCAM1, CCR9, IL23R, IL21, CD6, CD28 and PRKCQ are T-cell, endothelial or pericyte genes, barely
+    expressed in focus cells.
+- **Meanwhile, 220 focus-cell genes with OT overall ≥ 0.2 are not in the list,** e.g. IRF5, PTGER4, LACC1, CIITA, CCL2, IL27, IRF1, TAGAP,
+  IL18RAP, IL1R2, SLC22A4 (some are on avoid/broad lists and stay excluded).
+- **Root cause:** Tier 1 was made unconditional on cell type after the organiser's "scored on how good each gene is as an IBD target"
+  answer. Tiers 2–3 have no cell-type term at all.
+- **`BRIEF.md` (new):** the participant brief transcribed verbatim + every organiser clarification. **Required reading** before changing the method.
+- **Decision needed (Ed), TRACKER §3.11:** how strongly to enforce focus. Options, with a proposed fix, are there. **No ranking change has
+  been made yet.**
+
 ## 2026-11-28 ~22:30: Ed (with Claude), combined ranking DELETED (Ed's instruction); Hannah is redoing her analysis
 
 - **Deleted:** `results/ranked_full.csv`, `submission/top100.csv` and `results/compare_atlas_vs_noatlas.csv`. These were the ranking that

@@ -84,6 +84,17 @@ Each item has Claude's recommendation. **Tick one option and push, or tell Ed.**
 
 ---
 
+11. **Focus on fibroblasts and macrophages (Ed, 22:45).** The brief names them as *the* focus cell types; our literature-only list has
+    57/100 focus genes but only 6 of the top 15. How strongly to enforce focus?
+    - [ ] **(a) Strict:** a gene must be expressed in focus cells (fibroblasts, macrophages; monocyte/neutrophil-like optional) to be ranked.
+      Drops S1PR1, MADCAM1, CCR9, IL23R and the other T-cell/endothelial targets, so there's a hit-recovery risk if the hidden list is generic IBD.
+    - [ ] **(b) Focus-weighted with a partner rescue (Claude's recommendation):** focus relevance is a major weight in every tier. A gene
+      also counts as focus-relevant if its direct ligand/receptor partner is expressed in focus cells (e.g. TNF made by T cells acts on
+      TNFRSF1A on macrophages/fibroblasts). Pure T-cell/endothelial targets drop down but aren't deleted, and focus-cell IBD genes (IRF5,
+      PTGER4, LACC1, CCL2, IL27…) move up.
+    - [ ] **(c) Keep as is**, relying on the organiser's "scored as an IBD target regardless of cell type".
+    - **Count monocyte/neutrophil-like as focus?** [ ] yes (data README says so) · [ ] no (brief says fibroblasts + macrophages only)
+
 ## 4. Consistency checks (Claude runs these on every push)
 
 | Check | Result |

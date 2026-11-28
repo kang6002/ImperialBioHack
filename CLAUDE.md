@@ -1,7 +1,7 @@
 # ImperialBioHack: notes for Claude Code
 
 The Helical track (ranking IBD drug targets from the IBDverse single-cell atlas) lives in `helical-ibd/`.
-Before starting work, `git pull`, then read **`helical-ibd/METHOD.md`** (how the ranking is generated *as built*, plus the current
+Before starting work, `git pull`, then read **`helical-ibd/BRIEF.md`** (what the judges asked for, verbatim), **`helical-ibd/METHOD.md`** (how the ranking is generated *as built*, plus the current
 Amass rules), `helical-ibd/team/STATUS.md`, and `helical-ibd/team/TRACKER.md`. Follow the repo conventions at the end of
 `helical-ibd/WORKFLOW.md`. **Agents in long-running sessions: re-read these files after every `git pull`.** CLAUDE.md is only loaded at startup.
 **If you change a ranking rule in code, update METHOD.md in the same commit.**
