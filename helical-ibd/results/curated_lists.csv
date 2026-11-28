@@ -5,7 +5,8 @@ ENSG00000243646,IL10RB,avoid,Loss of function causes very-early-onset IBD
 ENSG00000112115,IL17A,avoid,Secukinumab worsened Crohn's disease (Hueber 2012)
 ENSG00000177663,IL17RA,avoid,Brodalumab worsened Crohn's disease; trial stopped early
 ENSG00000112116,IL17F,avoid,IL-17 axis blockade worsens Crohn's (same rationale as IL17A)
-ENSG00000111537,IFNG,avoid,Fontolizumab failed to meet endpoints in Crohn's
+ENSG00000143546,S100A8,avoid,"Biomarker (faecal calprotectin), not a drug target"
+ENSG00000163220,S100A9,avoid,"Biomarker (faecal calprotectin), not a drug target"
 ENSG00000167207,NOD2,lof_risk,Risk variants are loss of function; inhibiting NOD2 would mimic disease
 ENSG00000085978,ATG16L1,lof_risk,Risk variant T300A impairs autophagy; inhibition would mimic disease
 ENSG00000237693,IRGM,lof_risk,Risk is reduced autophagy; inhibition would mimic disease
@@ -18,8 +19,10 @@ ENSG00000100365,NCF4,lof_risk,NADPH oxidase loss causes CGD-associated colitis
 ENSG00000049768,FOXP3,lof_risk,Treg master regulator; loss causes IPEX enteropathy
 ENSG00000163599,CTLA4,lof_risk,Loss of function causes immune-dysregulation enteropathy
 ENSG00000198589,LRBA,lof_risk,Loss of function causes immune-dysregulation enteropathy
+ENSG00000105329,TGFB1,lof_risk,Loss of TGF-beta signalling drives colitis; inhibition conflicts with biology (Kang review pt 5)
 ENSG00000106799,TGFBR1,lof_risk,Loss of TGF-beta signalling drives colitis
 ENSG00000163513,TGFBR2,lof_risk,Loss of TGF-beta signalling drives colitis; monogenic IBD gene
+ENSG00000111537,IFNG,clinical_failure,"Fontolizumab failed to meet endpoints in Crohn's (no worsening, so soft; Kang review pt 4)"
 ENSG00000101665,SMAD7,clinical_failure,Mongersen (SMAD7 antisense) phase 3 in Crohn's stopped for futility
 ENSG00000121594,CD80,clinical_failure,Abatacept failed in Crohn's and UC (phase 3)
 ENSG00000114013,CD86,clinical_failure,Abatacept failed in Crohn's and UC (phase 3)
@@ -144,10 +147,6 @@ ENSG00000091106,NLRC4,pathway:microbe_sensing_autophagy,
 ENSG00000165168,CYBB,pathway:microbe_sensing_autophagy,
 ENSG00000100365,NCF4,pathway:microbe_sensing_autophagy,
 ENSG00000179630,LACC1,pathway:microbe_sensing_autophagy,
-ENSG00000105329,TGFB1,pathway:fibrosis_stroma,
-ENSG00000092969,TGFB2,pathway:fibrosis_stroma,
-ENSG00000106799,TGFBR1,pathway:fibrosis_stroma,
-ENSG00000163513,TGFBR2,pathway:fibrosis_stroma,
 ENSG00000095752,IL11,pathway:fibrosis_stroma,
 ENSG00000108821,COL1A1,pathway:fibrosis_stroma,
 ENSG00000168542,COL3A1,pathway:fibrosis_stroma,
@@ -160,7 +159,7 @@ ENSG00000100985,MMP9,pathway:fibrosis_stroma,
 ENSG00000196611,MMP1,pathway:fibrosis_stroma,
 ENSG00000102265,TIMP1,pathway:fibrosis_stroma,
 ENSG00000114251,WNT5A,pathway:fibrosis_stroma,
-ENSG00000118523,CTGF,pathway:fibrosis_stroma,
+ENSG00000118523,CCN2,pathway:fibrosis_stroma,
 ENSG00000113083,LOX,pathway:fibrosis_stroma,
 ENSG00000133110,POSTN,pathway:fibrosis_stroma,
 ENSG00000137801,THBS1,pathway:fibrosis_stroma,
@@ -188,8 +187,6 @@ ENSG00000164400,CSF2,pathway:interferon_myeloid_activation,
 ENSG00000100368,CSF2RB,pathway:interferon_myeloid_activation,
 ENSG00000119535,CSF3R,pathway:interferon_myeloid_activation,
 ENSG00000203747,FCGR3A,pathway:interferon_myeloid_activation,
-ENSG00000143546,S100A8,pathway:interferon_myeloid_activation,
-ENSG00000163220,S100A9,pathway:interferon_myeloid_activation,
 ENSG00000101916,TLR8,pathway:interferon_myeloid_activation,
 ENSG00000101076,HNF4A,pathway:epithelial_barrier,
 ENSG00000198788,MUC2,pathway:epithelial_barrier,

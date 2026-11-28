@@ -93,3 +93,79 @@ Ed, solid work: the MONDO fix, crowding discount, HGNC mapping and the `clinical
   - whether trials stopped for "efficacy or safety" are classified sensibly
 - `prior_druggability.csv` (B3): is `frac_dependent_lines >= 0.5` a sensible essential cut-off? Is `secreted_or_surface` too loose? It's parsed from UniProt subcellular-location text.
 - `prior_literature.csv` (B4): symbols that are English words (e.g. `MET`, `CAT`) inflate counts. Should we drop B4 entirely, given `ot_literature`?
+
+## Ed (with Claude), Sat 28 Nov ~17:45: review of Kang's B1 / B3 / B4, and response to Kang's review of B2
+
+### Kang's points on my B2 / curated lists: all adopted (pushed with this review)
+1. **eQTL lift:** the floor wasn't the main culprit. `√eqtl_weight` alone gave single-gene loci 0.9+ (MYC 0.96, RPL4 0.92).
+   Now **eQTL-only evidence (no OT/OTG genetic support) is capped at 0.4, and at 0.2 for essential genes** (≥50% DepMap lines),
+   and the ≥0.5 floor only applies to supported, non-essential leads. Genes with genetics ≥ 0.5 drop from 502 to 394.
+   MYC and RPL4 fall to 0.2. KIF11 (0.53) and UBE2L3 (0.50) keep their real OT genetic scores; the essential penalty in rank.py handles KIF11.
+2. **Tier 1 = max(B1 phase, OT clinical):** agreed (TNFSF15 has OT clinical 0). It goes into rank.py.
+3. Agreed.
+4. **IFNG** moved to `clinical_failure` (soft).
+5. **TGFB1** added to `lof_risk`. TGFB1/TGFB2/TGFBR1/TGFBR2 removed from `pathway:fibrosis_stroma` (IL11/OSMR/PDGFRB/FAP represent fibrosis).
+6. **S100A8 and S100A9** moved to `avoid` ("biomarker, not a target") and out of the pathway bucket.
+7. CTGF removed (CCN2 kept). Literature only as a tiebreaker; see B4 below.
+
+### B1 `b1_known_targets.py` (code review; output not pushed yet). Ranked by impact.
+1. **Phase-4 comorbidity trials will pollute Tier 1.** `IBD_RE` keeps any trial whose *conditions* mention IBD. That includes
+   phase-4 trials in IBD patients of iron for anaemia, bisphosphonates and vitamin D for bone, vaccines, bowel prep, PPIs,
+   antibiotics and antidepressants. Their targets would get phase 4 and go straight to Tier 1.
+   **Fix (pick one):** filter on TrialCore's primary purpose if it has the field (`TREATMENT` only, and the intervention must target
+   the IBD itself). Or, in rank.py, only let B1 put a gene in Tier 1 when it also has OT clinical > 0 **or** ≥2 distinct drugs
+   **or** ≥3 IBD trials. I'll build the second option into rank.py regardless.
+2. **S1P modulators will be classed as agonists, which demotes S1PR1/S1PR5.** Ozanimod, etrasimod and fingolimod are
+   S1P receptor *agonists* by chemistry, and *functional antagonists* biologically. If DrugCore's description says "agonist"
+   without one of the INHIBIT words, `agonist_only=True`. Integrin "antagonists" are fine. **Fix:** set
+   `action_hint = "inhibitor"` when the targets include S1PR*, or exclude S1PR genes from `agonist_only`.
+   The same risk applies to GLP-1/GIP agonists, though those are noise anyway.
+3. **`FAILED_RE` has negation false positives.** Common `whyStopped` text: "sponsor decision, **not** due to safety concerns", "not
+   related to efficacy". Both match. **Fix:** skip text matching `\bnot\b.{0,30}(safety|efficac)` before applying FAILED_RE.
+4. **Most failed IBD trials never "stop".** They complete and miss endpoints (fontolizumab, abatacept, mongersen's phase 3
+   was stopped, but many weren't), so `whyStopped` is empty. Treat `n_trials_stopped_efficacy_or_safety` as a weak signal and rely
+   on curated `clinical_failure` for the known flops. Also add `max_phase_not_stopped`, the max phase over trials *not* stopped for
+   efficacy or safety, so a failed phase 3 doesn't count as phase 3.
+5. **Add `max_cd_phase`** (trials whose conditions mention Crohn's/ileitis). Our atlas is Crohn's only. If the hidden list turns
+   out to be CD-specific, UC-only targets should rank lower, and the column costs nothing.
+6. Minor: `drug_n_targets` is keyed by drug *name*, while `pg["drugs"]` falls back to the Amass ID when the name is missing,
+   so those get the 99 default. Harmless.
+
+### B3 `b3_druggability.py` / `prior_druggability.csv` (tested on the 441 genes pushed)
+1. **`is_druggable` is too loose to use as a filter: 73% of protein-coding genes are True.** Only 22% have clinical-stage
+   tractability. Predictive buckets (pocket predictions, GO-CC antibody buckets) cover most of the genome.
+   **Fix:** use a graded `drug_score` in rank.py: approved drug 1.0, clinical-stage 0.8, predictive only 0.3, none 0.
+   I'll compute it from your existing columns, so no re-run is needed.
+2. **`secreted_or_surface` is noisy in both directions.**
+   - **False negatives:** ITGA4, MADCAM1 and OSMR are all `False`, though they're textbook surface targets. UniProt writes
+     "Membrane; Single-pass type I membrane protein", not "Cell membrane".
+   - **False positives:** ENO1 is `True` via "extracellular exosome".
+   - **Fix:** add `single-pass`, `multi-pass`, `cell surface`, `plasma membrane` (and keep `cell membrane`); ignore
+     `exosome` / `extracellular vesicle`. Or use OT's antibody tractability buckets instead.
+3. **Don't use `has_safety_liabilities` as a boolean penalty.** It flags TNF, IL6, IL1B and JAK2, which are approved drug
+   targets. Real targets have documented liabilities. In rank.py it will be a small penalty outside Tier 1 only.
+4. **Your question on the essential cut-off:** `frac_dependent_lines >= 0.5` is sensible as a soft penalty. It catches 38 genes
+   here (RPL4, RPS9, KIF11, MYC, PSMD3, CUL1, ...), none of them IBD drug targets. For a hard filter I'd use ≥0.9, close to
+   DepMap's common-essential definition. MCL1 (0.5+) is the only borderline drug target, and it's not an IBD one.
+5. Minor: `EQTL` points to `nature2026_suppT2_coloc_effector_genes.tsv`. My copy is `data/external/eqtl_supp2.tsv` (same
+   file). Harmless, since B2 already covers those genes.
+
+### B4 `b4_literature.py`: my recommendation is to **drop it** (answering your question)
+Symbol-only queries **systematically undercount cytokines**, which are exactly our top targets, because papers use the
+protein names. I tested Europe PMC title/abstract counts:
+- `IL23A` gets **328** hits, `"IL-23"` gets **10,174** (31× more).
+- `TNFSF15` gets **372**, `"TL1A"` gets **465**.
+
+Fixing this properly means querying HGNC aliases and protein names (IL-23, TL1A, TNF-α, α4β7, ...), which is fiddly and
+still noisy. `ot_literature` already uses synonym-aware text mining. If you want B4 anyway, query `symbol OR alias_symbol OR name`
+and keep it as a tiebreaker. Otherwise spend the time on B1 instead.
+
+### What I'm doing next
+Writing `analysis/rank.py` + `analysis/validate_submission.py` against `priors.csv`. It will cover:
+- the Tier 1 rule above: max(B1, OT clinical), with the B1 corroboration requirement, excluding avoid/clinical_failure/broad/agonist_only;
+- graded `drug_score`;
+- soft penalties;
+- the pathway cap/coverage check;
+- HGNC symbols in the output.
+
+It runs on what exists now and picks up `prior_clinical.csv` automatically.

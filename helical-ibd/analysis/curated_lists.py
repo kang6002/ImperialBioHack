@@ -27,7 +27,8 @@ AVOID = {
     "IL17A": "Secukinumab worsened Crohn's disease (Hueber 2012)",
     "IL17RA": "Brodalumab worsened Crohn's disease; trial stopped early",
     "IL17F": "IL-17 axis blockade worsens Crohn's (same rationale as IL17A)",
-    "IFNG": "Fontolizumab failed to meet endpoints in Crohn's",
+    "S100A8": "Biomarker (faecal calprotectin), not a drug target",
+    "S100A9": "Biomarker (faecal calprotectin), not a drug target",
 }
 
 LOF_RISK = {
@@ -43,6 +44,7 @@ LOF_RISK = {
     "FOXP3": "Treg master regulator; loss causes IPEX enteropathy",
     "CTLA4": "Loss of function causes immune-dysregulation enteropathy",
     "LRBA": "Loss of function causes immune-dysregulation enteropathy",
+    "TGFB1": "Loss of TGF-beta signalling drives colitis; inhibition conflicts with biology (Kang review pt 5)",
     "TGFBR1": "Loss of TGF-beta signalling drives colitis",
     "TGFBR2": "Loss of TGF-beta signalling drives colitis; monogenic IBD gene",
 }
@@ -50,6 +52,7 @@ LOF_RISK = {
 # Soft: target was tested in IBD and the drug failed for efficacy. Keep out of Tier 1; don't hard-remove
 # (the hidden list may still count them as "clinical evidence").
 CLINICAL_FAILURE = {
+    "IFNG": "Fontolizumab failed to meet endpoints in Crohn's (no worsening, so soft; Kang review pt 4)",
     "SMAD7": "Mongersen (SMAD7 antisense) phase 3 in Crohn's stopped for futility",
     "CD80": "Abatacept failed in Crohn's and UC (phase 3)", "CD86": "Abatacept failed in Crohn's and UC (phase 3)",
     "ICAM1": "Alicaforsen failed in Crohn's (phase 3)",
@@ -87,10 +90,10 @@ PATHWAYS = {
     "trafficking": ["ITGA4", "ITGB7", "ITGB1", "ITGAL", "ITGB2", "MADCAM1", "VCAM1", "ICAM1", "CCR9", "CCL25",
                     "S1PR1", "S1PR5", "CCL2", "CCR2", "CCR1", "CXCL9", "CXCL10", "CXCR3", "CXCL8", "CXCR1", "CXCR2", "CCL20"],
     "microbe_sensing_autophagy": ["NOD2", "TLR4", "TLR2", "TLR5", "MYD88", "ATG16L1", "IRGM", "LRRK2", "CARD9", "NLRC4", "CYBB", "NCF4", "LACC1"],
-    "fibrosis_stroma": ["TGFB1", "TGFB2", "TGFBR1", "TGFBR2", "IL11", "COL1A1", "COL3A1", "PDGFRA", "PDGFRB", "FAP", "TWIST1",
-                        "MMP3", "MMP9", "MMP1", "TIMP1", "WNT5A", "CTGF", "CCN2", "LOX", "POSTN", "THBS1", "SERPINE1"],
+    "fibrosis_stroma": ["IL11", "COL1A1", "COL3A1", "PDGFRA", "PDGFRB", "FAP", "TWIST1",
+                        "MMP3", "MMP9", "MMP1", "TIMP1", "WNT5A", "CCN2", "LOX", "POSTN", "THBS1", "SERPINE1"],
     "Tcell_costim_checkpoint": ["CD28", "CD40", "CD40LG", "ICOS", "TNFRSF4", "TNFSF4", "TNFRSF9", "TNFRSF18", "CD3E", "IL2RA", "IL7R"],
-    "interferon_myeloid_activation": ["IFNG", "IFNGR1", "IFNGR2", "IRF5", "IRF1", "TREM1", "TREM2", "CSF1R", "CSF2", "CSF2RB", "CSF3R", "FCGR3A", "S100A8", "S100A9", "TLR8"],
+    "interferon_myeloid_activation": ["IFNG", "IFNGR1", "IFNGR2", "IRF5", "IRF1", "TREM1", "TREM2", "CSF1R", "CSF2", "CSF2RB", "CSF3R", "FCGR3A", "TLR8"],
     "epithelial_barrier": ["HNF4A", "MUC2", "CDH1", "PTGER4", "FUT2", "INAVA", "GPR35", "SLC22A5", "ERAP2", "MUC1"],
 }
 

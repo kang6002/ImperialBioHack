@@ -144,9 +144,20 @@ def main():
 
     # Single genetics score for ranking: OT genetic association, lifted by IBDverse coloc evidence.
     ga = "ot_genetic_association"
-    df["genetics_score"] = df[[ga]].max(axis=1).combine(df["eqtl_weight"].clip(upper=1) ** 0.5, max)
-    # a clear lead effector at an uncrowded locus (<=3 genes) gets at least moderate support
-    lead = df["eqtl_lead_at_locus"] & (df["eqtl_n_genes_at_locus"] <= 3)
+    # eQTL-only evidence (no OT/OTG genetic support) is capped at 0.4, and at 0.2 for essential genes
+    # (>=50% DepMap lines dependent): single-gene loci otherwise lift housekeeping bystanders (Kang review pt 1).
+    supported = df["eqtl_in_otg"] | (df[ga] > 0)
+    eq = df["eqtl_weight"].clip(upper=1) ** 0.5
+    eq = eq.where(supported, eq.clip(upper=0.4))
+    essential = pd.Series(False, index=df.index)
+    drug = OUT / "prior_druggability.csv"
+    if drug.exists():
+        ess = pd.read_csv(drug).drop_duplicates("ensembl_id").set_index("ensembl_id")["frac_dependent_lines"]
+        essential = df["ensembl_id"].map(ess).fillna(0) >= 0.5
+        eq = eq.where(~essential, eq.clip(upper=0.2))
+    df["genetics_score"] = df[ga].combine(eq, max)
+    # a clear, supported, non-essential lead effector at an uncrowded locus (<=3 genes) gets at least 0.5
+    lead = df["eqtl_lead_at_locus"] & (df["eqtl_n_genes_at_locus"] <= 3) & supported & ~essential
     df.loc[lead, "genetics_score"] = df.loc[lead, "genetics_score"].clip(lower=0.5)
 
     keep = ["ensembl_id", "symbol", "genetics_score", "ot_overall", ga] + \
