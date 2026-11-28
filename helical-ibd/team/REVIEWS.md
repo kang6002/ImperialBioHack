@@ -659,3 +659,49 @@ negative controls. **Rationale v2's ⏳ "in-silico knockout separates drivers fr
    an honest negative KO result. A transparent negative result is better than an overclaim.
 
 **Credits:** Helical used ~1.11 (0.78 + 0.33); the sanity check is ≤0.31 more; ~3.6 left.
+
+## Ed (with Claude), Sun 29 Nov ~03:00: review of Kang's combined-list branch (`devin/…ranking-followthrough`, c76ae88), for submission 1
+
+**Verified:**
+- `test_ranking_proposal.py` 4/4 OK (run with `PYTHONPATH=analysis`); the output validates; NOD2 is excluded.
+- The `rank.py` changes (optional shrinkage, `--no-atlas` now also ignores axis/KO files) are sound.
+- Kang's universe correction is right: only IL12B is rescued by the ≥10 CPM arm.
+- The local DE-baseline comparison (1 ph3 target / 6 buckets / 1 avoid vs ours 10 / 11 / 0) is good rationale material: keep it.
+
+**Main critique: as built, the "combined" list IS the literature list.**
+- Same 100 genes, same nDCG (0.977), OT top 100 = 51.
+- The atlas bonus is ≤0.0086: 64 genes move a median of 1 place.
+- Submission 1 is meant to *combine several approaches, each with a biological rationale* (Ed). Here the data and model approach has no visible
+  effect, so the rationale can't honestly claim it shaped the list.
+
+**Proposal: three explicit approaches, each with its own biological rationale, each visibly contributing members:**
+
+| Section | Rule | ~Size | Biological rationale |
+|---|---|---|---|
+| **A. Clinically validated** | Current Tier 1 (specific inhibitor, ph ≥3, acts in or on focus cells) | ~10 | Proven mechanism in IBD patients |
+| **B. Human-genetics led** | Current Tier 2 genes **with a mechanism**: genetics + clinical-grade tractability, or genetics plus a known immune/stromal role (keep BACH2, GPR35, CCL20, SMAD3, CARD9, CYLD, PLCG2, PTPN22…) | ~70 | Genetic support ~doubles clinical success |
+| **C. Single-cell + model led** | **Replicated DE in a focus cell type AND Geneformer axis association (ρ ≥ 0.3, q < 0.05) AND clinical-grade tractability AND some IBD evidence (OT ≥ 0.1)**, not on avoid/failure/broad/implausible/core lists | ~10–15 | Active in the pathogenic myeloid–stromal circuit of *this* cohort, and tracks the model's disease axis |
+
+**Section C candidates** (computed now; 15 pass, core-metabolism NDUF* removed per rank.py):
+- PDE4B (data #10, ρ 0.55);
+- IL1B (#59);
+- INHBA / activin A (#67, a fibrosis link);
+- JAK3 (ρ 0.59);
+- CTSS;
+- IL18;
+- ITGAV;
+- CXCL10 (data #31). **Caveat:** anti-IP-10 eldelumab missed endpoints in ph2, so check it before including; it may belong in clinical_failure;
+- IL4R / IFNAR2 / ITGB2 are weaker biologically (Th2, IFN-I, broad leukocyte integrin). **Kang's call.**
+
+**What section C replaces: the weakest literature tail.** There are 41 Tier-2 genes with genetics only, predicted-only druggability and no focus-cell
+signal. Not all are weak: keep the immunologically mechanistic ones above. The pure GWAS bystanders are the swap candidates:
+TSPAN14, SMURF1, DLD, B3GNT2, AKAP11, SLC39A11, DCBLD1, NDFIP1, BLTP1, GPSM1, SPRED2, TMCO4, PUS10, ERGIC1, LPP, NXPE1, ADCY7, TET2, CDKAL1, GALC.
+
+**Trade-off (for Ed):** swapping ~10–15 bystanders for section-C genes will *lower* the OT-overlap proxy a little (bystanders have high OT genetics).
+But it adds mechanistically interpretable targets, uses our data and model visibly, and matches the judge's "novel and known targets".
+**Recommendation:** do the swap, and keep the within-section atlas bonus bounded but visible (≤0.05) rather than 0.01.
+
+**Also for Kang:**
+- IL23R is out on the focus rule (4.8 CPM), but its ligand IL-23 is a macrophage product (IL23A 29 CPM in inflamed CXCL9/10+).
+  If section A allows "receptor for a focus-cell ligand" (ustekinumab/risankizumab biology), IL23R is defensible. S1PR1 isn't. That's Ed's call.
+- The KO hold is agreed (Hannah's pilot is negative).
