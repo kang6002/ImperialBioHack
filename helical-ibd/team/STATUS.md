@@ -4,6 +4,37 @@ Newest entries go at the top. Each entry records who you are, the date, what you
 
 ---
 
+## 2026-11-29 ~00:35: Hannah (with Claude), **DE per-cohort NaN bug fixed** + **ITGA4+ sensitivity: `log_n_cells` absorbs disease signal**
+
+- **Fix (`de.py`):** the gene set is chosen once on the pooled model, and both cohort models test that same set.
+  - `replicated` is now NA (not False) when a cohort can't give a p-value; new column `testable_both_cohorts`.
+  - **padj<0.05 genes untestable in a cohort: 109 / 96 / 53 / 0 → 0** (Fibro / CD163-hi / CD163-lo / ITGA4+).
+  - Replicated & padj<0.05 gained 67 / 52 / 33 / 0 and lost 8 / 2 / 0 / 1. The losses come from small dispersion-trend shifts, now
+    that the cohort fits see more genes.
+  - **Pooled results are bit-identical.** SOCS3 is now replicated (p 4e-13 / 5e-15).
+  - Ed's half-credit workaround in rank.py is no longer needed.
+- **ITGA4+ without `log_n_cells` (`results/de/sensitivity_no_ncells/`, `analysis_tier=sensitivity`; not read by anything):**
+
+  | Inflamed vs healthy | With n_cells (primary) | Without n_cells |
+  |---|---|---|
+  | padj<0.05 | 415 | **1,936** (Jaccard 0.15) |
+  | Per cohort, Discovery / Replication | 42 / 40 | **609 / 647** |
+  | Replicated & padj<0.05 | 293 | 1,325 |
+  | Uninflamed vs healthy, padj<0.05 | 331 | **19** |
+
+  - Inflamed donors have 66 ITGA4+ cells vs 18 in healthy (median), so `log_n_cells` is strongly confounded with condition.
+  - Significant **only without** it: SOCS1, SOCS3, JAK2, JAK3, TAP1, PARP9, FCGR1A, TNFSF10, PDCD1LG2, TNFSF13B, the same inflammation
+    programme seen in the other labels.
+  - Significant **only with** it (115): mostly housekeeping noise (OGDH, TAF10, MRPS28, …).
+  - The odd uninflamed ≈ inflamed pattern Ed flagged disappears.
+  - **By Ed's rule ("if the lists differ a lot, prefer the model without it and say so in the rationale"), the no-covariate model
+    should be the primary for ITGA4+.** The primary `results/de/de_Macrophages_ITGA4_*` files are **not swapped yet**; that's
+    Hannah's/Ed's call. The same confounding may affect the other labels; not yet checked.
+- **Downstream rerun:** `data_only_rank.csv` (top 100 unchanged; overlap with `top100_noatlas.csv` still 7) and `ko_candidates.csv`.
+  - `ko_candidates.csv` was rebuilt against Ed's 00:20 list (`23c62a3`): 630 genes = pos 5 / both 18 / literature 79 / data 378 / neg 150.
+- **Next (Hannah):** decide the ITGA4+ swap (+ check the other labels without `log_n_cells`), then A4 knockout screen.
+- **Stage:** 2A / A1 done (cohort fix in), A1 sensitivity done, A2 / A2b / A3 done, A4 not started. 2B: see Ed's 00:20 entry.
+
 ## 2026-11-29 ~00:20: Ed (with Claude), **verification of Kang's b3d6d59** + focus-metric bug fix
 
 **Kang's trial-status layer: VERIFIED.**

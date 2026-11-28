@@ -95,8 +95,15 @@ Two evidence streams run **in parallel** and merge into one gene × evidence mat
 - **Replication = direction agreement**, not significance in both cohorts. Refit within each cohort, and flag `replicated` when
   the log2FC sign matches and nominal p < 0.1 in each. Significance in both cohorts separately is too strict at 29–35 inflamed
   donors per cohort and drops real targets.
+- **Both cohort models test the pooled model's gene set** (fixed 29 Nov ~00:35). `replicated` is **NA** when a cohort can't give a
+  p-value (`testable_both_cohorts=False`), which is not the same as "not replicated".
+- **Sensitivity check:** `de.py --labels "Macrophages ITGA4+" --no-ncells --out results/de/sensitivity_no_ncells`.
+  - For ITGA4+, `log2(n_cells)` is confounded with condition (median 18 vs 66 cells per donor, healthy vs inflamed).
+  - Dropping it gives 1,936 vs 415 genes (padj<0.05), per-cohort 609/647 vs 42/40, and recovers SOCS1/3, JAK2/3, TAP1.
+  - The primary ITGA4+ files still include the covariate pending a decision (see STATUS 00:35).
 - Output: `results/de/de_<label>_<contrast>.csv` (ensembl_id, atlas_symbol, log2FC, padj, log2FC/p/padj per cohort,
-  replicated, n_donors per condition per model, label); `results/de/models.csv` has donors, genes tested and status per model.
+  replicated, testable_both_cohorts, n_donors per condition per model, label); `results/de/models.csv` has donors, genes tested and
+  status per model.
 
 ### A1b. Expansion-marker score · scanpy · free
 - The strongest signal here is a change in cell numbers (S100A8/9+ monocytes ~67× per donor, CXCL9/10+ macrophages ~20×,

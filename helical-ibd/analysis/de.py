@@ -132,7 +132,17 @@ def check_rank(meta: pd.DataFrame, design: str) -> str | None:
     return None
 
 
-def fit(counts: pd.DataFrame, meta: pd.DataFrame, design: str, name: str, log: list) -> dict[str, pd.DataFrame]:
+def select_genes(counts: pd.DataFrame, meta: pd.DataFrame) -> pd.Index:
+    """Expression filter: >= MIN_COUNT counts in at least as many donors as the smallest condition group.
+    Applied ONCE, on the pooled model's donors; both cohort models then test exactly this gene set, so a strong pooled
+    hit can't be dropped by one cohort's own filter (which previously made it look 'not replicated')."""
+    n_by = meta["condition"].value_counts()
+    min_group = int(n_by[n_by > 0].min())
+    return counts.columns[(counts >= MIN_COUNT).sum(axis=0) >= min_group]
+
+
+def fit(counts: pd.DataFrame, meta: pd.DataFrame, design: str, name: str, log: list,
+        genes: pd.Index | None = None) -> dict[str, pd.DataFrame]:
     present = [c for c in CONDITIONS if (meta["condition"] == c).sum() > 0]
     meta = meta.copy()
     meta["condition"] = meta["condition"].cat.set_categories(present)
@@ -142,10 +152,14 @@ def fit(counts: pd.DataFrame, meta: pd.DataFrame, design: str, name: str, log: l
            "n_female": int((meta["sex"] == "female").sum()), "n_male": int((meta["sex"] == "male").sum()),
            "median_cells_per_donor": float(meta["n_cells"].median())}
 
-    # Expression filter: >= MIN_COUNT counts in at least as many donors as the smallest condition group.
-    min_group = int(n_by[n_by > 0].min())
-    genes = counts.columns[(counts >= MIN_COUNT).sum(axis=0) >= min_group]
-    row["n_genes_tested"] = len(genes)
+    row["gene_set"] = "own filter" if genes is None else "pooled model's"
+    if genes is None:
+        genes = select_genes(counts, meta)
+    # genes with zero counts in every donor of this model can't be fitted at all; they stay NA in the output
+    nonzero = genes[(counts[genes] > 0).any(axis=0).values]
+    row["n_genes_tested"] = len(nonzero)
+    row["n_genes_all_zero_here"] = len(genes) - len(nonzero)
+    genes = nonzero
 
     err = None
     if len(present) < 2:
@@ -198,14 +212,15 @@ def run_tier(adata, tier: str, out: Path):
         for coh in ["Discovery", "Replication"]:
             n_models[coh.lower()] = (meta.loc[meta["cohort"] == coh, "condition"]
                                      .value_counts().reindex(CONDITIONS, fill_value=0))
-        pooled = fit(counts, meta, DESIGN_POOLED, f"{label} | pooled", log)
+        gene_set = select_genes(counts, meta)
+        pooled = fit(counts, meta, DESIGN_POOLED, f"{label} | pooled", log, genes=gene_set)
         by_cohort = {}
         for coh in ["Discovery", "Replication"]:
             m = meta["cohort"] == coh
             sub_meta = meta[m].copy()
             for c in ["age_num", "log_n_cells"]:
                 sub_meta[c] -= sub_meta[c].mean()
-            by_cohort[coh] = fit(counts[m], sub_meta, DESIGN_COHORT, f"{label} | {coh}", log)
+            by_cohort[coh] = fit(counts[m], sub_meta, DESIGN_COHORT, f"{label} | {coh}", log, genes=gene_set)
 
         for cname in CONTRASTS:
             if cname not in pooled:
@@ -220,7 +235,12 @@ def run_tier(adata, tier: str, out: Path):
                 for src, dst in [("log2FoldChange", "log2FC"), ("pvalue", "pvalue"), ("padj", "padj")]:
                     df[f"{dst}_{k}"] = np.nan if r is None else r[src].reindex(df.index)
             same = np.sign(df["log2FC_discovery"]) == np.sign(df["log2FC_replication"])
-            df["replicated"] = (df["pvalue_discovery"] < REPL_P) & (df["pvalue_replication"] < REPL_P) & same
+            rep = (df["pvalue_discovery"] < REPL_P) & (df["pvalue_replication"] < REPL_P) & same
+            # NA = a cohort could not give a p-value (all-zero there, or a Cook's outlier), i.e. "not testable",
+            # which is different from "tested and not replicated"
+            testable = df["pvalue_discovery"].notna() & df["pvalue_replication"].notna()
+            df["replicated"] = pd.array(np.where(testable, rep, pd.NA), dtype="boolean")
+            df["testable_both_cohorts"] = testable
             case, ref = CONTRASTS[cname]
             for model, n_by in n_models.items():
                 suffix = "" if model == "pooled" else f"_{model}"
@@ -231,7 +251,9 @@ def run_tier(adata, tier: str, out: Path):
             df = df.sort_values(["padj", "pvalue"]).rename_axis("ensembl_id")
             f = out / f"de_{slug(label)}_{cname}.csv"
             df.to_csv(f)
-            print(f"  wrote {f}: {(df.padj < ALPHA).sum()} padj<0.05 pooled, {df.replicated.sum()} replicated")
+            sig = df.padj < ALPHA
+            print(f"  wrote {f}: {sig.sum()} padj<0.05 pooled, {int(df.replicated.sum())} replicated; "
+                  f"padj<0.05 but untestable in a cohort: {int((sig & ~df.testable_both_cohorts).sum())}")
 
     m = pd.DataFrame(log)
     m.insert(0, "analysis_tier", tier)
@@ -244,12 +266,28 @@ def main():
     ap.add_argument("--tier", choices=["primary", "exploratory", "all"], default="all")
     ap.add_argument("--h5ad", default="data/focus_69k.h5ad")
     ap.add_argument("--out", default="results/de")
+    ap.add_argument("--labels", nargs="+", help="sensitivity run: only these labels, written straight to --out "
+                    "(tier 'sensitivity'); never use the primary results/de/ folder for this")
+    ap.add_argument("--no-ncells", action="store_true", help="drop the log_n_cells covariate (sensitivity check)")
     args = ap.parse_args()
+
+    global DESIGN_POOLED, DESIGN_COHORT
+    if args.no_ncells:
+        DESIGN_POOLED = DESIGN_POOLED.replace(" + log_n_cells", "")
+        DESIGN_COHORT = DESIGN_COHORT.replace(" + log_n_cells", "")
+        print(f"sensitivity: designs without log_n_cells: {DESIGN_POOLED} | {DESIGN_COHORT}")
 
     adata = sc.read_h5ad(args.h5ad)
     drop = [g for g in adata.var_names if excluded(g)]
     print(f"removed {len(drop)} technical genes (MT-, RPL/RPS, stress, sex) before modelling")
     adata = adata[:, ~adata.var_names.isin(drop)].copy()
+    if args.labels:
+        out = Path(args.out)
+        assert out.resolve() != Path("results/de").resolve(), "sensitivity runs must not overwrite results/de/"
+        TIERS["sensitivity"] = {lab: [lab] for lab in args.labels}
+        TIER_SUBDIR["sensitivity"] = ""
+        run_tier(adata, "sensitivity", out)
+        return
     tiers = ["primary", "exploratory"] if args.tier == "all" else [args.tier]
     for tier in tiers:
         run_tier(adata, tier, Path(args.out) / TIER_SUBDIR[tier])

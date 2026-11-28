@@ -1,0 +1,4 @@
+analysis_tier,model,design,n_donors,n_Healthy,n_CD_uninflamed,n_CD_inflamed,n_female,n_male,median_cells_per_donor,gene_set,n_genes_tested,n_genes_all_zero_here,inflamed_vs_healthy_n_padj05,inflamed_vs_uninflamed_n_padj05,uninflamed_vs_healthy_n_padj05,warnings,status,error
+sensitivity,Macrophages ITGA4+ | pooled,~ cohort + sex + age_num + condition,195,93,42,60,106,89,28.0,pooled model's,9707,0,1936,652,19,,ok,
+sensitivity,Macrophages ITGA4+ | Discovery,~ sex + age_num + condition,95,43,26,26,48,47,26.0,pooled model's,9707,0,609,148,34,,ok,
+sensitivity,Macrophages ITGA4+ | Replication,~ sex + age_num + condition,100,50,16,34,58,42,31.0,pooled model's,9707,0,647,43,0,,ok,

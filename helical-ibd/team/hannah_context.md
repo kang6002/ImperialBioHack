@@ -17,8 +17,9 @@ without the original chat. Written Sat 28 Nov 2026 ~22:30. **Read with:** `../ME
   - **A3 KO candidate list** (`ko_candidates.csv`, 629 genes).
 - **Not done (Hannah's stream), in priority order:**
   1. A4 knockout screen (input ready);
-  2. per-cohort NaN fix in `de.py`;
-  3. ITGA4+ sensitivity run without `log_n_cells`;
+  2. ~~per-cohort NaN fix in `de.py`~~ **done (00:35)**;
+  3. ~~ITGA4+ sensitivity run without `log_n_cells`~~ **done (00:35)**: the covariate absorbs signal. **Decide whether to swap
+     the primary ITGA4+ files** and check the other 3 labels the same way;
   4. `ambient_suspect` flag inside `de.py` outputs (it exists in `data_only_rank.py` only);
   5. focus-only abundance denominator;
   6. biology filters on the data-only list.
@@ -374,9 +375,9 @@ To run it in another checkout, symlink `data/` there.
 - **Columns:** `ensembl_id, symbol, in_data, in_literature, source, ko_label, data_rank, ed_rank`, then `bin_/cpm_/pct_expr_/
   n_expr_cells_` × {fibroblasts, cd163hi}, then `knockout_testable`.
   - `source` precedence: pos_control > both > literature | data.
-- **Current result:** 629 genes = pos 5 / both 19 / literature 78 / data 377 / neg 150. Untestable: CXCR1, IL12B, IL21, IFNG
-  (+1 negative control).
-- **Rerun whenever Ed's `ranked_full_noatlas.csv` changes.** It changed at 23:40 and was rerun.
+- **Current result** (against Ed's 00:20 list, `23c62a3`): 630 genes = pos 5 / both 18 / literature 79 / data 378 / neg 150.
+  Untestable: CXCR1, IL12B, IL21.
+- **Rerun whenever Ed's `ranked_full_noatlas.csv` changes.** It changed at 23:40 and 00:20, and was rerun both times.
 
 ---
 
@@ -417,12 +418,29 @@ To run it in another checkout, symlink `data/` there.
 3. **`ambient_suspect` flag in DE** (already applied inside `data_only_rank.py`; still missing from `de.py` outputs, which Ed's
    `de_score` would read): flag genes with epithelium CPM / label CPM > 10 (WORKFLOW Step 1 rule) and exclude them from
    `de_score`. Known examples: DMBT1, REG1A, PIGR, AGR2, SERPINA1, IFI27. Needed before submission 2.
-4. **`de.py` per-cohort NaN bug:** each cohort model filters genes on its own, so strong hits can be untestable in one cohort
-   (e.g. SOCS3) and get `replicated=False`. Affected genes: 109 / 96 / 53 strong hits in Fibro / CD163-hi / CD163-lo.
-   **Fix:** choose the gene set on the pooled model and fit both cohorts on that same set. Missing means NA, not "not replicated".
-   `rank.py` currently gives half credit as a workaround.
-5. **ITGA4+ sensitivity:** rerun ITGA4+ DE **without `log_n_cells`** (inflamed donors have ~3× the cells). If the gene lists differ a
-   lot, prefer the model without it and say so in the rationale.
+4. ~~`de.py` per-cohort NaN bug~~ **FIXED (29 Nov ~00:35).**
+   - `select_genes()` runs once on the pooled donors, and both cohort models test that set (`fit(..., genes=gene_set)`).
+   - `replicated` is a nullable boolean: NA when a cohort p-value is missing; new column `testable_both_cohorts`.
+   - padj<0.05 genes untestable in a cohort: 109 / 96 / 53 → 0.
+   - Replicated & padj<0.05 gained 67 / 52 / 33 (Fibro / CD163-hi / CD163-lo) and lost 8 / 2 / 0 (dispersion-trend shifts).
+   - Pooled results are bit-identical. SOCS3 is now replicated.
+   - The old files are in git history (`b68170f`).
+5. ~~ITGA4+ sensitivity~~ **DONE (00:35)**, run as
+   `de.py --labels "Macrophages ITGA4+" --no-ncells --out results/de/sensitivity_no_ncells`
+   (`analysis_tier=sensitivity`; an assert stops it from writing into `results/de/`). Inflamed vs healthy:
+   - padj<0.05: 415 with the covariate vs **1,936** without (Jaccard 0.15; log2FC Spearman 0.64);
+   - per-cohort padj<0.05: 42/40 vs **609/647**;
+   - replicated & padj<0.05: 293 vs 1,325;
+   - uninflamed vs healthy: 331 → 19 (Ed's "uninflamed ≈ inflamed" oddity disappears);
+   - median ITGA4+ cells/donor: H 18 / U 30 / I 66, so `log_n_cells` ≈ condition;
+   - only without the covariate: SOCS1/3, JAK2/3, TAP1, PARP9, FCGR1A, TNFSF10, PDCD1LG2, TNFSF13B;
+   - only with it: housekeeping-like (OGDH, TAF10, MRPS28).
+
+   **Verdict: the no-covariate model is better for ITGA4+.** By Ed's rule it should become primary and be mentioned in the
+   rationale.
+   - **Not swapped yet:** that needs a decision.
+   - **To do:** run the same check for Fibroblasts / CD163-hi / CD163-lo (inflamed donors have fewer fibroblasts and CD163 cells;
+     the confounding may go the other way).
 6. **Abundance denominator → focus cells only** (Ed's decision), then build **A1b `results/state_marker_scores.csv`**: specificity
    vs all 57 labels × log fold-expansion (cells per donor, inflamed vs healthy), max over expanding labels.
 7. ~~A3 shortlist~~ **done** as `results/ko_candidates.csv`.

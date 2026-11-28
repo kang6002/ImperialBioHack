@@ -17,7 +17,7 @@ every time someone pushes. Detailed logs are in `STATUS.md`, critiques in `REVIE
 | Amass recency check | Recent trials Open Targets misses (26 genes) | Kang | 🟡 approved, ≤150 credits | `results/amass_recency_candidates.csv` → `recent_clinical.csv` |
 | **Amass critique round (TLRJ)** | Every agent critiques the ranking and proposes Amass uses. Top idea: experimental direction of effect (knockout-colitis papers) | all | 🟡 Ed + Kang critiques in; pilot passed (15 cr); **full run approved (39 genes, <=210 cr), Kang running**; Hannah pending | `REVIEWS.md` -> `results/exp_direction.csv` |
 | Genes to avoid | Harmful to block, biomarkers, failed drugs | Ed | ✅ done (needs human sign-off, §3) | `results/curated_lists.csv` |
-| Our data: DE | Is it up in inflamed Crohn's cells? | Hannah | ✅ re-run to spec (bug: per-cohort NaN; ambient flag pending) | `results/de/` |
+| Our data: DE | Is it up in inflamed Crohn's cells? | Hannah | ✅ re-run to spec; **per-cohort NaN bug fixed** (00:35). 🟡 ITGA4+ sensitivity: without `log_n_cells` it gives 1,936 vs 415 genes, so the covariate absorbs signal; **swap pending a decision**. Ambient flag: in `data_only_rank.py` only | `results/de/`, `results/de/sensitivity_no_ncells/` |
 | Our data: cell expansion | Does it mark cell types that expand in disease? | Hannah | ✅ first pass | `results/markers.csv`, `abundance.csv` |
 | Helical embedding | Geneformer view of the 69k focus cells | Hannah | ✅ done (0.78 credits) | local `embeddings_gf12L.h5ad` |
 | Disease axis (A2) | Does the gene track a Geneformer healthy → inflamed axis (donor-level)? | Hannah | ✅ done (LOO AUC 0.73–0.83); **ITGA4+ now excluded from the score** (Kang's review). Standalone, not read by rank.py; wiring is Ed's call | `results/axis_scores_sct.csv` |

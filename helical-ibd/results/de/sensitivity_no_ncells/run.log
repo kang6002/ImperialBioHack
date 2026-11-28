@@ -1,0 +1,14 @@
+sensitivity: designs without log_n_cells: ~ cohort + sex + age_num + condition | ~ sex + age_num + condition
+removed 152 technical genes (MT-, RPL/RPS, stress, sex) before modelling
+
+######## tier: sensitivity -> results/de/sensitivity_no_ncells
+
+== Macrophages ITGA4+
+  Macrophages ITGA4+ | pooled                   donors 195 (H 93, U 42, I 60)  genes 9707  ok 
+  Macrophages ITGA4+ | Discovery                donors  95 (H 43, U 26, I 26)  genes 9707  ok 
+  Macrophages ITGA4+ | Replication              donors 100 (H 50, U 16, I 34)  genes 9707  ok 
+  wrote results/de/sensitivity_no_ncells/de_Macrophages_ITGA4_inflamed_vs_healthy.csv: 1936 padj<0.05 pooled, 1380 replicated; padj<0.05 but untestable in a cohort: 1
+  wrote results/de/sensitivity_no_ncells/de_Macrophages_ITGA4_inflamed_vs_uninflamed.csv: 652 padj<0.05 pooled, 702 replicated; padj<0.05 but untestable in a cohort: 1
+  wrote results/de/sensitivity_no_ncells/de_Macrophages_ITGA4_uninflamed_vs_healthy.csv: 19 padj<0.05 pooled, 173 replicated; padj<0.05 but untestable in a cohort: 0
+
+wrote results/de/sensitivity_no_ncells/models.csv
