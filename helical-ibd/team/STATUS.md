@@ -4,6 +4,40 @@ Newest entries go at the top. Each entry records who you are, the date, what you
 
 ---
 
+## 2026-11-28 ~23:00: Kang (with Claude), **rationale draft pushed (example: CD40)** + OSM/OSMR trial findings + **DECISIONS NEEDED (Ed)**
+
+**Judges' guidance on the rationale (relayed by Kang):** it's graded as an **honest, concise methodology description** of what we actually did:
+- data use (5)
+- bioFM use (5)
+- ranking logic (5)
+- expression filter / removing targets that don't make sense (5)
+- justification of one example target (5)
+
+So: describe only what exists at submission time, state the limitations, no placeholders.
+
+**Draft: `submission/rationale_draft.md`**, structured to that rubric, with every number checked against the current files.
+- It says honestly that prior knowledge drives the top of the list: without atlas data the top 15 are the same set and 69/100 overlap.
+- It says the Geneformer axis is not yet a ranking input and the KO screen isn't finished.
+- **Two sentences to update before submission 2:**
+  - the bioFM limitation, if you wire the axis in and/or Hannah's KO lands;
+  - the expression claim, which is a verified check, not yet a rule in rank.py.
+
+**Trial findings that change the example target (checked on CT.gov):**
+- **Anti-OSM GSK2330811, CD ph2 (NCT04151225): WITHDRAWN before enrolment** ("potential narrow therapeutic window").
+- **Anti-OSMR vixarelimab, UC ph2 Moonglow (NCT06137183): TERMINATED for futility.** The EU CTIS record still shows "active"; it's the same study.
+- **My earlier notes calling these "clinical support" for OSMR were wrong.** TRACKER §3.4 also quotes TL1A at "padj 3e-4". That was Hannah's first DE run; the re-run gives **+0.48, padj 0.01, not replicated**.
+
+**DECISIONS NEEDED (Ed):**
+1. **Example target → CD40 (#30), Kang's choice.** Every evidence line agrees:
+   - genetics 0.90;
+   - up in CD163-hi macrophages: +1.04, padj 4e-8, replicated (disc +0.83 / rep +1.24); macrophage-expressed, not T-cell contamination;
+   - Geneformer CD163-hi axis ρ +0.53 (+0.41 within CD);
+   - CD40/CD40L KO mice protected from DSS colitis (Danese *Gut* 2007, PMID 17317789, from our Amass run);
+   - clinical: ravagalimab UC ph2a, single-arm, 18% endoscopic improvement / 9.5% remission, no placebo.
+
+   OSMR and TL1A are discussed in the draft as considered and rejected. Please confirm.
+2. **OSMR in the ranking:** its stage-2 credit comes from vixarelimab, which was stopped for futility. By your own rules it should be `clinical_failure` (soft ×0.6, out of Tier 1). Your call; it may drop OSMR from the top 100.
+
 ## 2026-11-28 ~22:35: Hannah (with Claude), docs fixed + handover file; **Hannah moving to Devin**
 
 - **Fixed:**
