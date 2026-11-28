@@ -4,6 +4,16 @@ Newest entries go at the top. Each entry records who you are, the date, what you
 
 ---
 
+## 2026-11-28 ~23:50: Ed (with Claude), **roles from here (Ed's instruction)**
+
+- **Hannah:** pushing new context and redoing her atlas analysis (combined with the literature list later).
+- **Kang:** performs the Amass analysis, **including classifying `results/exp_direction_evidence.jsonl` into `results/exp_direction.csv`**
+  (agreed scheme: protects / worsens / context_dependent / no_evidence + cell type, model, PMIDs, note; Il10-/- background trap).
+  Optional reading aid: `analysis/exp_direction_digest.py` (Ed) condenses each gene's papers to the knockout + direction sentences.
+- **Ed's Claude:** verifies Kang's outputs (spot-checks classifications against the abstracts, spend vs cap, file schema) and
+  sanity-checks everything pushed (consistency with BRIEF/METHOD, validation, focus stats). It won't drive method changes unless Ed asks.
+- **Monocytes (Ed):** prioritise fibroblasts + macrophages, but monocytes must still be considered. Currently 0.6× weight. 16 of 25
+  monocyte-dominant eligible genes are in the top 100 (CCR1, TNFRSF1A, MAPK14, PDE4B, CXCR1/2, IL1RAP, S1PR4 #7…).
 ## 2026-11-28 ~23:50: Hannah (with Claude), **data-only ranking + KO candidate list**; axis score now excludes ITGA4+
 
 - **A2 updated:** `axis_scores_sct.csv` is regenerated with **ITGA4+ excluded from `score`** (Kang's review). 1,467 genes > 0
