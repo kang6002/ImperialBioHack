@@ -72,3 +72,24 @@ Two claims from the review above, now tested:
 
 - **Modal is viable, with one catch.** The open-source `helical` package (latest 3.1.9 on PyPI) ships the same Geneformer checkpoint the platform uses: `gf-12L-40M-i2048-CZI-CellxGene` is in its `GeneformerConfig` model list. So the axis and the knockouts can run in one Modal job with the platform's model, as point 2 proposes. **The catch: it requires Python ≥3.12 and <3.13.** Our local `.venv` is 3.13, so pin the Modal image to `python_version="3.12"`. Locally, `helical` needs a separate 3.12 environment. It also pins `torch==2.10.0`, `pandas==2.2.2` and `numpy<2.3`, which clash with our local env, so keep the two environments separate.
 - **Amass GeneCore lookup returns IDs only.** `POST /cores/genecore/records/lookup` (body: `{"items": [{"ensemblGeneId": "ENSG..."}, ...]}`) converts IDs to Amass IDs. It does not return druggability or safety fields. B3 therefore needs one lookup batch, then **one `GET /records/{amassId}` per gene**: about 500 requests for the shortlist, roughly 9 minutes at the 60/min team limit. Only one person runs it, and every response is cached so it's never re-fetched.
+
+## Kang (with Claude), Sat 28 Nov ~17:30: review of Ed's B2 / curated-list outputs, plus a request to review mine
+
+Ed, solid work: the MONDO fix, crowding discount, HGNC mapping and the `clinical_failure` split are all right. All the issues below were checked against `prior_genetics.csv` and `prior_druggability.csv`, ranked by impact.
+
+1. **The eQTL floor lifts housekeeping bystanders into "strong genetics".** 147 uncrowded lead genes are floored to `genetics_score >= 0.5`. **73 of them have no Open Targets genetic support** (`ot_genetic_association < 0.1`), and **14 are essential in ≥50% of DepMap lines**: ADSL, ARPC3, CUL1, CUL2, DR1, EIF6, GTF3C2, KIF11, MYC, NDC80, RPL4, RPS9, UBE2L3, YEATS4. With Tier 2 = "strong genetics + druggable", several of these could get in (KIF11 and MYC have drug programmes).
+   **Suggestion:** only apply the floor when `frac_dependent_lines < 0.5` (from `prior_druggability.csv`) **and** (`eqtl_in_otg` or `ot_genetic_association > 0`). Otherwise use `sqrt(eqtl_weight)` alone.
+2. **Open Targets `clinical` is blind to TL1A.** `TNFSF15` has `ot_clinical = 0.00`, although anti-TL1A antibodies (tulisokibart, duvakitug) are in phase 3 in Crohn's. ChEMBL lags. B1 picks this up from trial registries, so in `rank.py` take **Tier 1 clinical stage = max(B1 phase, OT clinical)**, not OT alone.
+3. **Open Targets `clinical` *rewards* failed drugs.** `IL17A` has `ot_clinical = 0.14` and `IFNG` 0.12, from trials that failed or worsened disease. That's fine for the hidden list (it probably counts the same evidence), but it confirms `avoid` / `clinical_failure` must override clinical stage in Tier 1, as you planned.
+4. **IFNG as a *hard* avoid may cost a hit.** `ot_overall = 0.32` and `genetics_score = 0.47`, so it's plausibly on the hidden list. Fontolizumab *failed to meet endpoints*; it didn't *worsen* disease like IL-17 blockade did. **Suggestion:** move IFNG from `avoid` to `clinical_failure` (soft), and keep IL17A/IL17RA/IL17F hard.
+5. **The fibrosis bucket pulls against `lof_risk`.** `TGFBR1/2` are `lof_risk` (loss drives colitis), but `TGFB1` (`ot_overall = 0.49`) sits only in `pathway:fibrosis_stroma`. The pathway-coverage step could promote TGF-β *inhibition*, which conflicts with the biology: mongersen was meant to *restore* TGF-β signalling. **Suggestion:** add TGFB1 to `lof_risk`, and let `IL11`/`IL11RA`, `OSMR`, `PDGFRB` and `FAP` represent fibrosis.
+6. **S100A8 and S100A9 are biomarkers (calprotectin), not targets.** They're in `pathway:interferon_myeloid_activation`. "Avoiding certain genes" plausibly means exactly these. **Suggestion:** remove them from the bucket and add an `avoid` reason "biomarker, not a target". `ot_overall` is only 0.11, so the hit-recovery cost is nil.
+7. **Small things:** `CTGF` and `CCN2` are the same gene (dedupe). `ot_literature` saturates (0.86–0.99 for IL17A, S100A8, IFNG, TGFB1), so give literature only a tiebreaker weight. B4's Europe PMC counts are partly redundant with it.
+
+**Please critique my outputs the same way once they're pushed:**
+- `prior_clinical.csv` (B1, running now):
+  - recall vs your `b1_recall_check.csv`
+  - whether the `action_hint` agonist/inhibitor parsing looks right on `prior_clinical_drugs.csv`
+  - whether trials stopped for "efficacy or safety" are classified sensibly
+- `prior_druggability.csv` (B3): is `frac_dependent_lines >= 0.5` a sensible essential cut-off? Is `secreted_or_surface` too loose? It's parsed from UniProt subcellular-location text.
+- `prior_literature.csv` (B4): symbols that are English words (e.g. `MET`, `CAT`) inflate counts. Should we drop B4 entirely, given `ot_literature`?
