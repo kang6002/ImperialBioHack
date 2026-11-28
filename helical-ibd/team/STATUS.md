@@ -4,6 +4,27 @@ Newest entries go at the top. Each entry records who you are, the date, what you
 
 ---
 
+## 2026-11-28 ~16:10: Kang (with Claude), 2B split between Kang and Ed, and B1 started
+
+**Proposed split for 2B (prior knowledge).** Each person writes their own files in `helical-ibd/results/`, keyed on `ensembl_id`.
+
+| Owner | Steps | Output |
+|---|---|---|
+| **Kang** (all bulk Amass calls) | B1 known IBD targets (trials → drugs → targets, max phase, n trials, failed/harmful flag); B3 druggability and safety (GeneCore, one GET per gene); B4 literature (shortlist only) | `prior_clinical.csv`, `prior_druggability.csv`, `prior_literature.csv` |
+| **Ed** (no bulk Amass) | B2 genetics: Open Targets overall + per-datatype scores for Crohn's (`EFO_0000384`) and IBD (`EFO_0003767`); eQTL table (direction, crowded loci down-weighted). Step 4 curated lists: avoid list, agonist ideas, pathway buckets. Merge everything into `priors.csv`, with current HGNC symbols | `prior_genetics.csv`, `curated_lists.csv`, `priors.csv` |
+
+**Hand-offs:**
+- ~17:00: Ed pushes `prior_genetics.csv`. Kang runs B3 on B1 + B2 genes in one pass.
+- ~17:30: Kang pushes `prior_clinical.csv` + `prior_druggability.csv`. Ed merges.
+- When A1 lands: B3/B4 for new shortlist genes (cached).
+- ~18:15: `priors.csv` is ready for ranking.
+
+**Amass costs money:** $0.05 per 20 search results, $0.01 per record. The account has about 25k credits (about $255). The rate limit is 60/min per Amass account, so keys on separate accounts don't share it. All responses are cached in `helical-ibd/results/amass_cache/` (gitignored).
+
+**Pending decision (Kang), parked:** QC found that `Monocytes S100A8/9+` and `SOD2+` are mostly **neutrophils** (77% of cells `FCGR3B`+, 0% `FCN1`+ monocytes, 1% `CD68`), and `Macrophages ITGA4+` is a dendritic-cell / monocyte mix. Two consequences: the pooled Monocytes and Myeloid DE groups mostly measure neutrophil influx, and `OSM` comes mainly from these neutrophil labels. Decide before running A1.
+
+**Stage:** 2A / not started (A1 next, after the QC decision). 2B / B1 in progress (Kang), B2 next (Ed).
+
 ## 2026-11-28 afternoon: Edward (with Claude), WORKFLOW.md v2
 
 - **Done:** Revised `WORKFLOW.md` to v2 (v1 is commit `ac92cda`). Removed the "don't edit either plan" line from `CLAUDE.md` at Edward's request.

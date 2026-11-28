@@ -3,7 +3,9 @@
 # Data (never commit)
 data/
 *.h5ad
+# TSVs anywhere except helical-ibd/results/ (results are fine to commit if <50 MB)
 *.tsv
+!helical-ibd/results/**/*.tsv
 
 # Python
 __pycache__/
@@ -15,3 +17,6 @@ __pycache__/
 
 # Secrets
 .env
+
+# Amass API response cache (re-fetchable, can be large)
+helical-ibd/results/amass_cache/
