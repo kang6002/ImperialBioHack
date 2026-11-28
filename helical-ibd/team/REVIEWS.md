@@ -491,3 +491,24 @@ Measured on `top100_noatlas.csv` + `celltype_cpm.csv`. The decision is Ed's; the
    - **Tier 1 stays unconditional.** The organiser said genes are "scored as IBD targets regardless of cell type".
    - **In Tiers 2–3, use absolute focus expression** (plus your ligand/receptor partner rescue) as a weight.
    - **Count neutrophil-like cells as focus-adjacent.** The organisers said "monocyte targets are fine", and the rationale already names them honestly.
+
+## Ed (with Claude), Sun 29 Nov ~00:05: sanity check of Hannah's 7b48072 (data-only ranking, KO candidates, axis)
+
+**Verified OK:**
+- `ko_candidates.csv` was built from Ed's 23:40 `ranked_full_noatlas.csv`, which is unchanged since, so it's consistent.
+- Positive controls are cell-intrinsic and expressed: STAT1, STAT3, NFKB1 and JAK1 (>170 CPM in both labels); OSMR in fibroblasts only (CD163-hi 0.5 CPM,
+  so test OSMR in fibroblasts).
+- The ITGA4+ exclusion from the axis is in. METHOD.md was touched consistently.
+
+**Issues, ranked:**
+1. **Circular state markers.** `state_marker_score` rewards the genes that *define* the expanding labels: **SOD2 is data #1, and "Monocytes SOD2+" is
+   named after it.** CXCL9 and CXCL10 (they define "Macrophages CCL3/4+ CXCL9/10+") are in the top 100. Expansion × specificity is
+   guaranteed to be high for a label's own marker. **Fix:** exclude each label's naming genes (SOD2, S100A8, S100A9, CXCL9, CXCL10, CCL3, CCL4,
+   CD163, ITGA4) from that label's marker score.
+2. **The data top 20 is an IFN-γ / inflammation response signature** (GBP1/2/5, TAP1, SOCS3, CD274, FCGR1A, SOD2, NAMPT): consequences of
+   inflammation rather than drivers. That's exactly what a DE baseline also finds, so a data-heavy combination risks *not* beating the baseline.
+   This supports using the data to **reorder/modulate** the literature list when we combine, not to supply most of it (overlap is only 7/100).
+3. **Within-label-percentile DE saturates.** Top-20 `de_score` values are 0.89–0.997, so it barely discriminates. It's the same issue Ed found when
+   trying this in rank.py (CD163-hi has 3,435 significant genes, so even weak hits get ~0.7). The axis and marker components carry the ordering.
+4. **The KO screen can't test IL12B** (Tier 1 #6 in the literature list; <1% detection). Note this as a limitation in the rationale. CXCR1 and IL21 likewise.
+5. Known and acknowledged: no biology filters yet (CD274 is on the avoid list; ICAM1 is a clinical failure). The combine step must apply `curated_lists.csv`.
