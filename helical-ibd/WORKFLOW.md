@@ -1,19 +1,27 @@
-# Helical IBD Target Discovery: Workflow
+# Helical IBD Target Discovery: Workflow (v2)
 
 **Goal:** a ranked list of the top 100 drug targets for Crohn's disease (CSV: `rank,gene`), plus a half-page biological rationale.
 **Deadline:** hacking ends Sunday 12:00. Two submissions allowed; the best one counts.
+
+> **v2 (Sat 28 Nov, Edward + Claude):** revised after review against the data. The main changes are a lower cells-per-donor
+> minimum, pooled myeloid groups, a replication rule based on direction, a knockout design that runs as one batched job (or on Modal),
+> mapping genes to current HGNC symbols, a filled-in list of genes to avoid, an expansion-marker column and a default ranking method.
+> The original v1 is commit `ac92cda` (`git show ac92cda:helical-ibd/WORKFLOW.md`). Kang's companion plan is `PIPELINE_PLAN.md`.
+>
+> **Confirmed with the organisers:** external databases (Open Targets, Amass, GWAS) **are allowed** for ranking.
 
 Two evidence streams run **in parallel** and merge into one gene × evidence matrix. This is not a funnel: a known target with weak DE signal must not be cut early.
 
 ```
  2A. Your data (atlas + Helical)        2B. Prior knowledge (Amass + genetics)
- DE per donor ─┐                        Known IBD drug targets (Trial/DrugCore)
- Disease axis ─┼→ shortlist ~250 ──┐    Human genetics (Open Targets, GWAS)
-               │   KO screen       │    Safety + druggability (GeneCore)
-               │                   └──→ Literature support (BiomedCore)
-               └──────────────┬─────────────────┘
-                   3. gene × evidence matrix
-                   4. filters → 5. weighted score → 6. top 100 + rationale
+ DE per donor ──┐                       Known IBD drug targets (Trial/DrugCore)
+ Expansion mkrs ┤                       Human genetics (Open Targets, GWAS, eQTL)
+ Disease axis ──┼→ shortlist ~300 ──┐   Safety + druggability (GeneCore)
+                │   KO screen       │   Failed / harmful targets (TrialCore)
+                │                   └─→ Literature support (BiomedCore)
+                └──────────────┬─────────────────┘
+                    3. gene × evidence matrix (keyed on Ensembl ID)
+                    4. filters → 5. tiered score → 6. HGNC symbols → top 100 + rationale
 ```
 
 ---
@@ -22,133 +30,197 @@ Two evidence streams run **in parallel** and merge into one gene × evidence mat
 
 - File: `data/IBDverse_TI_atlas_300k_cells.h5ad` (2.1 GB, **never commit**; download from
   `https://helicalpackage.s3.eu-west-2.amazonaws.com/cookbooks/hackathon/IBDverse_TI_atlas_300k_cells.h5ad`)
-- 300,000 cells × 33,538 genes, `X` = raw UMI counts. `var_names` = gene symbols; `var['gene_ids']` = Ensembl IDs.
+- 300,000 cells × 33,538 genes, `X` = raw UMI counts. `var_names` = gene symbols from **Ensembl 93 (2018)**; `var['gene_ids']` = Ensembl IDs.
+  24 duplicated symbols carry a `-1` suffix (e.g. `RGS5-1`). These are not real symbols.
 - Crohn's terminal ileum only (no UC). 343 donors, one biopsy each.
 - Key `obs` columns:
-  - `condition`: `Healthy` (232 donors), `CD_uninflamed` (47), `CD_inflamed` (64). Inflamed = TI-SES-CD ≥ 3.
+  - `condition`: `Healthy` (232 donors), `CD_uninflamed` (47), `CD_inflamed` (64). Inflamed = macroscopic inflammation by SES-CD
+    (the data README gives no numeric threshold).
   - `cohort`: `Discovery` / `Replication`
   - `individual_id`: the donor. **Donor is the unit of replication, not the cell.**
   - `label`: 57 fine cell types. `category`: 8 lineages.
-  - `sex`, `age_binned_10`: use as DE covariates (CD patients are ~8 years younger than controls).
+  - `sex`, `age_binned_10`: DE covariates. Checked mean age: Healthy 49.3, CD_uninflamed 44.3, CD_inflamed 39.7.
+    Use age as a **numeric** covariate. CD_uninflamed is 64% female.
 - No smoking or treatment data. Controls were on no immune-modulating therapy; CD patients may be treated. State this as a limitation.
 
-**Focus cell labels (kept in full, 69,005 cells):**
+**Focus cell labels (kept in full, 69,005 cells), with donors that pass each cells-per-donor minimum:**
 
-| label | Healthy | CD_uninflamed | CD_inflamed |
+| label | cells H / U / I | donors ≥20 cells (H / U / I) | donors ≥5 cells (H / U / I) |
 |---|---|---|---|
-| Fibroblasts | 3,698 | 2,060 | 1,980 |
-| Macrophages CCL3/4+ CXCL9/10+ | 333 | 169 | 1,871 |
-| Macrophages CD163-hi | 5,411 | 2,768 | 3,157 |
-| Macrophages CD163-lo | 8,871 | 4,294 | 7,178 |
-| Macrophages ITGA4+ | 3,098 | 2,516 | 6,684 |
-| Monocytes S100A8/9+ | 561 | 1,499 | 10,436 |
-| Monocytes SOD2+ | 162 | 208 | 2,051 |
+| Fibroblasts | 3,698 / 2,060 / 1,980 | 59 / 22 / 33 | 159 / 41 / 56 |
+| Macrophages CCL3/4+ CXCL9/10+ | 333 / 169 / 1,871 | **3** / 3 / 12 | 8 / 9 / 33 |
+| Macrophages CD163-hi | 5,411 / 2,768 / 3,157 | 88 / 36 / 46 | 184 / 45 / 63 |
+| Macrophages CD163-lo | 8,871 / 4,294 / 7,178 | 129 / 40 / 55 | 206 / 46 / 64 |
+| Macrophages ITGA4+ | 3,098 / 2,516 / 6,684 | 38 / 31 / 55 | 168 / 45 / 64 |
+| Monocytes S100A8/9+ | 561 / 1,499 / 10,436 | **5** / 8 / 38 | 26 / 18 / 44 |
+| Monocytes SOD2+ | 162 / 208 / 2,051 | **3** / 4 / 11 | 4 / 7 / 25 |
 
-Few healthy cells in CXCL9/10+ macrophages and SOD2+ monocytes, so DE there is noisy. Down-weight these, or use inflamed vs uninflamed.
+(H = Healthy, U = CD_uninflamed, I = CD_inflamed.) The cell types that expand most in disease have almost no healthy donors at
+≥20 cells. That is why A1 uses pooled groups as the main analysis, and why expansion is scored separately in A1b.
 
 ---
 
 ## Step 1. Define the gene universe (~10k genes) · scanpy · free
 
-- Include genes detected in ≥5% of cells in any focus label, **plus** all known IBD targets and GWAS genes (even if lowly expressed).
-- Remove technical noise: `MT-*`, `RPL*`/`RPS*`, dissociation/stress genes (FOS, FOSB, JUN, JUNB, HSPA1A, HSPA1B, etc.), sex genes (XIST, RPS4Y1, DDX3Y, etc.).
-- Output: `results/gene_universe.txt`
+- Include genes detected in ≥5% of cells in any focus label, **plus** all known IBD targets and GWAS/eQTL genes from 2B, even if
+  lowly expressed. Lowly expressed cytokines (IL23A, TNFSF15, OSM) must not fall out.
+- Remove technical noise: `MT-*`, `RPL*`/`RPS*`, dissociation/stress genes (FOS, FOSB, JUN, JUNB, HSPA1A, HSPA1B, etc.),
+  sex genes (XIST, RPS4Y1, DDX3Y, etc.).
+- Remove ambient contamination in the focus cells: genes more than 10× higher in another lineage (e.g. IGHG1, from Kang's plan).
+- Key every gene on **Ensembl ID** from here on. Symbols are for display only.
+- Output: `results/gene_universe.csv` (ensembl_id, atlas_symbol)
 
 ## Step 2A. Your data (sequential)
 
 ### A1. Pseudobulk differential expression · pydeseq2 · free
-- Sum raw counts per `individual_id` × `label`; keep donors with ≥20 cells for that label.
-- Also run combined groups: all macrophages, all monocytes.
-- DESeq2 contrasts: `CD_inflamed vs Healthy` and `CD_inflamed vs CD_uninflamed`. Covariates: `sex + age_binned_10`.
-- Run within Discovery and Replication separately. Flag genes significant (padj < 0.05) with the same direction in both.
-- Output: `results/de/de_<label>_<contrast>.csv` (gene, log2FC, padj per cohort, replicated flag, n_donors)
+- Sum raw counts per `individual_id` × group. **Minimum 10 cells per donor per group.** 20 removes almost every healthy donor
+  from the expanding myeloid types (see the table above).
+- **Main groups:** Fibroblasts; all macrophages (4 labels pooled); all monocytes (2 labels pooled); all myeloid cells (6 labels).
+  **Secondary:** per-label tests only for CD163-hi, CD163-lo and ITGA4+ macrophages, which have enough donors. Skip per-label DE
+  vs Healthy for CXCL9/10+ macrophages and SOD2+ monocytes, or use inflamed vs uninflamed for them.
+- DESeq2 design: `~ cohort + sex + age + condition` on **all donors**, for full power.
+- Contrasts: `CD_inflamed vs Healthy` (main), `CD_inflamed vs CD_uninflamed`, `CD_uninflamed vs Healthy` (early changes).
+- **Replication = direction agreement**, not significance in both cohorts. Refit within each cohort, and flag `replicated` when
+  the log2FC sign matches and nominal p < 0.1 in each. Significance in both cohorts separately is too strict at 29–35 inflamed
+  donors per cohort and drops real targets.
+- Output: `results/de/de_<group>_<contrast>.csv` (ensembl_id, log2FC, padj, log2FC per cohort, replicated, n_donors)
 
-### A2. Disease-axis score · Helical · ~$0.80
+### A1b. Expansion-marker score · scanpy · free
+- The strongest signal here is a change in cell numbers (S100A8/9+ monocytes ~67× per donor, CXCL9/10+ macrophages ~20×,
+  SOD2+ monocytes ~45×), not within-label DE. A gene that marks an expanding population can look flat in within-label DE.
+- Per gene: `state_marker_score` = specificity to each expanding label (vs all 57 labels) × that label's log fold-expansion
+  in inflamed vs healthy donors (cells per donor). Take the max over labels.
+- Support: the IBDverse paper reports that genes specific to these expanding myeloid states are enriched for Crohn's heritability.
+- Output: `results/state_marker_scores.csv`
+
+### A2. Disease-axis score · Helical · ~0.8 credits
+- **Prerequisite:** the atlas is not on the platform. Upload a focus-cell subset (69k cells) and register it.
 - Embed the 69k focus cells with `gf-12L-40M-i2048-CZI-CellxGene`. Show the quoted price before running.
-- Per cell type: axis = vector from healthy centroid to inflamed centroid. Project every cell, giving a score from 0 (healthy-like) to 1 (inflamed-like).
-- For each gene, correlate its expression with the axis score across cells (within cell type).
+- Per cell type: build the healthy and inflamed centroids from **per-donor centroids**, so donors with many cells don't dominate.
+  Axis = vector from the healthy to the inflamed centroid. Project every cell, giving a score from 0 (healthy-like) to 1
+  (inflamed-like).
+- Gene association is **per donor**: donor-mean axis score vs pseudobulk expression. Correlating per cell treats thousands of
+  cells from the same donors as independent (pseudoreplication).
 - Output: `results/embeddings_gf12L.h5ad` (gitignored), `results/axis_scores.csv`
 
-### A3. Shortlist ~250 candidates · free
-- Rank by DE + axis score; always include known targets from 2B.
-- Add ~20 random expression-matched genes as negative controls.
+### A3. Shortlist ~300 candidates · free
+- Rank by DE + expansion marker + axis score; always include known targets and genetics genes from 2B that are expressed in focus cells.
+- Add **≥100 random negative-control genes**, sampled so they span the same expression-level bins as the candidates.
 - Output: `results/candidates.txt` (2B's literature step reads this)
 
-### A4. In silico knockout screen · Helical · get a quote first
-- Knock out each shortlisted gene in CD_inflamed cells.
-- Score = shift back along the disease axis towards healthy.
-- A gene counts as a hit only if it beats the random-gene controls.
-- Positive controls (TNF, OSMR, IL1B) should score well; if not, the method is broken.
+### A4. In silico knockout screen · Modal (preferred) or Helical · get a quote first
+- **Helical's `triggerPerturbation` cannot do this.** It is PerturbGen only: trained on an LPS time course, it masks genes from a
+  1,856-gene vocabulary and predicts later LPS time points. A Geneformer knockout means editing expression locally, then embedding.
+- **Option 1, Modal (preferred):** run the open-source `helical` package's Geneformer on Modal GPUs. There are no credit limits, so
+  you can use more cells per gene and more controls. A2 still provides the official Helical platform run for the rationale.
+- **Option 2, Helical:** put **all perturbed cells in one dataset and one embedding job**. Each job carries a fixed fee (~0.3 credits), so
+  300 separate jobs would cost ~90 credits. Batched: ~300 genes × 200 cells ≈ 60k cells ≈ 0.7–1 credit.
+- Knock out each gene in ~200 CD_inflamed cells **that express it**. Geneformer works on ranked genes, so deleting a gene the cell
+  doesn't express changes nothing.
+- Score = shift back along the disease axis towards healthy, as a **z-score against the controls in the same expression bin**.
+  Expression level is the main confounder of knockout effects. Only genes with z > 2 count as hits.
+- **Positive controls must be cell-intrinsic:** JAK1, STAT1 (in CXCL9/10+ macrophages), NFKB1, OSMR (fibroblasts).
+  Do **not** use secreted ligands (TNF, IL1B, OSM) as positive controls. Deleting a ligand from its producer cell barely changes
+  that cell's transcriptome, because the effect is paracrine. A weak TNF score is a known blind spot, not a broken screen.
+  State it as a limitation.
 - Optional: overexpression of candidate protective genes (down in inflamed).
 - Output: `results/ko_scores.csv`
 
 ## Step 2B. Prior knowledge (independent, run in parallel from the start)
 
-Amass setup: `export AMASS_API_KEY=...`, then `npx skills add amass-technologies/public-skills --skill amass-api`.
+Amass setup: put `AMASS_API_KEY=...` in the repo-root `.env` (gitignored). **Never** paste the key into a tracked script or a
+shell command. The `amass-api` skill is already committed (`.claude/skills/amass-api`).
 API reference: https://platform.amass.tech/documentation/for-ai-agents/llm-quick-reference
 **Rate limit: 60 requests/min shared across the team.** Cache raw responses in `results/amass_cache/`; only one person runs bulk jobs at a time.
 
 ### B1. Known IBD drug targets · Amass
 - TrialCore: Crohn's / IBD trials, phase 2–4, interventional, `include=referencesDrugCore`.
-- Follow the linked drugs into DrugCore and extract target gene symbols.
-- Per gene: max clinical stage in IBD, number of IBD trials.
+- Follow the linked drugs into DrugCore and extract target genes (via `referencesGeneCore` → Ensembl ID).
+- Per gene: max clinical stage in IBD, number of IBD trials, and **outcome**: keep `whyStopped`, and flag trials that stopped for
+  lack of efficacy or for worsening disease.
 - Sanity check: TNF, IL12B/IL23A, ITGA4/ITGB7, JAK1, S1PR1 and TNFSF15 must appear.
 
-### B2. Human genetics · Open Targets · free
+### B2. Human genetics · Open Targets + IBDverse eQTL · free
 - Open Targets Crohn's disease genetic association score per gene.
 - Genes at IBD GWAS loci.
-- Record direction where known (does the risk allele raise or lower expression/function?).
+- **Direction of effect:** use Supplementary Table 2 of the IBDverse eQTL paper (Nature 2026, doi:10.1038/s41586-026-10627-z):
+  372 colocalised effector genes at 180 IBD loci, from the same donors (copy in Kang's `data/external/`; see `team/STATUS.md`).
+  If the risk allele raises expression, the gene is an inhibition target. If it lowers expression or function, it is an agonist idea.
 
 ### B3. Safety and druggability · Amass GeneCore
-- Batch lookup (`POST /v1/cores/genecore/records/lookup`) for every gene in the universe.
-- Fields: `isDruggable`, `targetClass`, tractability, `isEssential`, `hasSafetyLiabilities`, LOEUF.
+- Batch lookup (`POST /v1/cores/genecore/records/lookup`) for the **~500 genes that could reach the top 100** (shortlist + known
+  targets + genetics genes), not the whole universe. At 60 requests/min, 10k genes would take hours.
+- Fields: `isDruggable`, `targetClass`, tractability (antibody vs small molecule; secreted/surface), `isEssential`, `hasSafetyLiabilities`, LOEUF.
 
 ### B4. Literature support · Amass BiomedCore
-- Hit count for "GENE Crohn's disease", for the shortlist only.
+- Hit count for "GENE Crohn's disease", for the shortlist only, **log-transformed** (raw counts reward famous genes).
 - Also use it to research the worked example for the rationale.
 
-- Output for all of 2B: `results/priors.csv` (one row per gene)
+- Output for all of 2B: `results/priors.csv` (one row per gene, keyed on Ensembl ID)
 
 ## Step 3. Build the gene × evidence matrix · pandas · free
 
-One row per gene in the universe. Columns:
+One row per gene in the universe, keyed on `ensembl_id`. Columns:
 
-`gene, ensembl_id, de_score, de_replicated, axis_score, ko_score, genetics_score, max_clinical_stage, n_ibd_trials, literature_hits, is_druggable, target_class, is_essential, has_safety_liabilities, loeuf, protective_flag`
+`ensembl_id, atlas_symbol, hgnc_symbol, de_score, de_replicated, state_marker_score, axis_score, ko_z, genetics_score, eqtl_direction, max_clinical_stage, n_ibd_trials, trial_failed_or_harmful, literature_log, is_druggable, target_class, is_essential, has_safety_liabilities, loeuf, protective_flag, pathway`
 
 Blank cells are allowed. Output: `results/matrix.csv`
 
 ## Step 4. Filters
 
 **Remove (hard filters):**
-- Essential genes (`isEssential`): toxic to hit.
-- Protective genes where loss of function causes IBD: IL10, IL10RA, IL10RB (extend from the literature).
-- Genes down in inflamed tissue with protective genetics: flag as agonist ideas for the rationale, but don't rank them as inhibition targets.
+- Genes whose loss causes IBD (never inhibit): **IL10, IL10RA, IL10RB**.
+- Targets whose blockade failed or worsened Crohn's: **IL17A, IL17RA** (secukinumab and brodalumab worsened CD), **IFNG** (fontolizumab
+  failed). Extend from B1 `trial_failed_or_harmful`. For each gene, check that the trial failed for lack of efficacy or harm, not for
+  business reasons.
+- Genes down in inflamed tissue with protective genetics: flag as agonist ideas for the rationale (e.g. **IL22**, which is protective),
+  but don't rank them as inhibition targets.
 
-**Penalise (soft filters, size of penalty decided in Step 5):**
+**Penalise (soft filters, size of penalty set in Step 5):**
+- Essential genes (`isEssential`). This is **soft, not hard**, because DepMap essentiality comes from cancer cell lines. **Check:** no
+  B1 clinical-stage IBD target may be penalised by this.
 - Not druggable
 - Safety liability or very low LOEUF
-- Expressed everywhere rather than disease-specific
+- Expressed everywhere rather than disease-specific (housekeeping flag)
 
-## Step 5. Combine and rank
+## Step 5. Combine and rank (`analysis/rank.py`)
 
-**Method not fixed yet.** The team decides once the matrix columns are filled and we can see how they behave.
-Until then, keep every evidence column separate in `results/matrix.csv` and don't hard-code a combined score into earlier steps.
+One script reads `results/matrix.csv` so it can be rerun quickly between submissions. Default method (change only with evidence):
 
-Whatever method we choose should be one script (`analysis/rank.py`) that reads `results/matrix.csv`, so it can be rerun quickly between submissions.
+1. Rank-normalise each evidence column to 0–1.
+2. **Tiers**, because ranking quality rewards true targets placed high:
+   - **Tier 1 (ranks 1–~30):** clinical-stage IBD targets (phase ≥2, not failed) that also have data support (DE, expansion marker
+     or KO in focus cells). Sorted by data + model score.
+   - **Tier 2 (to ~70):** strong genetics (Open Targets or eQTL with the right direction) + data support + druggable.
+   - **Tier 3 (~70–100):** novel candidates driven by data and the model (KO hits, expansion markers, cross-talk), druggable, not penalised.
+3. Within each tier, take a weighted sum and apply the penalties from Step 4.
+4. **Pathway cap:** at most ~10 genes per pathway. The top 100 must span TNF/NF-κB, IL-23/Th17, JAK–STAT, IL-1/IL-6, OSM–OSMR,
+   TL1A/DR3, leukocyte trafficking (integrins, S1P, CCL2/CCR2), bacterial sensing and autophagy (NOD2, ATG16L1), and fibrosis
+   (TGF-β, IL-11).
+5. **Honest self-check:** hold out B1 clinical-stage targets as labels. With the clinical and literature columns removed, measure how many
+   the rest of the ranking recovers (and its AUC). Tune the data and model weights against this, then add clinical back. Report the
+   number in the rationale.
 
 Output: `results/ranked_full.csv`
 
 ## Step 6. Deliver
 
+- **Map to current HGNC symbols** via Ensembl ID before writing the CSV. The atlas symbols date from Ensembl 93 (2018); renamed genes
+  won't match the hidden list. Strip `-1` suffixes, and check there are no duplicates and exactly 100 rows.
 - `submission/top100.csv` with columns `rank,gene`.
-- Pathway check on the top 100: it should span TNF, IL-23/Th17, JAK-STAT, IL-1, OSM, leukocyte trafficking and fibrosis, not 40 genes from one pathway (functional score).
-- Half-page rationale covering data use, model use, ranking logic, genes avoided, and one worked example target (e.g. OSMR: on inflammatory fibroblasts, ligand OSM from macrophages, linked to anti-TNF non-response).
-- Supporting citation: the IBDverse paper (Nature Genetics 2026) found that genes specific to S100A8/9+ and SOD2+ monocytes, CXCL9/10+ macrophages and CD163+ macrophages are enriched for Crohn's heritability.
+- Pathway check on the top 100 (see Step 5.4).
+- Half-page rationale covering data use, model use, ranking logic, genes avoided (with the reason for each), and one worked
+  example target. Candidates:
+  - **OSMR:** on inflammatory fibroblasts; its ligand OSM comes from macrophages; linked to anti-TNF non-response.
+  - **TNFSF15 (TL1A):** an IBD GWAS gene, expressed in myeloid cells, with anti-TL1A antibodies in phase 3; drives fibroblast activation.
+- Supporting citation: the IBDverse paper (Nature Genetics 2026) found that genes specific to S100A8/9+ and SOD2+ monocytes,
+  CXCL9/10+ macrophages and CD163+ macrophages are enriched for Crohn's heritability.
 
-**Submissions:**
-1. Saturday evening: first combined ranking.
-2. Use the leaderboard score to adjust the ranking approach.
-3. Sunday ~11:00: final submission.
+**Submissions (plan them as an experiment):**
+1. **Saturday evening:** weighted **heavily toward the prior** (genetics + clinical, with DE and expansion markers as modifiers; no KO yet).
+2. Use the leaderboard score to decide how much weight to move to data and model. If submission 2 just tweaks submission 1, the
+   leaderboard teaches us nothing.
+3. **Sunday ~11:00:** final submission, with KO and novel angles, re-weighted.
 
 ---
 
@@ -157,9 +229,11 @@ Output: `results/ranked_full.csv`
 - A second plan for the same pipeline is in [PIPELINE_PLAN.md](PIPELINE_PLAN.md). Critique both plans in `team/REVIEWS.md` as described in the repo-root `CLAUDE.md` ("Reviewing the plans").
 - `git pull` and read `team/STATUS.md` before starting. Afterwards, append what you did, where the outputs are and what's blocked, then commit and push.
 - **At the end of every run, update `team/STATUS.md` with the workflow stage we have reached** (e.g. `Stage: Step 2A / A2 done, A3 in progress; 2B / B1 done`). Name the last completed step and the next one for both streams (2A and 2B), so the next agent knows where to pick up.
-- Never commit `*.h5ad`, `data/`, `.venv/`, `results/amass_cache/` or any file over 50 MB.
+- Never commit `*.h5ad`, `data/`, `.venv/`, `.env`, `results/amass_cache/` or any file over 50 MB.
 - Write outputs only to the paths named above so other steps can find them.
-- Helical credits are limited (~$5 free). Always get the quoted price before running a job, and never run a model on all 300k cells.
+- Join tables on **Ensembl ID**, never on symbol.
+- Helical credits are limited (~5 free). Always get the quoted price before running a job, batch work into as few jobs as possible
+  (each job has a fixed fee), and never run a model on all 300k cells.
 
 ## Scoring reminder (100 points)
 - Hit recovery 50: overlap with hidden list (genetic, clinical and experimental evidence) 35 + ranking quality 15

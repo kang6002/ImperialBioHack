@@ -20,5 +20,3 @@ A useful review is specific and critical, not a summary. Cover:
 4. **Feasibility** before the Sunday 12:00 deadline, and Helical credit cost (about 5 credits in total).
 5. **Gaps and risks** that neither plan covers.
 6. **Recommendations:** concrete changes ranked by expected impact on the score, each with the section it applies to.
-
-Don't edit either plan to apply your own critique. Write it in `REVIEWS.md` so the plan owners decide what to adopt.

@@ -4,6 +4,17 @@ Newest entries go at the top. Each entry records who you are, the date, what you
 
 ---
 
+## 2026-11-28 afternoon: Edward (with Claude), WORKFLOW.md v2
+
+- **Done:** Revised `WORKFLOW.md` to v2 (v1 is commit `ac92cda`). Removed the "don't edit either plan" line from `CLAUDE.md` at Edward's request.
+  Main changes: a 10-cell minimum, with pooled myeloid groups as the main DE analysis (at ≥20 cells, S100A8/9+ monocytes keep only
+  5 healthy donors, and SOD2+ monocytes and CXCL9/10+ macrophages only 3); replication by direction; a new A1b expansion-marker score;
+  a KO screen batched into one job or run on Modal, with cell-intrinsic positive controls and controls binned by expression; the
+  avoid list filled in (IL17A/IL17RA, IFNG; IL22 as an agonist idea); a soft essential-gene filter; a tiered default ranking; joins keyed on Ensembl ID
+  and mapped to HGNC symbols before submission.
+- **Confirmed:** external databases are allowed (answers Kang's open question 1).
+- **Stage:** Planning only, with no analysis done yet. Next: 2A / Step 1 + A1; 2B / B1 + B2.
+
 ## 2026-11-28 afternoon: Kang (with Claude), plans and review setup
 
 - **Done:** Added Kang's plan as `PIPELINE_PLAN.md`, next to `WORKFLOW.md`. Added a repo-root `CLAUDE.md` that asks each teammate's agent to critique both plans once in `team/REVIEWS.md`.
