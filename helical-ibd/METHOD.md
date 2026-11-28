@@ -2,7 +2,7 @@
 
 **This file describes what the code actually does today.** `WORKFLOW.md` is the plan and history; where the two differ, **this file and
 the code win**. Whoever changes a rule in the code updates this file in the same commit.
-Last updated: Sat 28 Nov ~21:15 (Ed + Claude), matching commit `83a0f2b` + this one. Check code: **EQZT**.
+Last updated: Sat 28 Nov ~21:55 (Ed + Claude). Check code: **EQZT**.
 
 ## 1. Pipeline (run in this order; every table is joined on Ensembl ID, never on symbol)
 
@@ -28,8 +28,9 @@ Last updated: Sat 28 Nov ~21:15 (Ed + Claude), matching commit `83a0f2b` + this 
   From OT ∪ recent_clinical.
 - **genetics_score:** max(OT genetic association, √(eQTL PPH4 / genes at locus)). eQTL-only evidence is capped at 0.4 (0.2 if essential).
 - **ot_overall:** Open Targets overall association (max of CD/IBD).
-- **de_score:** best up-regulation, inflamed vs healthy, over the 4 primary labels (Fibroblasts, CD163-hi, CD163-lo, ITGA4+ macrophages):
-  0.5·significance + 0.5·effect + 0.25·replication (half credit if one cohort couldn't test the gene). Exploratory labels are not used.
+- **de_score:** best up-regulation, inflamed vs healthy, over the 4 primary labels (Fibroblasts, CD163-hi, CD163-lo, ITGA4+ macrophages).
+  padj < 0.05 is a **gate only** (significance magnitude rewards the best-powered label). Score = 0.75 x clip(log2FC/2) x clip(log10(baseMean+1))
+  + 0.25 x replication (half credit if one cohort couldn't test the gene). Exploratory labels are not used. (Sat ~21:55, Kang review)
 - **marker_score:** clip(log2FC/3) × relative detection specificity × that label's expansion in inflamed tissue (focus labels only).
 - **data_support:** max(de_score, 0.8·marker_score, ko_score, axis_score). **ko_score and axis_score are not built yet, so they're 0 today.**
 - **drug_score:** 1.0 approved drug or IBD stage ≥4 · 0.8 clinical-stage tractability or IBD stage ≥2 · 0.3 predicted only · 0.2 unknown · 0.
@@ -43,7 +44,7 @@ Last updated: Sat 28 Nov ~21:15 (Ed + Claude), matching commit `83a0f2b` + this 
 - `agonist_idea`;
 - core metabolism / housekeeping (NDUF*, ATP5*, COX*, MRPL/S*, RPL/RPS, PSM*, POL*, GART, IDH*, …);
 - essential in ≥90% of DepMap lines;
-- `implausible` unless data_support ≥ 0.5.
+- `implausible` unless our data supports it: data_support ≥ 0.5 **and** DE replicated in both cohorts.
 
 | Tier | Rule | Score inside the tier |
 |---|---|---|

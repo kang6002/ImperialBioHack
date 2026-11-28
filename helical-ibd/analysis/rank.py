@@ -49,7 +49,8 @@ def de_score(s2e):
             d["ensembl_id"] = d.gene.map(s2e)
         up = d[(d.log2FC > 0) & (d.padj < 0.05)].copy()
         sig = np.clip(-np.log10(up.padj.clip(lower=1e-30)) / 10, 0, 1)
-        eff = np.clip(up.log2FC / 2, 0, 1)
+        # unshrunk log2FC is inflated for barely-expressed genes (e.g. neuronal genes in macrophages): weight by expression
+        eff = np.clip(up.log2FC / 2, 0, 1) * np.clip(np.log10(up.baseMean + 1), 0, 1)
         # replication: full credit if same sign + p<0.1 in both cohorts; half credit if one cohort couldn't test the
         # gene (per-cohort gene filtering leaves NaN) but the other cohort replicates it
         rep = up.replicated.fillna(False).astype(float)
@@ -58,11 +59,14 @@ def de_score(s2e):
             other_ok = ((up.log2FC_discovery > 0) & (up.pvalue_discovery < 0.1)) | ((up.log2FC_replication > 0) & (up.pvalue_replication < 0.1))
             rep = rep.where(~(one_missing & other_ok), 0.5)
         up["replicated"] = rep
-        up["s"] = 0.5 * sig + 0.5 * eff + 0.25 * rep
+        # Kang (21:40): significance magnitude rewards statistical power (CD163-hi: 148 healthy donors), so padj < 0.05 is only a
+        # gate; the score is effect size + replication, which is comparable across labels. (A per-label percentile was tried and
+        # rejected: it gave weak hits in label-rich CD163-hi ~0.7 and readmitted implausible genes.)
+        up["s"] = 0.75 * eff + 0.25 * rep
         up["label"] = lab
         rows.append(up[["ensembl_id", "s", "label", "log2FC", "padj", "replicated"]])
     d = pd.concat(rows).dropna(subset=["ensembl_id"]).sort_values("s", ascending=False).drop_duplicates("ensembl_id")
-    d["s"] = (d.s / 1.25).clip(0, 1)
+    d["s"] = d.s.clip(0, 1)
     return d.set_index("ensembl_id").rename(columns={"s": "de_score", "label": "de_best_label", "log2FC": "de_log2FC",
                                                      "padj": "de_padj", "replicated": "de_replicated"})
 
@@ -139,7 +143,9 @@ def main():
     p["core_metabolism"] = core
     protein = p.locus_group.eq("protein-coding gene") & p.hgnc_symbol.notna()
     base_ok = protein & ~p.avoid & ~agon_only & ~p.agonist_idea & ~core & (ess < 0.9)  # agonist ideas go in the rationale, not the list
-    base_ok &= ~(p.implausible & (p.data_support < 0.5))  # Ed decision: demote unless our data supports them
+    # Ed decision: demote unless our data supports them. "Supports" = data >= 0.5 AND DE replicated in both cohorts
+    supported = (p.data_support >= 0.5) & (p.de_replicated.fillna(0) >= 1)
+    base_ok &= ~(p.implausible & ~supported)
     if a.lof == "exclude":
         base_ok &= ~p.lof_risk
 

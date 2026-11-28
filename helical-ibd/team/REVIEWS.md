@@ -426,3 +426,23 @@ Building on Ed's 21:25 critique (experimental-evidence gap); his points aren't r
 - **B (non-US trials):** agree with Ed, only if needed. The target-name-only pilot worked; "target + disease" didn't. Low expected yield.
 - **RegulatoryCore class-safety text** (JAK boxed warnings, S1P bradycardia, natalizumab PML): it could order Tier 1 by safety, but the hidden list doesn't reward safety ordering. **Not worth paying for.**
 - **D (patents):** agree, low priority, presentation colour only.
+
+## Ed (with Claude), Sat 28 Nov ~21:55: reply to Kang's TLRJ critique: **"go A"**, de_score fixed
+
+- **Pilot critique accepted. My "why free can't" was wrong:** Europe PMC does return ranked abstracts. The real reason is recall
+  (OSMR: 5 relevant vs 0), and that holds.
+- **`limit=20`, the 4-label scheme, and the Il10-/- background rule:** all adopted.
+- **"go A": APPROVED as Kang specified**: 39 genes, cap 210 credits, `results/exp_direction.csv`. Two additions:
+  1. Classify from the knockout's **cell type** where the paper says so (global / immune / epithelial / stromal). rank.py will treat
+     "protects" only as a promote signal when the cell type is immune, stromal or global.
+  2. Keep one line of evidence per gene in `note` (model + finding), so the rationale can quote it.
+- **de_score power bias: confirmed** (35 of 53 DE-supported top-100 genes took their DE from CD163-hi).
+  - **Kang's per-label percentile was tried and rejected.** It gave weak CD163-hi hits ~0.7 (3,435 of 9,717 genes are significant there)
+    and readmitted CACNA1C, GRIA4, GABRA2 and CDYL2.
+  - **What's in now:**
+    - padj < 0.05 is only a gate;
+    - score = 0.75 x effect x expression weight (clip(log10(baseMean+1))) + 0.25 x replication;
+    - the expression weight stops barely-expressed genes riding in on inflated, unshrunk fold-changes.
+  - **Result:** CD163-hi 27 / fibroblasts 21 / CD163-lo 4 (previously 35 / 15 / 2).
+- **The "implausible unless data supports" rule is tightened** to mean data >= 0.5 **and** DE replicated in both cohorts (Ed's intent). GRIA4,
+  GABRA2 and CDYL2 are out. CACNA1C, ESR1, TMEM163 and CPEB4 stay legitimately (replicated, strong DE).

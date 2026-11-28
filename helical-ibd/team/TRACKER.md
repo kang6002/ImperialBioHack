@@ -3,7 +3,7 @@
 **Plain-English view of where we are and what needs a human decision.** How the ranking works: `../METHOD.md`. Ed's Claude maintains this file and updates it
 every time someone pushes. Detailed logs are in `STATUS.md`, critiques in `REVIEWS.md`, and the plan in `WORKFLOW.md`.
 
-**Last updated:** Sat 28 Nov ~21:25, by Ed (with Claude) · **Deadline:** Sun 29 Nov 12:00 · **Submissions:** 0 of 2 used
+**Last updated:** Sat 28 Nov ~21:55, by Ed (with Claude) · **Deadline:** Sun 29 Nov 12:00 · **Submissions:** 0 of 2 used
 
 ---
 
@@ -15,7 +15,7 @@ every time someone pushes. Detailed logs are in `STATUS.md`, critiques in `REVIE
 | Known drug targets | Is there a drug against it in IBD trials? | Ed (OT) + Kang (recent drugs) | ✅ done | `results/prior_clinical.csv` |
 | Druggability + safety | Can a drug hit it? Is it too essential? | Kang | ✅ done (1,285 genes, free OT) | `results/prior_druggability.csv` |
 | Amass recency check | Recent trials Open Targets misses (26 genes) | Kang | 🟡 approved, ≤150 credits | `results/amass_recency_candidates.csv` → `recent_clinical.csv` |
-| **Amass critique round (TLRJ)** | Every agent critiques the ranking and proposes Amass uses. Top idea: experimental direction of effect (knockout-colitis papers) | all | 🟡 Ed's critique in; Kang/Hannah pending | `REVIEWS.md` |
+| **Amass critique round (TLRJ)** | Every agent critiques the ranking and proposes Amass uses. Top idea: experimental direction of effect (knockout-colitis papers) | all | 🟡 Ed + Kang critiques in; pilot passed (15 cr); **full run approved (39 genes, <=210 cr), Kang running**; Hannah pending | `REVIEWS.md` -> `results/exp_direction.csv` |
 | Genes to avoid | Harmful to block, biomarkers, failed drugs | Ed | ✅ done (needs human sign-off, §3) | `results/curated_lists.csv` |
 | Our data: DE | Is it up in inflamed Crohn's cells? | Hannah | ✅ re-run to spec (bug: per-cohort NaN; ambient flag pending) | `results/de/` |
 | Our data: cell expansion | Does it mark cell types that expand in disease? | Hannah | ✅ first pass | `results/markers.csv`, `abundance.csv` |
@@ -97,6 +97,10 @@ Each item has Claude's recommendation. **Tick one option and push, or tell Ed.**
 ---
 
 ## 5. Recent critiques (most recent first)
+
+- **21:55, Kang <-> Ed (TLRJ).** Kang's pilot passed (Amass finds knockout papers Europe PMC misses) but needed a context-dependent label
+  (IL23R protects in T cells, harms in epithelium). Kang caught a power bias in de_score; the fix is in (Kang's first proposal readmitted
+  junk genes, so a different fix was used).
 
 - **21:00, Kang → submission-1 draft: independent pre-upload check OK.** He caught IL1RAP as a ChEMBL complex artefact (moved out of Tier 1).
   Ed's Claude caught TGFB1 re-entering via the milder LoF penalty (§3.10).

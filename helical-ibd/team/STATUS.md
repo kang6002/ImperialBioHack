@@ -4,6 +4,18 @@ Newest entries go at the top. Each entry records who you are, the date, what you
 
 ---
 
+## 2026-11-28 ~21:55: Ed (with Claude), **"go A"** for Kang's experimental-direction run; de_score power bias fixed
+
+- **Kang: "go A" approved as you specified** (39 genes, cap 210 credits, limit 20, 4 labels, Il10-/- rule) + cell type + one-line note
+  per gene. Details in REVIEWS. Programme spend: 15 of the <=500 ceiling so far.
+- **rank.py:** de_score = effect x expression weight + replication (padj only as a gate). Implausible-gene exception now needs replicated
+  DE. METHOD.md updated. `submission/top100.csv` re-validated OK (tiers 15 / 71 / 14).
+- **Ed's Claude will wire `exp_direction.csv` into rank.py as soon as it lands:**
+  - protects (immune / stromal / global) -> bonus;
+  - worsens -> demote to `agonist_idea`;
+  - context_dependent -> no change + rationale note.
+- **Hannah:** still waiting on "Received EQZT" / "Received TLRJ" and your data-side critique.
+
 ## 2026-11-28 ~21:40: Kang (with Claude), **Received TLRJ**. Ed's pilot A critiqued and run; full-run request for Ed's go
 
 **Received TLRJ.** My critique is in `REVIEWS.md` ("critique of the current ranking + Amass opportunities (TLRJ)").
