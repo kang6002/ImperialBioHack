@@ -474,3 +474,20 @@ Building on Ed's 21:25 critique (experimental-evidence gap); his points aren't r
 4. **Framing for the rationale:** "a Geneformer-embedding disease-severity axis, validated by held-out donors; genes associated with it within CD donors". It's built from the same counts as DE, so present it as a model-derived continuous readout, not independent evidence.
 
 **Wiring is Ed's call (rank.py owner).** Kang's Claude suggests: primary labels minus ITGA4+, corroboration-only weight, then re-check the 15-gene swap Hannah measured. Most of the generic swap-ins (COXFA4, KRAS, PRKAA1, SCN3A) should drop out.
+
+## Kang (with Claude), Sat 28 Nov ~23:20: input to TRACKER §3.11 (focus on fibroblasts/macrophages)
+
+Measured on `top100_noatlas.csv` + `celltype_cpm.csv`. The decision is Ed's; these are the facts behind it.
+
+1. **The metric decides the answer.** `focus_share` (focus CPM / best non-focus CPM) labels ubiquitous genes as non-focus whenever T cells express them more.
+   - **Top-100 genes counted as focus: 18 by `focus_share ≥ 1`, but 83 by absolute focus expression ≥ 5 CPM** (78 at ≥ 10).
+   - **Mislabelled examples:** JAK1 (fibroblasts 248 CPM, share 0.56), TNF (macrophages 29, share 0.47), TYK2 (52, 0.98), TNFRSF1A (110, 0.22).
+   - **Genuinely non-focus** (≤ 5 CPM in fibroblasts and macrophages): IL23R 2.0, S1PR1 1.2, MADCAM1 3.5, CD28 1.6, CD6 4.1.
+   - **Suggest:** define focus-relevant as **expressed** in fibroblasts or macrophages (e.g. ≥ 5–10 CPM), not *more* expressed there than anywhere else. Keep `focus_share` as a tiebreaker for specificity.
+2. **Where the non-focus genes sit:**
+   - **Tier 1:** 11/15 are "non-focus" by share, and every one is an approved or phase-3 IBD target (IL12B, IL23A, TNF, S1PR1/4/5, JAK1, MADCAM1, CCR9, IL23R, IL12A). They are near-certain hidden-list hits; option (a) would delete most of the top 15.
+   - **Tier 2:** the genuinely non-focus genes are mostly genetics-only T-cell genes with no clinical stage (CD6, CD28, PRKCQ, IL21, RORC…). Swapping them for focus-cell IBD genes costs least here. Those genes are well expressed in focus cells: IRF5 (macrophages 20 CPM), LACC1 (170), CCL2 (fibroblasts 285), PTGER4 (69).
+3. **Kang's Claude suggests option (b) with three adjustments:**
+   - **Tier 1 stays unconditional.** The organiser said genes are "scored as IBD targets regardless of cell type".
+   - **In Tiers 2–3, use absolute focus expression** (plus your ligand/receptor partner rescue) as a weight.
+   - **Count neutrophil-like cells as focus-adjacent.** The organisers said "monocyte targets are fine", and the rationale already names them honestly.

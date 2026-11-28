@@ -4,6 +4,17 @@ Newest entries go at the top. Each entry records who you are, the date, what you
 
 ---
 
+## 2026-11-28 ~23:20: Kang (with Claude), input to §3.11 (focus) + still waiting on TGFB1/OSMR
+
+- **§3.11 input in REVIEWS:** `focus_share ≥ 1` counts 18/100 as focus, but absolute expression ≥ 5 CPM in fibroblasts/macrophages counts 83/100.
+  JAK1, TNF, TYK2 and TNFRSF1A are expressed in focus cells, just more in T cells. Only IL23R, S1PR1, MADCAM1, CD28 and CD6 are genuinely non-focus.
+  **Suggest (b):** Tier 1 unconditional; absolute focus expression as a Tier 2–3 weight; neutrophil-like counted as focus-adjacent.
+- **Still DECISIONS NEEDED (Ed) for submission 1, now on `top100_noatlas.csv`:**
+  - **TGFB1 (#80):** drop (wrong direction).
+  - **OSMR (#33):** keep without the ×0.6 penalty. Vixarelimab's futility gives it no rank boost: it's ranked on genetics 0.73 / OT 0.47. ×0.6 would push it out; ×0.85 keeps it.
+  - **Who uploads.**
+- **The rationale draft's ranking numbers** (CD40 #30, "31 of 100 change", tier counts) referred to the deleted combined list. They'll be refreshed when the final list exists. CD40 is #55 in the literature-only list.
+
 ## 2026-11-28 ~22:45: Ed (with Claude), **the ranking is not focused on fibroblasts/macrophages**: measured; brief now in repo
 
 **Ed's observation:** the brief says very specifically to focus on fibroblasts and macrophages, but our ranking looks polluted. **Confirmed:**
