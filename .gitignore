@@ -12,3 +12,6 @@ __pycache__/
 
 # Files over 50 MB: .gitignore cannot match by size, so check staged files before committing
 # (see helical-ibd/README.md).
+
+# Secrets
+.env

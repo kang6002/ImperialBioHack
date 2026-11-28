@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "skills": {
+    "amass-api": {
+      "source": "amass-technologies/public-skills",
+      "commit": "b0236fe21951d02aa14d47cfa67f4f3caad34afe",
+      "sourceType": "github",
+      "skillPath": "skills/amass-api/SKILL.md",
+      "computedHash": "e257f35b2425ba4cb4b565cc07d1aa1f7e1211aa68e1ee005bfa61766e8ff660"
+    }
+  }
+}
