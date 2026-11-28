@@ -27,3 +27,9 @@ helical-ibd/results/opentargets_cache/
 # Europe PMC response cache (B4)
 helical-ibd/results/epmc_cache/
 helical-ibd/results/ctgov_cache/
+
+# API caches anywhere (incl. archive/v1 after the fresh start)
+**/amass_cache/
+**/opentargets_cache/
+**/epmc_cache/
+**/ctgov_cache/

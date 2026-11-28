@@ -3,6 +3,9 @@
 The Helical foundation-model track. We use the IBDverse terminal-ileum atlas (300k cells) to compare
 fibroblasts, macrophages and monocytes across Healthy, CD_uninflamed and CD_inflamed.
 
+> **Fresh start (Sun 29 Nov, ~03:30):** all v1 work is in `../archive/v1/` (also git tags `archive/v1-main`, `archive/v1-kang-combined`).
+> The new approach will be posted in `team/STATUS.md`.
+
 ## Layout
 
 | Folder | What goes here |
