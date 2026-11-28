@@ -2,7 +2,7 @@
 
 **This file describes what the code actually does today.** `WORKFLOW.md` is the plan and history; where the two differ, **this file and
 the code win**. Whoever changes a rule in the code updates this file in the same commit.
-Last updated: Sat 28 Nov ~23:40 (Ed + Claude): focus weighting added; current list is literature-only (`--no-atlas`). Check code: **EQZT**.
+Last updated: Sun 29 Nov ~01:15 (Ed + Claude): focus = Hannah's 7 focus labels, equal weight; current list is literature-only (`--no-atlas`). Check code: **EQZT**.
 
 ## 1. Pipeline (run in this order; every table is joined on Ensembl ID, never on symbol)
 
@@ -36,13 +36,14 @@ Last updated: Sat 28 Nov ~23:40 (Ed + Claude): focus weighting added; current li
   + 0.25 x replication (half credit if one cohort couldn't test the gene). Exploratory labels are not used. (Sat ~21:55, Kang review)
 - **marker_score:** clip(log2FC/3) × relative detection specificity × that label's expansion in inflamed tissue (focus labels only).
 - **data_support:** max(de_score, 0.8·marker_score, ko_score, axis_score). **ko_score and axis_score are not built yet, so they're 0 today.**
-- **focus_rel (Ed, 23:30: "very very strong weight towards fibroblasts and macrophages; monocytes within reason"):** from `results/celltype_cpm.csv`
-  (`analysis/celltype_expression.py`, raw atlas counts, not Hannah's DE). Uses **absolute expression** (Kang 23:20), max over fibroblasts and **each macrophage subtype** (Kang 00:05), all-tissue and
-  inflamed-tissue CPM:
-  - `rel_fm` = e(max CPM in Fibroblasts/Macrophages) × (0.85 + 0.15·specificity), where e(cpm) = clip(log10(cpm+1)/2): 10 CPM → 0.52, 100 → 1;
-  - `rel_mono` = 0.6 × e(monocyte/neutrophil-like CPM);
-  - `rel_pair` = 0.6 × the best `rel_fm` of a curated direct ligand/receptor partner (`PARTNERS` in rank.py), e.g. MADCAM1 ← ITGA4 on macrophages;
-  - **focus_rel** = max of the three. **focus_mult = 0.15 + 0.85·focus_rel multiplies every tier's score.**
+- **focus_rel (Ed 23:30 + 01:10: "view cell types the same way as Hannah's"):** from `results/celltype_cpm.csv`
+  (`analysis/celltype_expression.py`, raw atlas counts, not Hannah's DE). It uses the **same 7 focus labels as `data_only_rank.py`:
+  Fibroblasts, Macrophages CD163-hi / CD163-lo / ITGA4+ / CCL3/4+ CXCL9/10+, Monocytes S100A8/9+ / SOD2+, all weighted equally.**
+  - Absolute expression (Kang 23:20): `rel_fm` = e(max CPM over the 7 labels, all donors or inflamed donors) × (0.85 + 0.15·specificity vs
+    non-focus lineages), where e(cpm) = clip(log10(cpm+1)/2): 10 CPM → 0.52, 100 → 1.
+  - `rel_pair` = 0.6 × the best `rel_fm` of a curated direct ligand/receptor partner (`PARTNERS` in rank.py).
+  - **focus_rel** = max(rel_fm, rel_pair). **focus_mult = 0.15 + 0.85·focus_rel multiplies every tier's score.**
+  - **Still differs from Hannah's context in two ways:** no ≥5%-detection universe filter, and the partner rescue (IL23R, MADCAM1, TNFSF4…).
 - **drug_score:** 1.0 approved drug or IBD stage ≥4 · 0.8 clinical-stage tractability or IBD stage ≥2 · 0.3 predicted only · 0.2 unknown · 0.
 
 ## 3. Eligibility, tiers and order

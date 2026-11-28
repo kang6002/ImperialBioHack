@@ -107,11 +107,13 @@ def focus_relevance(p):
     other = ["Enterocyte", "Stem cell", "Secretory", "Plasma B cell", "B cell", "T cell", "Myeloid_other", "Mesenchymal_other"]
     # disease context: the higher of all-tissue and inflamed-tissue expression (IL12B: 3.4 -> 6.4 CPM in inflamed macrophages)
     # max over fibroblasts and every macrophage SUBTYPE, all donors and inflamed donors (pooling diluted IL23A/IL12B, Kang 00:05)
-    fm = c[[k for k in c.columns if k.startswith(("Fibroblasts", "Macrophages"))]].max(axis=1)
+    # Ed (01:10): view cell types the same way as Hannah's data_only_rank.py, i.e. all 7 focus labels (fibroblasts, 4 macrophage,
+    # 2 monocyte labels) weighted EQUALLY; max over every focus label, all donors and inflamed donors
+    fm = c[[k for k in c.columns if k.startswith(("Fibroblasts", "Macrophages", "Monocytes", "Neutrophil_like"))]].max(axis=1)
     e = lambda x: np.clip(np.log10(x + 1) / 2, 0, 1)  # noqa: E731
     spec = ((fm + 1) / (c[other].max(axis=1) + 1)).clip(0, 1)
     rel_fm = (e(fm) * (0.85 + 0.15 * spec)).reindex(p.index).fillna(0)
-    rel_mono = (0.6 * e(c["Neutrophil_like"])).reindex(p.index).fillna(0)
+    rel_mono = pd.Series(0.0, index=p.index)  # monocytes now inside rel_fm at full weight (Ed 01:10)
     sym2e = {s_: e_ for e_, s_ in p.hgnc_symbol.dropna().items()}
     rel_pair = pd.Series(0.0, index=p.index)
     for a_, b_ in PARTNERS:

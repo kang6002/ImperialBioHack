@@ -22,7 +22,9 @@ grp[lab == "Fibroblasts"] = "Fibroblasts"
 grp[lab.str.startswith("Macrophages")] = "Macrophages"
 grp[lab.str.startswith("Monocytes")] = "Neutrophil_like"
 infl = o["condition"].astype(str).eq("CD_inflamed").values
-MAC_SUB = ["Macrophages CD163-hi", "Macrophages CD163-lo", "Macrophages ITGA4+", "Macrophages CCL3/4+ CXCL9/10+"]
+# the 7 focus labels as Hannah's data_only_rank.py defines them (FOCUS): fibroblasts, 4 macrophage and 2 monocyte labels
+MAC_SUB = ["Macrophages CD163-hi", "Macrophages CD163-lo", "Macrophages ITGA4+", "Macrophages CCL3/4+ CXCL9/10+",
+           "Monocytes S100A8/9+", "Monocytes SOD2+"]
 # per-subtype columns (all donors and inflamed donors): pooling dilutes subtype-restricted products (Kang 00:05:
 # IL23A 29 CPM / IL12B 63 CPM in inflamed CXCL9/10+ macrophages vs ~4/6 pooled)
 keys = list(grp.unique()) + ["Fibroblasts_inflamed", "Macrophages_inflamed"] + MAC_SUB + [m + "_inflamed" for m in MAC_SUB]
@@ -47,9 +49,9 @@ cpm = sums / sums.sum(axis=0, keepdims=True) * 1e6
 df = pd.DataFrame(cpm, columns=keys)
 df.insert(0, "ensembl_id", A.var["gene_ids"].values)
 df.insert(1, "atlas_symbol", A.var_names.values)
-FOCUS_COLS = ["Fibroblasts", "Macrophages", "Fibroblasts_inflamed", "Macrophages_inflamed"] + MAC_SUB + [m + "_inflamed" for m in MAC_SUB]
+FOCUS_COLS = ["Fibroblasts", "Macrophages", "Neutrophil_like", "Fibroblasts_inflamed", "Macrophages_inflamed"] + MAC_SUB + [m + "_inflamed" for m in MAC_SUB]
 focus = df[FOCUS_COLS].max(axis=1)
-other = df[[k for k in keys if k not in FOCUS_COLS and k != "Neutrophil_like"]].max(axis=1)
+other = df[[k for k in keys if k not in FOCUS_COLS]].max(axis=1)
 df["focus_cpm"] = focus
 df["focus_share"] = (focus + 1) / (other + 1)
 df["top_group"] = df[[k for k in keys if not k.endswith("_inflamed") and k not in MAC_SUB]].idxmax(axis=1)
