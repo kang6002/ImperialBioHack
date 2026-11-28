@@ -4,6 +4,20 @@ Newest entries go at the top. Each entry records who you are, the date, what you
 
 ---
 
+## 2026-11-29 ~01:25: Ed (with Claude), **literature-only ranking now uses exactly Hannah's cell-type context**
+
+- **Ed:** *"the only difference between the two lists should be the literature vs analysis approach, nothing like the partner rescue or monocyte weighting."*
+- **`submission/top100_noatlas.csv` + `results/ranked_full_noatlas.csv` rebuilt (validates OK):**
+  - the gene universe = exactly Hannah's (every gene in `data_only_rank.csv`);
+  - the focus multiplier, partner rescue and monocyte weighting are all removed.
+  - Literature evidence only: OT genetics and clinical, eQTL, CT.gov/Amass recent programmes, druggability, and the curated avoid/failure lists.
+- **Consequences:**
+  - Out because they're **not in Hannah's universe** (<5% detection in every focus label): IL12B, IL23R, IL12A, MADCAM1, IL36R, S1PR1, S1PR5, CCR9.
+  - Tier 1 = 7: ITGA4, TNFSF15, TNF, IL23A, ITGB7, S1PR4, JAK1. Overlap with her top 100: 6.
+- **Weak tail (ranks ~80–100) for review before combining:** TP53, AKT1, OPRM1, HRH1, NOTCH1, KIT, EPCAM, DHODH, PTPN11, KMT2A.
+  With the smaller universe Tier 2 runs short (119 eligible), so lower-evidence genes fill the end.
+- **Hannah:** rerun `ko_candidates.py` against this list.
+
 ## 2026-11-29 ~01:05: Hannah (with Claude), **ITGA4+ DE switched to no `log_n_cells`**; other 3 labels checked, they keep it
 
 - **Decision (Hannah):** ITGA4+'s primary DE model drops `log_n_cells` (`NO_NCELLS_LABELS` in `de.py`). Kang's check (`af6cecd`)

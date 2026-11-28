@@ -186,8 +186,15 @@ def main():
          p.drug_gene_type.isna()],
         [1.0, 0.8, 0.3, 0.2], 0.0)
     p["data_support"] = np.maximum.reduce([p.de_score, 0.8 * p.marker_score, p.ko_score.clip(0, 1), p.axis_score.clip(0, 1)])
-    p = p.join(focus_relevance(p))
-    p["focus_mult"] = 0.15 + 0.85 * p.focus_rel  # very strong: a non-focus gene keeps only 15% of its score
+    # Ed (01:20): the literature list must use the SAME cell-type context as Hannah's data_only_rank.py, so that the only
+    # difference between the two lists is literature vs analysis. Gene universe = exactly Hannah's (genes detected in >=5% of
+    # cells of >=1 of her 7 focus labels, technical genes removed: every gene in results/data_only_rank.csv).
+    # No focus multiplier, no partner rescue, no monocyte weighting.
+    hannah = pd.read_csv(RES / "data_only_rank.csv", usecols=["ensembl_id"]).ensembl_id
+    p["in_hannah_universe"] = p.index.isin(set(hannah))
+    p["focus_rel"] = p["focus_rel_fm"] = p["focus_rel_mono"] = p["focus_rel_pair"] = np.nan
+    p["focus_cpm_fib"] = p["focus_cpm_mac"] = p["focus_cpm_mono"] = np.nan
+    p["focus_mult"] = 1.0
 
     ess = p.drug_frac_dependent_lines.fillna(0)
     # core respiration / housekeeping metabolism: rises with immune activation, "druggable" only via unrelated drugs
@@ -196,7 +203,7 @@ def main():
         r"^(NDUF|ATP5|COX\d|UQCR|SDH[ABCD]|MRP[LS]|RPL|RPS|EIF\d|PSM[ABCD]|GART|ALAS|IDH[123]|GPD[12]|PGK|ENO\d|LDH[AB]|TPI1|GAPDH|POL[ADE]\d|PRIM\d|RRM\d|TYMS|DHFR)")
     p["core_metabolism"] = core
     protein = p.locus_group.eq("protein-coding gene") & p.hgnc_symbol.notna()
-    base_ok = protein & ~p.avoid & ~agon_only & ~p.agonist_idea & ~core & (ess < 0.9)  # agonist ideas go in the rationale, not the list
+    base_ok = p.in_hannah_universe & protein & ~p.avoid & ~agon_only & ~p.agonist_idea & ~core & (ess < 0.9)  # agonist ideas go in the rationale, not the list
     # Ed decision: demote unless our data supports them. "Supports" = data >= 0.5 AND DE replicated in both cohorts
     supported = (p.data_support >= 0.5) & (p.de_replicated.fillna(0) >= 1)
     base_ok &= ~(p.implausible & ~supported)
@@ -215,11 +222,10 @@ def main():
     # phase 3+ is enough; phase 2/3 also needs IBD biology (genetics, our data, or a CT.gov-verified recent programme)
     bio = (p.genetics_score >= 0.3) | (p.data_support >= 0.3) | recent
     t1 = base_ok & ((p.stage >= 3) | ((p.stage >= 2.5) & bio)) & corroborated & ~p.clinical_failure & ~p.broad_mechanism & ~p.lof_risk & ~p.not_tier1
-    t1 &= p.focus_rel >= 0.4  # Ed: Tier 1 must act in/on focus cells (own expression or a focus-cell partner)
     # focus-cell IBD genes (IRF5, PTGER4, LACC1, CCL2...) also enter Tier 2 on OT evidence
     # genetics-only / OT-only entries need clinical-grade tractability (fibroblasts express many structural genes with GWAS hits)
     t2 = base_ok & ~t1 & (((p.stage >= 2) & (p.drug_score >= 0.3)) |
-                          (((p.genetics_score >= 0.5) | ((p.ot_overall >= 0.2) & (p.focus_rel_fm >= 0.5))) & (p.drug_score >= 0.8)))
+                          (((p.genetics_score >= 0.5) | (p.ot_overall >= 0.2)) & (p.drug_score >= 0.8)))
     # Tier 3 needs clinical-grade tractability (Kang review: predictive-only genes were filling Tier 3)
     t3 = base_ok & ~t1 & ~t2 & (p.data_support >= 0.3) & (p.drug_score >= 0.8)
 

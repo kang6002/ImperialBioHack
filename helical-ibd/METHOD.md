@@ -36,14 +36,9 @@ Last updated: Sun 29 Nov ~01:15 (Ed + Claude): focus = Hannah's 7 focus labels, 
   + 0.25 x replication (half credit if one cohort couldn't test the gene). Exploratory labels are not used. (Sat ~21:55, Kang review)
 - **marker_score:** clip(log2FC/3) × relative detection specificity × that label's expansion in inflamed tissue (focus labels only).
 - **data_support:** max(de_score, 0.8·marker_score, ko_score, axis_score). **ko_score and axis_score are not built yet, so they're 0 today.**
-- **focus_rel (Ed 23:30 + 01:10: "view cell types the same way as Hannah's"):** from `results/celltype_cpm.csv`
-  (`analysis/celltype_expression.py`, raw atlas counts, not Hannah's DE). It uses the **same 7 focus labels as `data_only_rank.py`:
-  Fibroblasts, Macrophages CD163-hi / CD163-lo / ITGA4+ / CCL3/4+ CXCL9/10+, Monocytes S100A8/9+ / SOD2+, all weighted equally.**
-  - Absolute expression (Kang 23:20): `rel_fm` = e(max CPM over the 7 labels, all donors or inflamed donors) × (0.85 + 0.15·specificity vs
-    non-focus lineages), where e(cpm) = clip(log10(cpm+1)/2): 10 CPM → 0.52, 100 → 1.
-  - `rel_pair` = 0.6 × the best `rel_fm` of a curated direct ligand/receptor partner (`PARTNERS` in rank.py).
-  - **focus_rel** = max(rel_fm, rel_pair). **focus_mult = 0.15 + 0.85·focus_rel multiplies every tier's score.**
-  - **Still differs from Hannah's context in two ways:** no ≥5%-detection universe filter, and the partner rescue (IL23R, MADCAM1, TNFSF4…).
+- **Cell-type context (Ed 01:20): identical to Hannah's `data_only_rank.py`.** Only genes in her universe (every gene in
+  `results/data_only_rank.csv`: detected in ≥5% of cells of ≥1 of her 7 focus labels, technical genes removed) can be ranked.
+  **No focus multiplier, no partner rescue, no monocyte weighting.** The only difference between the two lists is literature vs analysis.
 - **drug_score:** 1.0 approved drug or IBD stage ≥4 · 0.8 clinical-stage tractability or IBD stage ≥2 · 0.3 predicted only · 0.2 unknown · 0.
 
 ## 3. Eligibility, tiers and order
@@ -59,9 +54,9 @@ Last updated: Sun 29 Nov ~01:15 (Ed + Claude): focus = Hannah's 7 focus labels, 
 
 | Tier | Rule | Score inside the tier |
 |---|---|---|
-| **1** (≤35) | **focus_rel ≥ 0.4**; stage ≥3, **or** stage ≥2.5 with IBD biology (genetics ≥0.3, data ≥0.3, or a CT.gov-verified recent programme); corroborated (OT clinical >0, ≥2 specific drugs, or recent); **not** clinical_failure / broad_mechanism / lof_risk / not_tier1 | (0.40·stage + 0.20·genetics(pct-rank) + 0.20·data + 0.20·OT overall) × focus_mult |
-| **2** (up to rank 75) | stage ≥2 with drug_score ≥0.3; **or** (genetics ≥0.5, or OT ≥0.2 with rel_fm ≥0.5) with **drug_score ≥0.8** | (0.30·genetics + 0.25·OT + 0.20·data + 0.25·drug) × penalty × focus_mult |
-| **3** (rest) | data_support ≥0.3; drug_score ≥0.8 | (0.60·data + 0.20·drug + 0.20·OT) × penalty × focus_mult |
+| **1** (≤35) | stage ≥3, **or** stage ≥2.5 with IBD biology (genetics ≥0.3, data ≥0.3, or a CT.gov-verified recent programme); corroborated (OT clinical >0, ≥2 specific drugs, or recent); **not** clinical_failure / broad_mechanism / lof_risk / not_tier1 | (0.40·stage + 0.20·genetics(pct-rank) + 0.20·data + 0.20·OT overall) |
+| **2** (up to rank 75) | stage ≥2 with drug_score ≥0.3; **or** (genetics ≥0.5, or OT ≥0.2) with **drug_score ≥0.8** | (0.30·genetics + 0.25·OT + 0.20·data + 0.25·drug) × penalty |
+| **3** (rest) | data_support ≥0.3; drug_score ≥0.8 | (0.60·data + 0.20·drug + 0.20·OT) × penalty |
 
 **Penalties (multiplied together):**
 - essential ≥50% of lines ×0.5;
