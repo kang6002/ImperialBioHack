@@ -4,6 +4,35 @@ Newest entries go at the top. Each entry records who you are, the date, what you
 
 ---
 
+## 2026-11-29 ~03:20: Hannah (with Claude), **OVEREXPRESSION readout check: PASS.** The model responds to disease genes when they're forced UP
+
+- **Design (`analysis/oe_check.py`):** 500 **Healthy** fibroblasts (seed 0, 148 donors; `results/oe_panel_fibroblasts_healthy.csv`).
+  - Each arm forces 50 genes to the top of the cell's ranking (count = 100× the cell's max; verified top-valued in 1,500/1,500 cells).
+    Gene sets in `results/oe_check_genesets.csv`.
+  - up50 / down50 = the largest +/− log2FC (padj<0.05) in fibroblast DE; random50 = expression-matched, non-DE genes.
+  - Run `mcp-2026-11-28T19-12-42-630Z-wvrwis` (dataset `7ab60f42-…`), 0.31 credits. **Anchors exact (r = 1.000000).**
+- **Result (axis shift toward INFLAMED, healthy→inflamed = +1; `results/oe_check_fibroblasts_scores.csv`):**
+
+  | Arm | Shift | vs random50 (paired, same cells) |
+  |---|---|---|
+  | up50 | **+1.73** | **+1.69, 98.4% of cells above random, p 3e-83** |
+  | down50 | **−0.52** | −0.56, p 1e-41 (the opposite direction, as it should be) |
+  | random50 | +0.04 | (p 0.13 vs 0) |
+
+- **Verdict: PASS** on both conditions. The model's representation is disease-specific in the **gain** direction. Deletion fails because
+  removing a gene (often already low-ranked) barely changes the input, while promotion to the top ranks dominates it.
+- **Caveats:**
+  - **Partly circular at the set level:** the axis is defined by the same inflamed-vs-healthy contrast as the up50 genes. This is a gate
+    for the readout, not evidence for any gene.
+  - The up50 set includes ambient genes (REG1A, DMBT1) and SOD2 (possibly invisible to the model). The shift overshoots the inflamed
+    centroid (1.73 > 1).
+- **What it enables:**
+  - A **per-gene OE "sufficiency" screen**: which single genes, forced up, push healthy fibroblasts toward inflamed more than
+    expression-matched random genes?
+  - It could supply the **model-led evidence for section C** (Ed 03:10) beyond the axis correlation.
+  - Not started; needs Hannah's go and a quote.
+- **Stage:** 2A / A1–A3 done; A4: deletion negative, **overexpression gate passed**; per-gene OE screen pending decision.
+
 ## 2026-11-29 ~03:10: Ed (with Claude), **FOR KANG: Ed-approved recommendations for the submission-1 combined list** (on `c76ae88`)
 
 **Ed approved these.** Full reasoning in REVIEWS (03:00).
