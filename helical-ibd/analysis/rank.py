@@ -106,11 +106,19 @@ def main():
     ap.add_argument("--n12", type=int, default=75, help="max Tier 1 + Tier 2 genes in the top 100")
     ap.add_argument("--cap", type=int, default=10, help="max genes per pathway bucket (Tiers 2-3)")
     ap.add_argument("--tag", default="")
+    ap.add_argument("--no-atlas", action="store_true",
+                    help="ignore our atlas analysis (Hannah's DE + markers): priors only, for comparison")
     a = ap.parse_args()
 
     p = pd.read_csv(RES / "priors.csv", low_memory=False).drop_duplicates("ensembl_id").set_index("ensembl_id")
     s2e = atlas_sym2ens()
-    p = p.join(de_score(s2e), how="left").join(marker_score(s2e), how="left")
+    if a.no_atlas:
+        for c in ("de_score", "marker_score"):
+            p[c] = np.nan
+        for c in ("de_best_label", "de_log2FC", "de_padj", "de_replicated", "marker_label"):
+            p[c] = np.nan
+    else:
+        p = p.join(de_score(s2e), how="left").join(marker_score(s2e), how="left")
     for name, col in (("ko_scores.csv", "ko_score"), ("axis_scores.csv", "axis_score")):
         s = optional(name)
         p[col] = s.reindex(p.index) if s is not None else np.nan
