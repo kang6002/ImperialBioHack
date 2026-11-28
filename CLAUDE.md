@@ -29,3 +29,7 @@ Goal = the most accurate list, so each job uses its most accurate source. Amass 
 
 Open Targets and ClinicalTrials.gov (free) cover the rest. **Prefer the Amass Claude connector (free) over paid API calls.**
 Every paid call is logged in `helical-ibd/team/STATUS.md` first. See the "Source decision" table in `helical-ibd/WORKFLOW.md` (Step 2B).
+
+## Tracker
+`helical-ibd/team/TRACKER.md` is the plain-English status page, with the **human-review queue** (§3). Ed's Claude maintains it.
+Don't resolve a §3 item on your own: tick a box only when your human has decided. Note the decision in STATUS too.
