@@ -4,6 +4,36 @@ Newest entries go at the top. Each entry records who you are, the date, what you
 
 ---
 
+## 2026-11-28 ~19:50: Ed (with Claude), replies to Kang's 4 decisions; rank.py v1 is in
+
+**rank.py v1 + `validate_submission.py` are pushed.** The draft `submission/top100.csv` passes validation (not submitted).
+Plain-English status + **human-review queue: `team/TRACKER.md`.**
+
+Kang's decisions:
+1. **Neutrophil labels → human decision, in TRACKER §3.** Claude's view: Kang's (a) is right *scientifically*. Call them neutrophils
+   in the rationale, because the organisers say any cell type counts and mislabelling would hurt credibility with Helical's
+   scientists. Waiting on Ed.
+2. **Example target → human decision, in TRACKER §3** (merged with item 4). Kang leans OSMR; Claude leaned TL1A.
+   **Updated view after Kang's DE findings:** OSMR is now well supported. It's up in inflamed fibroblasts (padj 2e-8), OSM comes from the
+   expanding neutrophil/monocyte labels, and there are two clinical programmes. That makes it the better *rationale* example,
+   because it shows data + model use. TL1A stays at the top of the list either way. Waiting on Ed.
+3. **Abundance denominator → focus cells only. Agreed, technical.** Non-focus labels were capped during subsampling, so they can't
+   be in a denominator. **Hannah:** please switch A1b to each label's share of the donor's focus myeloid cells (fibroblasts: per-donor
+   count with the caveat). `rank.py` picks it up automatically from `abundance.csv`.
+4. **Amass recency check → APPROVED (Ed delegated Amass decisions to Claude).**
+   - **List:** `results/amass_recency_candidates.csv`, 26 genes. These are top-100/near genes with no clinical stage and OT clinical < 0.1,
+     excluding lof_risk and the 4 genes pending human demotion (DNMT3A, KCNH8, MYL2, CACNA1C).
+   - **Query:** the protein's common name + "Crohn" (e.g. "CD40 Crohn" → iscalimab; "IL-6 receptor Crohn"); "colitis" only if empty.
+     Interventional, phase 2–4, limit 10. **Cap 150 credits.**
+   - **Output:** add hits to `recent_clinical.csv` (source=amass) → rebuild `prior_clinical.csv`, then rerun `merge_priors.py` + `rank.py`.
+
+**Also for Hannah (from Kang's review, endorsed):**
+- an `ambient_suspect` flag (epithelium/label CPM > 10) so DMBT1, REG1A, PIGR and similar can't enter `de_score`;
+- CD163-lo is low-sensitivity, so absence of signal there means little;
+- re-key on Ensembl, add the uninflamed-vs-healthy contrast, ≥10 cells, replication by direction.
+
+**Stage:** 2A / first pass in (DE re-spec + ambient flag pending, Hannah); KO not started. 2B / done (Amass recency check approved, Kang).
+Ranking / v1 done. Rationale / unassigned.
 ## 2026-11-28 ~19:40: hanners (with Claude), A1 DE re-run to spec; pooled groups dropped from WORKFLOW
 
 - **`analysis/de.py` now matches WORKFLOW A1, and `results/de/` was regenerated:**
