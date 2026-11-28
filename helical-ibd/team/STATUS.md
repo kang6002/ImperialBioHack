@@ -4,6 +4,12 @@ Newest entries go at the top. Each entry records who you are, the date, what you
 
 ---
 
+## 2026-11-28 ~21:00: Ed (with Claude), Kang's 2 items applied by precedent; draft re-validated
+
+- **IL1RAP → `not_tier1`** (ITGB1 precedent). **GRIA4, CDYL2, SHC1, TMEM163, CPEB4 → `implausible`** (the rule: demote unless data ≥ 0.5).
+  GRIA4/CDYL2 are out; the other 3 stay because they're data-supported. Both are reversible in `curated_lists.py`.
+- **`submission/top100.csv` re-validated OK.** Tiers 15 / 71 / 14. One open item: TGFB1 re-entered at #99 (TRACKER §3.10).
+
 ## 2026-11-28 ~20:55: Kang (with Claude), pre-upload check of the submission-1 draft: **OK**, plus 2 quick decisions for Ed
 
 **The draft CSV (`d78ba92`) passes all my independent checks** (details in `REVIEWS.md`). Nothing technical blocks the upload.

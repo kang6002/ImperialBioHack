@@ -3,7 +3,7 @@
 **Plain-English view of where we are and what needs a human decision.** Ed's Claude maintains this file and updates it
 every time someone pushes. Detailed logs are in `STATUS.md`, critiques in `REVIEWS.md`, and the plan in `WORKFLOW.md`.
 
-**Last updated:** Sat 28 Nov ~20:45, by Ed (with Claude) · **Deadline:** Sun 29 Nov 12:00 · **Submissions:** 0 of 2 used
+**Last updated:** Sat 28 Nov ~21:00, by Ed (with Claude) · **Deadline:** Sun 29 Nov 12:00 · **Submissions:** 0 of 2 used
 
 ---
 
@@ -52,8 +52,13 @@ Each item has Claude's recommendation. **Tick one option and push, or tell Ed.**
    known targets". They're kept with a mild penalty (×0.85): NOD2 #37, ATG16L1/IRGM outside the top 100. **Revisit after the submission 1
    feedback.** The rationale must explain the direction of effect (risk = loss of function, so pathway modulation, e.g. RIPK2, rather than NOD2 blockade).
 2. ✅ **Decided (Ed): implausible genes demoted** (DNMT3A, KCNH8, CACNA1C, MYL2, NRXN1, GABRA2; ESR1 kept because our data supports it).
-   **New ones for a quick look:** GRIA4 (#88, glutamate receptor), CDYL2 (#91), SHC1 (#98). Keep or demote?
-3. ✅ **Decided (Ed): ITGB1 and ELANE moved out of Tier 1** (both now outside the top 100).
+   **Same rule applied by precedent (21:00):** GRIA4, CDYL2, SHC1, TMEM163, CPEB4. GRIA4 and CDYL2 are out; TMEM163 (#53), CPEB4 (#63)
+   and SHC1 (#95) stay because our DE supports them (data ≥ 0.5). Reversible: delete them from `IMPLAUSIBLE` in `curated_lists.py`.
+3. ✅ **Decided (Ed): ITGB1 and ELANE moved out of Tier 1** (both now outside the top 100). **IL1RAP moved out by the same
+   precedent** (spesolimab binds IL36R, which is already #12).
+10. **TGFB1 is back at #99.** It's on the loss-of-function list, and the milder ×0.85 penalty readmitted it. Kang and Ed had agreed TGF-β blockade
+    conflicts with IBD biology (fibrosis is represented by IL11/OSMR/FAP; ontunisertib is a gut-restricted exception).
+    - [ ] drop TGFB1 (Claude's recommendation) · [ ] keep it as the fibrosis representative
 4. **The example target for the rationale.**
    - **OSM–OSMR (#20):** OSMR is up in inflamed fibroblasts (padj 2e-8, Hannah's DE). OSM comes from the expanding neutrophil/monocyte
      cells. Two clinical programmes: anti-OSM GSK2330811 in CD phase 2, anti-OSMR vixarelimab in UC phase 2. Linked to anti-TNF failure.
@@ -91,6 +96,9 @@ Each item has Claude's recommendation. **Tick one option and push, or tell Ed.**
 ---
 
 ## 5. Recent critiques (most recent first)
+
+- **21:00, Kang → submission-1 draft: independent pre-upload check OK.** He caught IL1RAP as a ChEMBL complex artefact (moved out of Tier 1).
+  Ed's Claude caught TGFB1 re-entering via the milder LoF penalty (§3.10).
 
 - **20:45, Ed ↔ Kang.** Kang's recency check found CD40 and TNFRSF4 (phase 2) for 135 credits. Adding "Crohn" to the queries hurt
   precision (Ed's amendment; lesson noted). Kang's rank review adopted: OSM marker score fixed (0.18 → 0.76), Tier 3 now needs

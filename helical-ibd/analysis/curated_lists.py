@@ -68,10 +68,13 @@ CLINICAL_FAILURE = {
 # Ed's decision (Sat ~20:35): genetics + an approved drug for an unrelated disease, implausible as IBD drugs.
 # Demoted out of the list unless our own data supports them (data_support >= 0.5).
 IMPLAUSIBLE = {g: "Heart channel / cancer enzyme / neuronal gene; IBD signal is genetic only (Ed decision, submission 1)"
-               for g in ["DNMT3A", "KCNH8", "CACNA1C", "MYL2", "ESR1", "NRXN1", "GABRA2"]}
+               for g in ["DNMT3A", "KCNH8", "CACNA1C", "MYL2", "ESR1", "NRXN1", "GABRA2",
+                         # same rule, applied by precedent (Kang 20:55): genetics-led, no plausible IBD drug
+                         "GRIA4", "CDYL2", "SHC1", "TMEM163", "CPEB4"]}
 
 # Ed's decision: Tier-1 status rests on a drug whose real target is another gene -> rank in Tier 2.
-NOT_TIER1 = {"ITGB1": "Natalizumab's real target is alpha4 (ITGA4)", "ELANE": "Sivelestat is a sepsis/ARDS drug; IBD trial unverified"}
+NOT_TIER1 = {"ITGB1": "Natalizumab's real target is alpha4 (ITGA4)", "ELANE": "Sivelestat is a sepsis/ARDS drug; IBD trial unverified",
+             "IL1RAP": "Spesolimab binds IL36R; IL1RAP is a ChEMBL complex-mapping artefact (precedent: ITGB1)"}
 
 AGONIST = {
     "CSF2RA": "Sargramostim (GM-CSF agonist) trialled in Crohn's; missed primary endpoint",
