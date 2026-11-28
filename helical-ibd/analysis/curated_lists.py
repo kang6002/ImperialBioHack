@@ -99,6 +99,8 @@ BROAD = {
     "PPAT": "Azathioprine / thiopurine annotation", "CRBN": "Thalidomide (cereblon)", "DDB1": "Thalidomide (cereblon complex)",
     "CUL4A": "Thalidomide (cereblon complex)", "RBX1": "Thalidomide (cereblon complex)", "MC2R": "ACTH (corticotropin)",
     "VDR": "Vitamin D supplementation", "FDPS": "Bisphosphonates (bone comorbidity)",
+    "OPRM1": "Opioid antagonists (naltrexone): symptom/off-indication trials", "HRH1": "Antihistamines (off-indication)",
+    "EPCAM": "Adecatumumab (oncology); epithelial marker",
     "SLC5A2": "SGLT2 inhibitors (diabetes comorbidity trials)", "SLC6A3": "Bupropion/modafinil (fatigue/depression trials)",
     "SLC6A2": "Bupropion/duloxetine (comorbidity)", "SLC6A4": "SSRIs (comorbidity)", "CNR1": "Cannabinoids (symptom trials)",
     "ATP4A": "Proton-pump inhibitors", "ATP4B": "Proton-pump inhibitors", "NTSR1": "Comorbidity/symptom drug annotation",

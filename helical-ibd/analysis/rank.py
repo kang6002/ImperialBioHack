@@ -191,7 +191,12 @@ def main():
     # cells of >=1 of her 7 focus labels, technical genes removed: every gene in results/data_only_rank.csv).
     # No focus multiplier, no partner rescue, no monocyte weighting.
     hannah = pd.read_csv(RES / "data_only_rank.csv", usecols=["ensembl_id"]).ensembl_id
-    p["in_hannah_universe"] = p.index.isin(set(hannah))
+    # Fix 2 (02:25, Kang/Devin + Ed's Claude review): cytokines are burst-expressed (IL12B 63 CPM but 1% detection in inflamed
+    # CXCL9/10+ macrophages), so the universe is Hannah's (>=5% detection) OR >=10 CPM in any focus label, all or inflamed donors.
+    cpm = pd.read_csv(RES / "celltype_cpm.csv").drop_duplicates("ensembl_id").set_index("ensembl_id")
+    fcols = [k for k in cpm.columns if k.startswith(("Fibroblasts", "Macrophages", "Monocytes", "Neutrophil_like"))]
+    hi_cpm = set(cpm.index[cpm[fcols].max(axis=1) >= 10])
+    p["in_hannah_universe"] = p.index.isin(set(hannah) | hi_cpm)
     p["focus_rel"] = p["focus_rel_fm"] = p["focus_rel_mono"] = p["focus_rel_pair"] = np.nan
     p["focus_cpm_fib"] = p["focus_cpm_mac"] = p["focus_cpm_mono"] = np.nan
     p["focus_mult"] = 1.0
@@ -224,14 +229,21 @@ def main():
     t1 = base_ok & ((p.stage >= 3) | ((p.stage >= 2.5) & bio)) & corroborated & ~p.clinical_failure & ~p.broad_mechanism & ~p.lof_risk & ~p.not_tier1
     # focus-cell IBD genes (IRF5, PTGER4, LACC1, CCL2...) also enter Tier 2 on OT evidence
     # genetics-only / OT-only entries need clinical-grade tractability (fibroblasts express many structural genes with GWAS hits)
+    # Fix 1 (02:25): a genetics-led arm for high-genetics IBD genes with predicted tractability (BACH2, GPR35, SMAD3, PTPN22, CCL20...),
+    # and the OT-only arm now needs real IBD genetics, so oncology-only OT scores (TP53, AKT1, KIT, KMT2A, NOTCH1) can't qualify.
     t2 = base_ok & ~t1 & (((p.stage >= 2) & (p.drug_score >= 0.3)) |
-                          (((p.genetics_score >= 0.5) | (p.ot_overall >= 0.2)) & (p.drug_score >= 0.8)))
+                          ((p.genetics_score >= 0.5) & (p.drug_score >= 0.8)) |
+                          ((p.genetics_score >= 0.75) & (p.drug_score >= 0.3)) |
+                          # OT-only arm needs IBD genetics OR IBD-specific clinical evidence (keeps pan-JAK target JAK3; still blocks
+                          # oncology-only OT scores, whose OT clinical score for IBD is ~0)
+                          ((p.ot_overall >= 0.2) & ((p.genetics_score >= 0.3) | (p.ot_clinical >= 0.5)) & (p.drug_score >= 0.8)))
     # Tier 3 needs clinical-grade tractability (Kang review: predictive-only genes were filling Tier 3)
     t3 = base_ok & ~t1 & ~t2 & (p.data_support >= 0.3) & (p.drug_score >= 0.8)
 
     g, ot, ds, dr, st = rnorm(p.genetics_score), p.ot_overall, p.data_support, p.drug_score, p.stage / 4
     p["score_t1"] = (0.40 * st + 0.20 * g + 0.20 * ds + 0.20 * ot) * p.focus_mult
-    p["score_t2"] = (0.30 * g + 0.25 * ot + 0.20 * ds + 0.25 * dr) * pen * p.focus_mult
+    # Fix 3 (02:25): raw genetics (the percentile compressed), and clinical stage enters directly (weight taken from drug_score)
+    p["score_t2"] = (0.30 * p.genetics_score.clip(0, 1) + 0.25 * ot + 0.20 * ds + 0.10 * dr + 0.15 * st) * pen * p.focus_mult
     p["score_t3"] = (0.60 * ds + 0.20 * dr + 0.20 * ot) * pen * p.focus_mult
     p["tier"] = np.select([t1, t2, t3], [1, 2, 3], 0)
     p["score"] = np.select([t1, t2, t3], [p.score_t1, p.score_t2, p.score_t3], 0.0)

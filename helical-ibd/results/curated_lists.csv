@@ -92,6 +92,9 @@ ENSG00000100387,RBX1,broad_mechanism,Thalidomide (cereblon complex)
 ENSG00000185231,MC2R,broad_mechanism,ACTH (corticotropin)
 ENSG00000111424,VDR,broad_mechanism,Vitamin D supplementation
 ENSG00000160752,FDPS,broad_mechanism,Bisphosphonates (bone comorbidity)
+ENSG00000112038,OPRM1,broad_mechanism,Opioid antagonists (naltrexone): symptom/off-indication trials
+ENSG00000196639,HRH1,broad_mechanism,Antihistamines (off-indication)
+ENSG00000119888,EPCAM,broad_mechanism,Adecatumumab (oncology); epithelial marker
 ENSG00000140675,SLC5A2,broad_mechanism,SGLT2 inhibitors (diabetes comorbidity trials)
 ENSG00000142319,SLC6A3,broad_mechanism,Bupropion/modafinil (fatigue/depression trials)
 ENSG00000103546,SLC6A2,broad_mechanism,Bupropion/duloxetine (comorbidity)

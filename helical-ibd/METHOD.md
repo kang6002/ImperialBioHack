@@ -2,7 +2,7 @@
 
 **This file describes what the code actually does today.** `WORKFLOW.md` is the plan and history; where the two differ, **this file and
 the code win**. Whoever changes a rule in the code updates this file in the same commit.
-Last updated: Sun 29 Nov ~01:15 (Ed + Claude): focus = Hannah's 7 focus labels, equal weight; current list is literature-only (`--no-atlas`). Check code: **EQZT**.
+Last updated: Sun 29 Nov ~02:30 (Ed + Claude): 3 review fixes (Tier-2 gate, universe CPM arm, stage in Tier-2 score); literature-only (`--no-atlas`). Check code: **EQZT**.
 
 ## 1. Pipeline (run in this order; every table is joined on Ensembl ID, never on symbol)
 
@@ -36,8 +36,9 @@ Last updated: Sun 29 Nov ~01:15 (Ed + Claude): focus = Hannah's 7 focus labels, 
   + 0.25 x replication (half credit if one cohort couldn't test the gene). Exploratory labels are not used. (Sat ~21:55, Kang review)
 - **marker_score:** clip(log2FC/3) × relative detection specificity × that label's expansion in inflamed tissue (focus labels only).
 - **data_support:** max(de_score, 0.8·marker_score, ko_score, axis_score). **ko_score and axis_score are not built yet, so they're 0 today.**
-- **Cell-type context (Ed 01:20): identical to Hannah's `data_only_rank.py`.** Only genes in her universe (every gene in
-  `results/data_only_rank.csv`: detected in ≥5% of cells of ≥1 of her 7 focus labels, technical genes removed) can be ranked.
+- **Cell-type context (Ed 01:20; widened 02:25):** Hannah's universe (≥5% detection in ≥1 of her 7 focus labels, i.e. every gene in
+  `results/data_only_rank.csv`) **OR ≥10 CPM in any focus label (all or inflamed donors)**. The second arm keeps burst-expressed cytokines
+  (IL12B: 63 CPM but 1% detection in inflamed CXCL9/10+ macrophages).
   **No focus multiplier, no partner rescue, no monocyte weighting.** The only difference between the two lists is literature vs analysis.
 - **drug_score:** 1.0 approved drug or IBD stage ≥4 · 0.8 clinical-stage tractability or IBD stage ≥2 · 0.3 predicted only · 0.2 unknown · 0.
 
@@ -55,7 +56,7 @@ Last updated: Sun 29 Nov ~01:15 (Ed + Claude): focus = Hannah's 7 focus labels, 
 | Tier | Rule | Score inside the tier |
 |---|---|---|
 | **1** (≤35) | stage ≥3, **or** stage ≥2.5 with IBD biology (genetics ≥0.3, data ≥0.3, or a CT.gov-verified recent programme); corroborated (OT clinical >0, ≥2 specific drugs, or recent); **not** clinical_failure / broad_mechanism / lof_risk / not_tier1 | (0.40·stage + 0.20·genetics(pct-rank) + 0.20·data + 0.20·OT overall) |
-| **2** (up to rank 75) | stage ≥2 with drug_score ≥0.3; **or** (genetics ≥0.5, or OT ≥0.2) with **drug_score ≥0.8** | (0.30·genetics + 0.25·OT + 0.20·data + 0.25·drug) × penalty |
+| **2** (up to rank 75) | stage ≥2 & drug ≥0.3; **or** genetics ≥0.5 & drug ≥0.8; **or** genetics ≥0.75 & drug ≥0.3; **or** OT ≥0.2 & (genetics ≥0.3 or OT clinical ≥0.5) & drug ≥0.8 | (0.30·genetics(raw) + 0.25·OT + 0.20·data + 0.10·drug + 0.15·stage/4) × penalty |
 | **3** (rest) | data_support ≥0.3; drug_score ≥0.8 | (0.60·data + 0.20·drug + 0.20·OT) × penalty |
 
 **Penalties (multiplied together):**

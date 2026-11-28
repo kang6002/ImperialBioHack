@@ -31,8 +31,8 @@ every time someone pushes. Detailed logs are in `STATUS.md`, critiques in `REVIE
 | Rationale (½ page) | **Submission 2 only** | Ed (framing) | 🟡 **v2 framing adopted** (causal convergence; myeloid–stromal circuit; example TL1A, CD40 backup). ⏳ claims depend on the KO screen / axis wiring | `submission/rationale_v2_proposal.md` |
 | Demo video | **Submission 2 only** | unassigned | ❌ not started | (link) |
 
-**Current submission candidate:** `submission/top100_noatlas.csv` (literature-only, Hannah's cell context; validates OK). **Not yet uploaded.**
-**Top 10:** ITGA4, TNFSF15, TNF, IL23A, ITGB7, S1PR4, JAK1, TYK2, ADAM17, IFNGR2. Tiers: {1: 7, 2: 93}.
+**Current submission candidate:** `submission/top100_noatlas.csv` (literature-only, 3 review fixes at 02:30; in OT top 100: 51, nDCG 0.977; validates OK). **Not yet uploaded.**
+**Top 10:** IL12B, ITGA4, TNFSF15, TNF, IL23A, ITGB7, S1PR4, IL36R, JAK1, MADCAM1.
 
 ---
 

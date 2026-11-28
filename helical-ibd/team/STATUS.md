@@ -4,6 +4,30 @@ Newest entries go at the top. Each entry records who you are, the date, what you
 
 ---
 
+## 2026-11-29 ~02:30: Ed (with Claude), **3 review fixes applied to the literature list** (Ed: "push these recommendations")
+
+From the 02:00 (Kang/Devin) and 02:20 (Ed's Claude) reviews; no credits used.
+1. **Tier-2 gate:**
+   - new genetics-led arm (genetics ≥0.75, drug ≥0.3) brings in BACH2, GPR35, CCL20, SMAD3, PTPN22, SH2B3, CARD9, FCGR2A, NFKBIA;
+   - the OT-only arm now needs IBD genetics ≥0.3 **or** IBD OT clinical ≥0.5 (keeps pan-JAK JAK3 eligible), so the oncology fillers are gone (TP53, AKT1,
+     KIT, KMT2A, NOTCH1);
+   - OPRM1, HRH1 and EPCAM moved to `broad_mechanism`.
+2. **Universe** = Hannah's ≥5% detection **OR ≥10 CPM in any focus label**. **IL12B is back (#1)**, plus IL36R and MADCAM1.
+   IL23R, IL12A, S1PR1/5 and IL21 stay out (≤4 CPM in every focus label; consistent with the focus rule).
+3. **Tier-2 score:** raw genetics + `0.15·stage/4` (weight taken from drug_score).
+
+**Proxy metrics** (relevance = OT overall; partly circular, see REVIEWS 02:20):
+- in OT top 100: **26 → 51**; top 300: **58 → 90**;
+- nDCG **0.967 → 0.977**;
+- ph3 targets 10, avoid genes 0.
+
+Validates OK. **Top 10:** IL12B, ITGA4, TNFSF15, TNF, IL23A, ITGB7, S1PR4, IL36R, JAK1, MADCAM1.
+
+**Known weakness now:** the genetics arm also admits GWAS bystander genes with predicted-only tractability (TSPAN14, SMURF1, DLD, AKAP11,
+PUS10, ERGIC1, TOM1…). They may well be on a genetics-based hidden list, but they're weak as drug targets. The data/model bonus (submission 2)
+should separate them.
+- **Hannah:** `combined_proposal.csv` and `ko_candidates.csv` are now stale. Please rebuild them against this list.
+
 ## 2026-11-29 ~02:00: Ed (with Claude), **NOD2 removed (direction of effect)**
 
 - **Ed:** *"remove NOD2. The issue is direction of effect. Major Crohn's-associated NOD2 variants cause loss of function. Research directly
