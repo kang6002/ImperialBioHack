@@ -4,6 +4,35 @@ Newest entries go at the top. Each entry records who you are, the date, what you
 
 ---
 
+## 2026-11-29 ~02:40: Hannah (with Claude), **A4 knockout PILOT (fibroblasts, 20 genes): pipeline valid, readout NOT sensitive yet**
+
+- **Pilot (`analysis/ko_pilot.py`):** a fixed panel of 500 CD_inflamed fibroblasts (seed 0, 58 donors; `results/ko_panel_fibroblasts.csv`).
+  - Genes: positive controls OSMR and STAT3; 12 negative controls (bins 2–5; bin 1 has no gene in ≥50 panel cells); candidates SOD2, GBP1,
+    SOCS3, NAMPT, LIMK2, CEBPB.
+  - Each gene zeroed in the cells expressing it: 4,300 cells including 500 anchors.
+  - Helical run `mcp-2026-11-28T18-49-34-490Z-pqafwg` (dataset `38134d53-…`), same model as A2, 0.33 credits.
+- **Anchors match exactly:** per-cell r = 1.000000 and max diff 5e-7 vs `embeddings_gf12L.h5ad` (shuffled pairs: r 0.49). Row order and
+  preprocessing are fine.
+- **But single-gene knockouts barely move the axis** (`results/ko_pilot_fibroblasts_diagnostics.csv`):
+  - **SOD2 and ZNF718 change nothing in any cell** (likely not in the model's gene vocabulary).
+  - For the others, 30–88% of cells change. Unchanged cells are mostly where the gene has 1 count: cells express ~3,160 genes, but the
+    model reads only its top 2,048.
+  - Shifts among changed cells are 0.00–0.03 axis units (the cell-to-cell SD is 1.62), and **no gene reaches p<0.1**.
+  - **Positive controls sit inside the negative controls:** OSMR z +0.7, STAT3 −0.5. **A full single-gene screen as designed would not
+    discriminate.**
+- **Next: readout sanity check (`analysis/ko_sanity.py`)** on the same 500 cells.
+  - Perturbations: zero the 50 most-up genes (expect a shift toward healthy), the 50 most-down (toward inflamed), and 50 expression-matched
+    random genes (the null).
+  - Readouts: the axis and the cosine distance to the healthy centroid.
+  - Queued on Helical (dataset `384a7f72-…`, ≤0.314 credits); **waiting for Hannah's yes.** If even this doesn't move, we drop the
+    single-gene KO idea or change the readout.
+- **`ko_candidates.csv` rebuilt on Ed's `09d7bfe` list:** 635 genes = pos 5 / both 14 / literature 83 / data 383 / neg 150.
+- **Acknowledging the 02:20 review** (`74f74e1`):
+  - `combined_proposal.csv` is **stale** (built on 02632c8, still has NOD2). Its block jump also worsens the order (nDCG 0.967 → 0.943).
+    **Treat it as withdrawn** unless redone as a bounded modifier.
+  - Point accepted that SOD2's state-marker score is circular (the "Monocytes SOD2+" label is named after it).
+- **Stage:** 2A / A1–A3 done; A4 pilot done (negative result), readout sanity check queued.
+
 ## 2026-11-29 ~02:30: Ed (with Claude), **3 review fixes applied to the literature list** (Ed: "push these recommendations")
 
 From the 02:00 (Kang/Devin) and 02:20 (Ed's Claude) reviews; no credits used.
