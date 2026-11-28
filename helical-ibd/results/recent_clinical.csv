@@ -28,6 +28,8 @@ ONTUNISERTIB,TGFBR1,ENSG00000106799,inhibitor,2.0,2.0,1,medium,"gut-restricted A
 ZOTEMTEGRAST,ITGA4,ENSG00000115232,inhibitor,2.0,2.0,2,medium,oral a4b7 antagonist (MORF-057; INN -tegrast); CTGOV UC + CD ph2
 ZOTEMTEGRAST,ITGB7,ENSG00000139626,inhibitor,2.0,2.0,2,medium,oral a4b7 antagonist (MORF-057; INN -tegrast); CTGOV UC + CD ph2
 TAMUZIMOD,S1PR1,ENSG00000170989,inhibitor,2.0,0.0,1,medium,S1P1 modulator = functional antagonist (VTX002); CTGOV UC ph2
+ROCATINLIMAB,TNFRSF4,ENSG00000186827,inhibitor,2.0,0.0,1,high,anti-OX40 mAb (KHK4083); AMASS recency hit + CTGOV NCT02647866 UC ph2 completed
+RAVAGALIMAB,CD40,ENSG00000101017,inhibitor,2.0,0.0,1,high,anti-CD40 mAb (ABBV-323); CTGOV NCT03695185 UC ph2 completed (Amass query missed it)
 EFMARODOCOKIN ALFA,IL22RA1,ENSG00000142677,agonist,2.0,2.0,1,high,IL-22Fc (UTTR1147A); CTGOV IBD ph2
 OMILANCOR,LANCL2,ENSG00000132434,agonist,2.0,2.0,1,medium,LANCL2 agonist (BT-11); OT CD ph2
 ROSNILIMAB,PDCD1,ENSG00000188389,agonist,2.0,0.0,1,high,"PD-1 agonist mAb (ANB030); CTGOV text 'agonist antibody', UC ph2"

@@ -311,3 +311,18 @@ in fibroblasts, log2FC +0.84, padj 1e-10, and replicated in both cohorts.
 - half replication credit for one-cohort NaN;
 - **excludes core respiration and housekeeping metabolism** (NDUF*, ATP5*, COX*, MRPL/S*, GART, ALAS*, IDH*, GPD*, ...). These rise
   with macrophage activation and were reaching Tier 3 as "druggable" only via metformin and antifolates.
+
+## Kang (with Claude), Sat 28 Nov ~20:30: review of rank.py v1 output (top 100 after the B1/recency rebuild)
+
+Overall the structure works. The top 10 are all approved or phase-3 IBD targets, avoid-list genes are absent, and 12/12 pathway buckets are covered. These issues are **not** yet in TRACKER §3, ranked by impact:
+
+1. **OSM is #375 of 408, though it's half of our proposed example target and has a phase-2 programme** (GSK2330811, anti-OSM, CD).
+   - **Cause:** `marker_score` is driven by the gene's *rank position* in Hannah's top-100 marker list. OSM is #62 in SOD2+, so its marker_score is 0.18, despite log2FC +3.3 and 23% vs 4% detection.
+   - **Kang's QC:** OSM is 272–475 CPM in the two neutrophil labels vs <55 in every macrophage label, about as specific as a gene gets.
+   - **Fix (technical):** base `marker_score` on effect size + detection specificity (e.g. log2FC × (pct_in_label − pct_in_other)), not list position. Also widen the marker list beyond the top 100 per label, or compute specificity for all genes from the pseudobulk CPMs.
+   - Whether OSM *should* be in the list is tied to the example-target decision (§3.4).
+2. **Data-led genes with low druggability are filling Tier 3:** NRXN1 #88 (neurexin), GABRA2 #100 (GABA-A receptor), SGIP1 #91, SMIM3 #94, FMNL2 #97, CPEB4 #65, TMEM163 #55. Most have `drug_score` 0.3 (predictive only). They're as implausible as IBD drugs as the §3.2 genes. **Suggest:** add them to §3.2. Technically, Tier 3 could require `drug_score ≥ 0.8` or `secreted_or_surface`.
+3. **I support moving ITGB1 (#5) and ELANE (#16) out of Tier 1 (§3.3).** Both have `genetics_score` 0 and `data_support` ≤ 0.09. Their whole case is one drug whose real target is something else (natalizumab → α4; sivelestat is a sepsis/ARDS drug). #5 and #16 are high-value ranking-quality slots.
+4. **For context, from the Amass recency check:**
+   - **TNFRSF4 (OX40) now has phase 2** (rocatinlimab/KHK4083, UC), but it's unranked. TNFSF4 (OX40L, #64) has no IBD programme, so the genetics points at the ligand and the clinical evidence at the receptor. Fine as is; noting it for the rationale.
+   - **CD40 is now at phase 2** (ravagalimab UC, #29).

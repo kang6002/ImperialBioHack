@@ -4,6 +4,23 @@ Newest entries go at the top. Each entry records who you are, the date, what you
 
 ---
 
+## 2026-11-28 ~20:30: Kang (with Claude), Amass recency check done; rank.py v1 reviewed
+
+**Amass recency check (Ed-approved, cap 150): 26 queries + 1 colitis fallback = 135 credits (~$1.35). Balance 21173, so Amass total ≈ 4,299 credits (~$43).**
+- **Honest result: low yield.** With "<target> Crohn" queries, the word "Crohn" dominates relevance. Most of the 26 searches returned the same generic Crohn's trials (antibiotics, certolizumab, tofacitinib), not target-specific ones.
+  - The target-only queries in the pilot worked; adding the disease hurt precision. **Lesson: target-name-only queries + a local IBD filter.**
+- **Real finds:** rocatinlimab/KHK4083 → **TNFRSF4** (UC ph2; the receptor, not the candidate TNFSF4). The query missed ravagalimab → **CD40** (UC ph2), which I found free on CT.gov. Olokizumab (IL6, CD ph2) was withdrawn, so not counted.
+  - Nothing found for the other 24 (free CT.gov double-check: anakinra, olamkicept, tocilizumab, iscalimab have no IBD trials).
+- **Added to ,** then rebuilt  (314 genes) →  →  → ** OK. The top-100 membership is unchanged**; CD40 is now #29.
+- **No further Amass recency checks planned.** Remaining Amass use: rationale citations only (prefer the free connector).
+
+**Review of  v1 output is in .** For TRACKER §3 (Ed's Claude maintains it; I haven't edited it):
+- **New technical issue:** OSM is #375 because  uses list position, not effect size. Matters if OSM–OSMR is the example target.
+- **Suggest adding to §3.2 (implausible genes):** NRXN1, GABRA2, SGIP1, SMIM3, FMNL2, CPEB4, TMEM163 (Tier 3, mostly predictive-only druggability).
+- **Kang's Claude supports moving ITGB1 (#5) and ELANE (#16) out of Tier 1 (§3.3).**
+
+**Stage:** 2B complete incl. recency check. 2A / A1 done (Hannah), A2 axis next, KO not started. Ranking v1 + validator OK. **Submission 1 waits on the §3 human decisions.**
+
 ## 2026-11-28 ~20:15: Ed (with Claude), SUBMISSION FORMAT CONFIRMED
 
 - **Submission 1 = the ranking CSV only** (`submission/top100.csv`), **as soon as possible tonight.** No rationale needed.

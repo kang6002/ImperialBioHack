@@ -47,6 +47,9 @@ RECENT = [
     ("ONTUNISERTIB", "TGFBR1", "inhibitor", 2, 2, "medium", "gut-restricted ALK5 inhibitor (AGMB-129); CTGOV ph2b fibrostenotic CD; fibrosis-only, NOT Tier 1 (team decision 19:05; TGFBR1 stays lof_risk)"),
     ("ZOTEMTEGRAST", "ITGA4;ITGB7", "inhibitor", 2, 2, "medium", "oral a4b7 antagonist (MORF-057; INN -tegrast); CTGOV UC + CD ph2"),
     ("TAMUZIMOD", "S1PR1", "inhibitor", 2, 0, "medium", "S1P1 modulator = functional antagonist (VTX002); CTGOV UC ph2"),
+    # Amass recency check (Ed-approved, 26 genes, 135 credits) + free CT.gov verification, Sat ~20:20
+    ("ROCATINLIMAB", "TNFRSF4", "inhibitor", 2, 0, "high", "anti-OX40 mAb (KHK4083); AMASS recency hit + CTGOV NCT02647866 UC ph2 completed"),
+    ("RAVAGALIMAB", "CD40", "inhibitor", 2, 0, "high", "anti-CD40 mAb (ABBV-323); CTGOV NCT03695185 UC ph2 completed (Amass query missed it)"),
     # agonists: evidence for agonism, NOT for inhibition (agonist_only stays True unless an inhibitor also exists)
     ("EFMARODOCOKIN ALFA", "IL22RA1", "agonist", 2, 2, "high", "IL-22Fc (UTTR1147A); CTGOV IBD ph2"),
     ("OMILANCOR", "LANCL2", "agonist", 2, 2, "medium", "LANCL2 agonist (BT-11); OT CD ph2"),
