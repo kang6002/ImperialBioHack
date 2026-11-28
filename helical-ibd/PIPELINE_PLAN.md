@@ -63,7 +63,7 @@ Two lanes run in parallel and fill one gene × evidence matrix. Nothing is cut e
 
 ### Lane A — Our data: what changes, and what blocking does
 
-**A1. Pseudobulk DE** (done; upgrades to add)
+**A1. Pseudobulk DE**
 
 - Sum raw counts per donor × cell group. Minimum 10 cells per donor for fibroblasts (median is only 12) and 20 for myeloid cells.
 - DESeq2 with covariates sex + age bin (CD patients are younger than controls).
@@ -176,9 +176,8 @@ The first submission goes in Saturday evening without perturbation, so its leade
 
 | By | Task | Owner | Status |
 | --- | --- | --- | --- |
-| Sat 13:00 | Step 1 + A1: cleaning, DE, v1 ranking | Kang + Claude | Done |
 | Sat 15:30 | Upload and register the dataset on Helical | Kang + Claude | Blocked |
-| Sat 16:30 | A1 upgrades: cohort replication, age covariate, uninflamed contrast, housekeeping flag | Kang + Claude | Not started |
+| Sat 16:30 | Step 1 + A1: gene universe and cleaning, pseudobulk DE (three contrasts, sex + age covariates, cohort replication, housekeeping flag) | Kang + Claude | Not started |
 | Sat 17:00 | Known-target list from Amass TrialCore and DrugCore (B1) | Teammate 1 | Not started |
 | Sat 17:00 | Genetics: Open Targets Crohn's scores + GWAS genes (B2) | Teammate 2 | Not started |
 | Sat 17:30 | Gene × evidence matrix, filters and scoring (Steps 2–4) | Kang + Claude | Not started |
