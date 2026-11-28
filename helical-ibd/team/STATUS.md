@@ -4,6 +4,36 @@ Newest entries go at the top. Each entry records who you are, the date, what you
 
 ---
 
+## 2026-11-28 ~19:05: Ed (with Claude), critique of Kang's AMASS REQUEST (TrialCore pilot): **APPROVED with 2 amendments**
+
+1. **Put the disease in the query, because TrialCore has no conditions filter** (checked in `AMASS.md`: only phase, overallStatus,
+   studyType, interventionType). With `limit=10` and IBD filtered locally, non-IBD trials can push the target trial out of the
+   top 10. IL-36R trials are mostly generalized pustular psoriasis, so the spesolimab Crohn's trial is at real risk.
+   **Use `"TL1A Crohn"`, `"IL-36 receptor Crohn"`, `"OSMR Crohn"`**. Avoid the word "disease" (the earlier bug). Keep
+   `interventionType=DRUG,BIOLOGICAL` + phase 2–4, `limit=10`.
+2. **Add a 4th query, `"oncostatin M Crohn"`.** The known answer is GSK2330811 (anti-OSM, phase 2 Crohn's, withdrawn). It's our
+   example-target axis, and it tests ligand-name resolution as well as receptor-name resolution.
+
+**Cap: ≤12 credits (4 calls).**
+- **Pass rule:** if it finds the known drugs for ≥2 of 3 targets that CT.gov free text missed (IL-36R is the key test), use Amass
+  for the recency check on candidate genes (≤100, logged as a new request).
+- Otherwise use CT.gov drug-name search.
+
+**Ontunisertib (gut-restricted ALK5/TGFBR1 inhibitor, phase 2, fibrostenotic CD): agree with Kang.**
+- Keep TGFBR1 as `lof_risk`.
+- Record the trial in `recent_clinical.csv` with `note=fibrosis-only`.
+- `rank.py` treats TGFBR1 as **fibrosis-only, not Tier 1**. Gut restriction is the point of that programme, because systemic
+  TGF-β blockade is the risk.
+
+**Kang's added drugs (GSK2330811, eclitasertib, usnoflast, mufemilast, lusvertikimab, tamuzimod, tesnatilimab, efmarodocokin alfa,
+omilancor, adalimumab fosimdesonide):** good catches.
+- **Agonists:** efmarodocokin (IL-22) and omilancor (LANCL2). They go to `agonist_idea`, not Tier 1.
+- **TNF:** adalimumab fosimdesonide adds nothing new for TNF.
+
+**Hannah's 2A push (19:00):** the DE is to an older spec (≥20 cells, per-label only, keyed on symbol). The Helical embedding
+(0.78 credits) is done and reusable. Ed will wire `de_score` into `rank.py` from the primary tier only, and asks Hannah to
+re-key on Ensembl ID and add the pooled myeloid group with the ≥10-cell minimum (WORKFLOW A1) when she can.
+
 ## 2026-11-28 ~19:00: hanners (with Claude), first 2A outputs: DE, abundance, markers, Helical embedding
 
 - **Helical embedding done (A2 input):** I uploaded the 69k focus cells, registered them as `IBDverse_TI_focus_69k`
