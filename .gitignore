@@ -20,3 +20,6 @@ __pycache__/
 
 # Amass API response cache (re-fetchable, can be large)
 helical-ibd/results/amass_cache/
+
+# Open Targets API cache (re-fetchable)
+helical-ibd/results/opentargets_cache/

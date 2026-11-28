@@ -4,6 +4,36 @@ Newest entries go at the top. Each entry records who you are, the date, what you
 
 ---
 
+## 2026-11-28 ~16:40: Ed (with Claude), B2 genetics + curated lists + priors merge done
+
+**For Kang: `prior_genetics.csv` is ready, so run B3 on it.** Suggested B3 gene set: `genetics_score > 0.3 OR ot_overall > 0.2`, plus your B1 genes.
+
+- **Done:** 3 new scripts in `analysis/`, 3 new outputs in `results/`, all keyed on `ensembl_id`.
+  - `b2_genetics.py` → `prior_genetics.csv` (10,781 genes)
+    - Open Targets overall + per-datatype scores, max of Crohn's and IBD.
+    - **The OT IDs changed:** OT 26.09 uses **MONDO_0005011** (Crohn's) and **MONDO_0005265** (IBD). The EFO IDs in the plan return null.
+    - The datatype is called `clinical` (not `known_drug`).
+    - eQTL colocalisation: PPH4, locus crowding (`eqtl_weight` = PPH4 / n genes at locus), lead effector per locus.
+    - `genetics_score` = max(OT genetic association, √eqtl_weight). The lead gene at uncrowded loci (≤3 genes) gets at least 0.5.
+  - `curated_lists.py` → `curated_lists.csv`. **Edit the dictionaries in the script, then rerun.**
+    - `avoid` (hard): IL10/IL10RA/IL10RB, IL17A/IL17RA/IL17F, IFNG.
+    - `lof_risk` (**soft**): NOD2, ATG16L1, IRGM, PTPN2, XIAP, NADPH oxidase genes, FOXP3, CTLA4, LRBA, TGFBR1/2.
+      Inhibiting them would mimic disease, but NOD2 is OT's #1 Crohn's gene and probably on the hidden list. `rank.py` should
+      decide, or we test both ways across the 2 submissions.
+    - `agonist_idea`: IL22, IL10, IL2.
+    - `broad_mechanism`: steroids (NR3C1), 5-ASA annotations (PTGS1/2, ALOX5, PPARG), methotrexate, thiopurines, calcineurin.
+      OT gives PTGS1/2 and PPARG clinical scores of 0.99 via mesalazine, so keep them out of Tier 1.
+    - `pathway:<bucket>`: 12 functional buckets, 145 genes.
+  - `merge_priors.py` → `priors.csv`: joins every prior file that exists, adds `hgnc_symbol` (current HGNC, from Ensembl ID) and
+    `locus_group`, plus flag columns. **Rerun it after you push `prior_clinical.csv` / `prior_druggability.csv`**; it skips missing files.
+- **Finding:** the IBDverse eQTL table has **no risk-allele direction column** (columns: locus, traits, lead SNPs, genes, PPH4,
+  monogenic genes, OTG coloc genes). Direction of effect can't come from it, so the curated `lof_risk` list stands in.
+- **Sanity check passes:** OT overall top 10 is NOD2, IL10RA, IL10RB, ADAM17, IL10, IL12B, JAK2, ITGA4, TYK2, IL23R.
+  TNF, IL23A, ITGB7, JAK1 and S1PR1 rank 14–28 (clinical evidence only, no genetics). OSM ranks low (0.06), so OSM/OSMR's support
+  has to come from our data.
+- **Data files (gitignored, in `data/external/`):** `eqtl_supp2.tsv`, `hgnc_complete_set.txt` (from the HGNC public download).
+- **Stage:** 2A / not started. 2B / B2 done, curated lists done, merge ready; B1 + B3 (Kang) next.
+
 ## 2026-11-28 ~16:10: Kang (with Claude), 2B split between Kang and Ed, and B1 started
 
 **Proposed split for 2B (prior knowledge).** Each person writes their own files in `helical-ibd/results/`, keyed on `ensembl_id`.

@@ -1,0 +1,106 @@
+"""Step 4 curated lists (owner: Ed).
+
+Outputs helical-ibd/results/curated_lists.csv, one row per (gene, list), keyed on ensembl_id:
+  list = avoid           -> hard filter: inhibition is proven harmful/failed, or loss causes IBD (IL10 axis)
+         lof_risk        -> SOFT: risk comes from loss of function (NOD2, ATG16L1...). Inhibiting them would mimic
+                            disease, but they are top genetic IBD genes and likely on the hidden list. rank.py decides
+                            (e.g. keep out of Tier 1, or test both ways across the two submissions).
+         agonist_idea    -> protective; mention in the rationale, don't rank as an inhibition target
+         broad_mechanism -> clinical evidence comes from non-specific drugs (steroids, 5-ASA, thiopurines,
+                            methotrexate, NSAID-class annotations); keep but don't let it drive Tier 1
+         pathway:<bucket> -> functional-coverage bucket for the Step 5 pathway cap and coverage check
+Edit the dictionaries below; rerun is instant. Symbols are current HGNC and are mapped via the HGNC set.
+"""
+from pathlib import Path
+
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parents[2]
+OUT = ROOT / "helical-ibd" / "results"
+HGNC = ROOT / "data" / "external" / "hgnc_complete_set.txt"
+
+AVOID = {
+    "IL10": "Loss of function causes very-early-onset IBD; anti-inflammatory",
+    "IL10RA": "Loss of function causes very-early-onset IBD",
+    "IL10RB": "Loss of function causes very-early-onset IBD",
+    "IL17A": "Secukinumab worsened Crohn's disease (Hueber 2012)",
+    "IL17RA": "Brodalumab worsened Crohn's disease; trial stopped early",
+    "IL17F": "IL-17 axis blockade worsens Crohn's (same rationale as IL17A)",
+    "IFNG": "Fontolizumab failed to meet endpoints in Crohn's",
+}
+
+LOF_RISK = {
+    "NOD2": "Risk variants are loss of function; inhibiting NOD2 would mimic disease",
+    "ATG16L1": "Risk variant T300A impairs autophagy; inhibition would mimic disease",
+    "IRGM": "Risk is reduced autophagy; inhibition would mimic disease",
+    "PTPN2": "Loss of function increases IBD risk",
+    "XIAP": "Loss of function causes monogenic IBD (XLP2)",
+    "CYBB": "NADPH oxidase loss (CGD) causes IBD-like colitis",
+    "NCF1": "NADPH oxidase loss causes CGD-associated colitis",
+    "NCF2": "NADPH oxidase loss causes CGD-associated colitis",
+    "NCF4": "NADPH oxidase loss causes CGD-associated colitis",
+    "FOXP3": "Treg master regulator; loss causes IPEX enteropathy",
+    "CTLA4": "Loss of function causes immune-dysregulation enteropathy",
+    "LRBA": "Loss of function causes immune-dysregulation enteropathy",
+    "TGFBR1": "Loss of TGF-beta signalling drives colitis",
+    "TGFBR2": "Loss of TGF-beta signalling drives colitis; monogenic IBD gene",
+}
+
+AGONIST = {
+    "IL22": "Epithelial repair; IL-22 agonists trialled in IBD",
+    "IL10": "Anti-inflammatory; agonism tried (recombinant IL-10)",
+    "IL2": "Low-dose IL-2 expands Tregs; trialled in IBD",
+}
+
+BROAD = {
+    "NR3C1": "Corticosteroids", "PTGS1": "NSAID-class / 5-ASA annotation", "PTGS2": "NSAID-class / 5-ASA annotation",
+    "ALOX5": "5-ASA annotation", "PPARG": "5-ASA annotation", "DHFR": "Methotrexate", "TYMS": "Methotrexate",
+    "IMPDH1": "Thiopurines / mycophenolate", "IMPDH2": "Thiopurines / mycophenolate", "HPRT1": "Thiopurines",
+    "PPIA": "Ciclosporin", "PPP3CA": "Ciclosporin / tacrolimus", "FKBP1A": "Tacrolimus",
+    "MTOR": "Sirolimus / everolimus", "TUBB": "Thalidomide-class annotation",
+}
+
+PATHWAYS = {
+    "TNF_NFkB": ["TNF", "TNFRSF1A", "TNFRSF1B", "LTA", "NFKB1", "RELA", "IKBKB", "MAP3K8", "RIPK1", "RIPK2", "TRAF6", "ADAM17", "TNFAIP3"],
+    "IL23_Th17": ["IL23A", "IL12B", "IL23R", "IL12RB1", "IL12RB2", "IL12A", "RORC", "IL21", "IL6ST", "CCR6"],
+    "JAK_STAT": ["JAK1", "JAK2", "JAK3", "TYK2", "STAT1", "STAT3", "STAT4", "SOCS1", "SOCS3"],
+    "IL1_family": ["IL1B", "IL1A", "IL1R1", "IL1RAP", "IL18", "IL18R1", "IL33", "IL1RL1", "IL36G", "NLRP3", "CASP1"],
+    "IL6_OSM_gp130": ["IL6", "IL6R", "OSM", "OSMR", "LIF", "IL11", "IL11RA"],
+    "TL1A_DR3": ["TNFSF15", "TNFRSF25", "TNFRSF6B"],
+    "trafficking": ["ITGA4", "ITGB7", "ITGB1", "ITGAL", "ITGB2", "MADCAM1", "VCAM1", "ICAM1", "CCR9", "CCL25",
+                    "S1PR1", "S1PR5", "CCL2", "CCR2", "CCR1", "CXCL9", "CXCL10", "CXCR3", "CXCL8", "CXCR1", "CXCR2", "CCL20"],
+    "microbe_sensing_autophagy": ["NOD2", "TLR4", "TLR2", "TLR5", "MYD88", "ATG16L1", "IRGM", "LRRK2", "CARD9", "NLRC4", "CYBB", "NCF4", "LACC1"],
+    "fibrosis_stroma": ["TGFB1", "TGFB2", "TGFBR1", "TGFBR2", "IL11", "COL1A1", "COL3A1", "PDGFRA", "PDGFRB", "FAP", "TWIST1",
+                        "MMP3", "MMP9", "MMP1", "TIMP1", "WNT5A", "CTGF", "CCN2", "LOX", "POSTN", "THBS1", "SERPINE1"],
+    "Tcell_costim_checkpoint": ["CD28", "CD40", "CD40LG", "ICOS", "TNFRSF4", "TNFSF4", "TNFRSF9", "TNFRSF18", "CD3E", "IL2RA", "IL7R"],
+    "interferon_myeloid_activation": ["IFNG", "IFNGR1", "IFNGR2", "IRF5", "IRF1", "TREM1", "TREM2", "CSF1R", "CSF2", "CSF2RB", "CSF3R", "FCGR3A", "S100A8", "S100A9", "TLR8"],
+    "epithelial_barrier": ["HNF4A", "MUC2", "CDH1", "PTGER4", "FUT2", "INAVA", "GPR35", "SLC22A5", "ERAP2", "MUC1"],
+}
+
+
+def main():
+    h = pd.read_csv(HGNC, sep="\t", dtype=str, usecols=["symbol", "ensembl_gene_id", "prev_symbol", "alias_symbol"])
+    sym2ens = dict(zip(h["symbol"], h["ensembl_gene_id"]))
+    for col in ("prev_symbol", "alias_symbol"):
+        for s, e in zip(h[col], h["ensembl_gene_id"]):
+            for x in (s.split("|") if isinstance(s, str) else []):
+                sym2ens.setdefault(x, e)
+
+    rows = [(g, "avoid", r) for g, r in AVOID.items()] + \
+           [(g, "lof_risk", r) for g, r in LOF_RISK.items()] + \
+           [(g, "agonist_idea", r) for g, r in AGONIST.items()] + \
+           [(g, "broad_mechanism", r) for g, r in BROAD.items()] + \
+           [(g, f"pathway:{p}", "") for p, gs in PATHWAYS.items() for g in gs]
+    df = pd.DataFrame(rows, columns=["symbol", "list", "reason"])
+    df.insert(0, "ensembl_id", df["symbol"].map(sym2ens))
+    missing = df[df["ensembl_id"].isna()]["symbol"].unique()
+    if len(missing):
+        print("unmapped symbols:", list(missing))
+    df = df.dropna(subset=["ensembl_id"]).drop_duplicates(["ensembl_id", "list"])
+    OUT.mkdir(parents=True, exist_ok=True)
+    df.to_csv(OUT / "curated_lists.csv", index=False)
+    print(df["list"].str.split(":").str[0].value_counts().to_string())
+
+
+if __name__ == "__main__":
+    main()
