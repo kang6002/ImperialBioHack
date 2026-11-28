@@ -73,8 +73,9 @@ def marker_score(s2e):
     exp = a.log2_ratio_mean_inflamed_vs_healthy.clip(lower=0)
     exp = exp / exp.max()
     m = m[m.label.isin(exp[exp > 0].index)].copy()
-    spec = (m.pct_in_label - m.pct_in_other_focus).clip(0, 1)
-    m["marker_score"] = spec * m.label.map(exp)
+    # effect size x relative detection specificity (absolute pct difference under-scores low-UMI neutrophil genes like OSM)
+    rel = ((m.pct_in_label - m.pct_in_other_focus) / m.pct_in_label.clip(lower=0.1)).clip(0, 1)
+    m["marker_score"] = np.clip(m.log2FC / 3, 0, 1) * rel * m.label.map(exp)
     m["ensembl_id"] = m.gene.map(s2e)
     m = m.dropna(subset=["ensembl_id"]).sort_values("marker_score", ascending=False).drop_duplicates("ensembl_id")
     return m.set_index("ensembl_id")[["marker_score", "label"]].rename(columns={"label": "marker_label"})
@@ -95,6 +96,8 @@ def rnorm(x):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--lof", choices=["penalise", "exclude"], default="penalise")
+    ap.add_argument("--lof-penalty", type=float, default=0.85,
+                    help="score multiplier for loss-of-function-risk genes (judge: hidden list has known + novel targets)")
     ap.add_argument("--n1", type=int, default=35, help="max Tier 1 genes")
     ap.add_argument("--n12", type=int, default=75, help="max Tier 1 + Tier 2 genes in the top 100")
     ap.add_argument("--cap", type=int, default=10, help="max genes per pathway bucket (Tiers 2-3)")
@@ -109,7 +112,7 @@ def main():
         p[col] = s.reindex(p.index) if s is not None else np.nan
     num = ["genetics_score", "ot_overall", "ot_clinical", "de_score", "marker_score", "ko_score", "axis_score"]
     p[num] = p[num].fillna(0.0)
-    for f in ("avoid", "lof_risk", "clinical_failure", "agonist_idea", "broad_mechanism"):
+    for f in ("avoid", "lof_risk", "clinical_failure", "agonist_idea", "broad_mechanism", "implausible", "not_tier1"):
         p[f] = p[f].fillna(False).astype(bool)
 
     # clinical stage: OT U recent (prior_clinical) with OT-only fallback
@@ -132,16 +135,17 @@ def main():
     # core respiration / housekeeping metabolism: rises with immune activation, "druggable" only via unrelated drugs
     # (metformin, antifolates), not credible IBD targets
     core = p.hgnc_symbol.fillna("").str.match(
-        r"^(NDUF|ATP5|COX\d|UQCR|SDH[ABCD]|MRP[LS]|RPL|RPS|EIF\d|PSM[ABCD]|GART|ALAS|IDH[123]|GPD[12]|PGK|ENO\d|LDH[AB]|TPI1|GAPDH)")
+        r"^(NDUF|ATP5|COX\d|UQCR|SDH[ABCD]|MRP[LS]|RPL|RPS|EIF\d|PSM[ABCD]|GART|ALAS|IDH[123]|GPD[12]|PGK|ENO\d|LDH[AB]|TPI1|GAPDH|POL[ADE]\d|PRIM\d|RRM\d|TYMS|DHFR)")
     p["core_metabolism"] = core
     protein = p.locus_group.eq("protein-coding gene") & p.hgnc_symbol.notna()
     base_ok = protein & ~p.avoid & ~agon_only & ~p.agonist_idea & ~core & (ess < 0.9)  # agonist ideas go in the rationale, not the list
+    base_ok &= ~(p.implausible & (p.data_support < 0.5))  # Ed decision: demote unless our data supports them
     if a.lof == "exclude":
         base_ok &= ~p.lof_risk
 
     pen = pd.Series(1.0, index=p.index)
     pen *= np.where(ess >= 0.5, 0.5, 1.0)
-    pen *= np.where(p.lof_risk, 0.6, 1.0)
+    pen *= np.where(p.lof_risk, a.lof_penalty, 1.0)
     pen *= np.where(p.clinical_failure, 0.6, 1.0)
     pen *= np.where(p.broad_mechanism, 0.6, 1.0)
     pen *= np.where(p.drug_has_safety_liabilities.fillna(False).astype(bool), 0.9, 1.0)
@@ -150,9 +154,10 @@ def main():
     corroborated = (p.ot_clinical > 0) | (nspec >= 2) | recent
     # phase 3+ is enough; phase 2/3 also needs IBD biology (genetics, our data, or a CT.gov-verified recent programme)
     bio = (p.genetics_score >= 0.3) | (p.data_support >= 0.3) | recent
-    t1 = base_ok & ((p.stage >= 3) | ((p.stage >= 2.5) & bio)) & corroborated & ~p.clinical_failure & ~p.broad_mechanism & ~p.lof_risk
+    t1 = base_ok & ((p.stage >= 3) | ((p.stage >= 2.5) & bio)) & corroborated & ~p.clinical_failure & ~p.broad_mechanism & ~p.lof_risk & ~p.not_tier1
     t2 = base_ok & ~t1 & ((p.genetics_score >= 0.5) | (p.stage >= 2)) & (p.drug_score >= 0.3)
-    t3 = base_ok & ~t1 & ~t2 & (p.data_support >= 0.3) & (p.drug_score >= 0.3)
+    # Tier 3 needs clinical-grade tractability (Kang review: predictive-only genes were filling Tier 3)
+    t3 = base_ok & ~t1 & ~t2 & (p.data_support >= 0.3) & (p.drug_score >= 0.8)
 
     g, ot, ds, dr, st = rnorm(p.genetics_score), p.ot_overall, p.data_support, p.drug_score, p.stage / 4
     p["score_t1"] = 0.40 * st + 0.20 * g + 0.20 * ds + 0.20 * ot

@@ -65,6 +65,14 @@ CLINICAL_FAILURE = {
     "CD3E": "Visilizumab failed in UC with safety issues",
 }
 
+# Ed's decision (Sat ~20:35): genetics + an approved drug for an unrelated disease, implausible as IBD drugs.
+# Demoted out of the list unless our own data supports them (data_support >= 0.5).
+IMPLAUSIBLE = {g: "Heart channel / cancer enzyme / neuronal gene; IBD signal is genetic only (Ed decision, submission 1)"
+               for g in ["DNMT3A", "KCNH8", "CACNA1C", "MYL2", "ESR1", "NRXN1", "GABRA2"]}
+
+# Ed's decision: Tier-1 status rests on a drug whose real target is another gene -> rank in Tier 2.
+NOT_TIER1 = {"ITGB1": "Natalizumab's real target is alpha4 (ITGA4)", "ELANE": "Sivelestat is a sepsis/ARDS drug; IBD trial unverified"}
+
 AGONIST = {
     "CSF2RA": "Sargramostim (GM-CSF agonist) trialled in Crohn's; missed primary endpoint",
     "CSF2RB": "Sargramostim (GM-CSF agonist) trialled in Crohn's; missed primary endpoint",
@@ -117,6 +125,8 @@ def main():
 
     rows = [(g, "avoid", r) for g, r in AVOID.items()] + \
            [(g, "lof_risk", r) for g, r in LOF_RISK.items()] + \
+           [(g, "implausible", r) for g, r in IMPLAUSIBLE.items()] + \
+           [(g, "not_tier1", r) for g, r in NOT_TIER1.items()] + \
            [(g, "clinical_failure", r) for g, r in CLINICAL_FAILURE.items()] + \
            [(g, "agonist_idea", r) for g, r in AGONIST.items()] + \
            [(g, "broad_mechanism", r) for g, r in BROAD.items()] + \

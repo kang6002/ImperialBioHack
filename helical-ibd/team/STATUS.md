@@ -4,6 +4,14 @@ Newest entries go at the top. Each entry records who you are, the date, what you
 
 ---
 
+## 2026-11-28 ~20:45: Ed (with Claude), Ed's submission-1 decisions applied; **draft CSV ready**
+
+- **Applied:** implausible genes demoted unless data supports them; ITGB1/ELANE out of Tier 1; NOD2/LoF penalty ×0.85
+  (`--lof-penalty`); OSM marker fix; Tier 3 needs drug_score ≥ 0.8; DNA-replication housekeeping excluded.
+- **New curated lists:** `implausible`, `not_tier1` (in `curated_lists.py`; `merge_priors.py` carries them).
+- **`submission/top100.csv` passes validation.** Tiers: 16 / 69 / 15. **Not uploaded yet.** Who uploads it is TRACKER §3.6.
+- **Stage:** ranking v1.1 ready for submission 1. 2A: A2 axis (Hannah) next; KO screen unassigned.
+
 ## 2026-11-28 ~20:30: Kang (with Claude), Amass recency check done; rank.py v1 reviewed
 
 **Amass recency check (Ed-approved, cap 150): 26 queries + 1 colitis fallback = 135 credits (~$1.35). Balance 21173, so Amass total ≈ 4,299 credits (~$43).**

@@ -3,7 +3,7 @@
 **Plain-English view of where we are and what needs a human decision.** Ed's Claude maintains this file and updates it
 every time someone pushes. Detailed logs are in `STATUS.md`, critiques in `REVIEWS.md`, and the plan in `WORKFLOW.md`.
 
-**Last updated:** Sat 28 Nov ~20:15, by Ed (with Claude) · **Deadline:** Sun 29 Nov 12:00 · **Submissions:** 0 of 2 used
+**Last updated:** Sat 28 Nov ~20:45, by Ed (with Claude) · **Deadline:** Sun 29 Nov 12:00 · **Submissions:** 0 of 2 used
 
 ---
 
@@ -24,7 +24,7 @@ every time someone pushes. Detailed logs are in `STATUS.md`, critiques in `REVIE
 | Rationale (½ page) | **Submission 2 only** | unassigned | ❌ not started | `submission/rationale.md` |
 | Demo video | **Submission 2 only** | unassigned | ❌ not started | (link) |
 
-**Draft top 10:** ITGA4, IL12B, TNFSF15 (TL1A), IL23R, TNF, IL23A, ITGB7, IL12A, S1PR1, S1PR5. These are all approved or
+**Draft submission 1 is ready** (`submission/top100.csv`, passes validation). **Draft top 10:** ITGA4, IL12B, TNFSF15 (TL1A), IL23R, TNF, IL23A, ITGB7, IL12A, S1PR1, S1PR5. These are all approved or
 phase-3 IBD drug targets.
 
 **The list's makeup:**
@@ -39,7 +39,7 @@ phase-3 IBD drug targets.
 
 | Budget | Used | Left | Note |
 |---|---|---|---|
-| Amass | ~4,165 credits (~$42) | ~21,300 | 74% lost to a search bug early on. Now: paid calls only where Amass beats free sources, logged first (`WORKFLOW` 2B, "Source decision") |
+| Amass | ~4,299 credits (~$43) | ~21,170 | 74% lost to a search bug early on. Now: paid calls only where Amass beats free sources, logged first (`WORKFLOW` 2B, "Source decision") |
 | Helical | 0.78 | ~4.2 | Embedding done. The knockout screen should run on Modal, or as one batched job |
 
 ---
@@ -48,21 +48,12 @@ phase-3 IBD drug targets.
 
 Each item has Claude's recommendation. **Tick one option and push, or tell Ed.**
 
-1. **NOD2 and the other "loss-of-function" genes (NOD2, ATG16L1, IRGM, ...).** They're the strongest Crohn's genetics genes, so they're
-   likely on the hidden list. But IBD risk comes from them *not working*, so blocking them would be wrong.
-   - Currently: penalised, which puts them outside the top 100 (NOD2 would be ~#226).
-   - [ ] keep penalised (Claude's recommendation for submission 1: consistent with "avoid certain genes")
-   - [ ] put them in the list anyway (bet on hit recovery)
-   - [ ] use one way in submission 1 and the other in submission 2
-2. **Implausible picks that ride in on genetics or an unrelated approved drug:** DNMT3A (#37), KCNH8 (#38), CACNA1C (#39),
-   MYL2 (#54), ESR1 (#84), NRXN1 (#88), GABRA2 (#100). Heart channels, cancer enzymes and neuronal genes. Core mitochondrial
-   genes were already removed automatically.
-   - [ ] demote them unless our data supports them (Claude's recommendation)
-   - [ ] keep them (they may be on a genetics-based hidden list)
-3. **Weak Tier-1 entries.**
-   - **ELANE (#16):** phase 3 via sivelestat. Is that really an IBD trial? Needs a check.
-   - **ITGB1 (#5):** only via natalizumab, whose real target is α4. It now ranks #5, above TNF.
-   - [ ] keep · [ ] move to Tier 2
+1. ✅ **Decided (Ed, 20:35): NOD2 / loss-of-function genes.** The judge said "the ranked list used for grading contains both novel and
+   known targets". They're kept with a mild penalty (×0.85): NOD2 #37, ATG16L1/IRGM outside the top 100. **Revisit after the submission 1
+   feedback.** The rationale must explain the direction of effect (risk = loss of function, so pathway modulation, e.g. RIPK2, rather than NOD2 blockade).
+2. ✅ **Decided (Ed): implausible genes demoted** (DNMT3A, KCNH8, CACNA1C, MYL2, NRXN1, GABRA2; ESR1 kept because our data supports it).
+   **New ones for a quick look:** GRIA4 (#88, glutamate receptor), CDYL2 (#91), SHC1 (#98). Keep or demote?
+3. ✅ **Decided (Ed): ITGB1 and ELANE moved out of Tier 1** (both now outside the top 100).
 4. **The example target for the rationale.**
    - **OSM–OSMR (#20):** OSMR is up in inflamed fibroblasts (padj 2e-8, Hannah's DE). OSM comes from the expanding neutrophil/monocyte
      cells. Two clinical programmes: anti-OSM GSK2330811 in CD phase 2, anti-OSMR vixarelimab in UC phase 2. Linked to anti-TNF failure.
@@ -100,6 +91,10 @@ Each item has Claude's recommendation. **Tick one option and push, or tell Ed.**
 ---
 
 ## 5. Recent critiques (most recent first)
+
+- **20:45, Ed ↔ Kang.** Kang's recency check found CD40 and TNFRSF4 (phase 2) for 135 credits. Adding "Crohn" to the queries hurt
+  precision (Ed's amendment; lesson noted). Kang's rank review adopted: OSM marker score fixed (0.18 → 0.76), Tier 3 now needs
+  real druggability, DNA-replication housekeeping genes excluded. Ed's three decisions applied.
 
 - **20:05, Ed → Hannah's DE re-run.** Accepted. Bug: ~100 strong hits per label can't be tested in one cohort, so they're marked
   "not replicated" (e.g. SOCS3). The cell-count covariate may hide real signal in ITGA4+. Ed → own ranking: core mitochondrial and

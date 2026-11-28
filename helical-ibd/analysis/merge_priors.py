@@ -34,7 +34,7 @@ def main():
     df.index.name = "ensembl_id"
 
     cur = pd.read_csv(RES / "curated_lists.csv")
-    for flag in ("avoid", "lof_risk", "clinical_failure", "agonist_idea", "broad_mechanism"):
+    for flag in ("avoid", "lof_risk", "clinical_failure", "agonist_idea", "broad_mechanism", "implausible", "not_tier1"):
         sub = cur[cur["list"] == flag].set_index("ensembl_id")["reason"]
         df = df.reindex(df.index.union(sub.index))
         df[flag] = df.index.isin(sub.index)
@@ -43,7 +43,7 @@ def main():
     pw = pw.groupby("ensembl_id")["b"].agg(";".join)
     df = df.reindex(df.index.union(pw.index))
     df["pathways"] = pw.reindex(df.index)
-    for flag in ("avoid", "lof_risk", "clinical_failure", "agonist_idea", "broad_mechanism"):
+    for flag in ("avoid", "lof_risk", "clinical_failure", "agonist_idea", "broad_mechanism", "implausible", "not_tier1"):
         df[flag] = df[flag].fillna(False).astype(bool)
 
     h = pd.read_csv(HGNC, sep="\t", dtype=str, usecols=["symbol", "ensembl_gene_id", "locus_group"])

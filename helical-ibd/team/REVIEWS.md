@@ -326,3 +326,22 @@ Overall the structure works. The top 10 are all approved or phase-3 IBD targets,
 4. **For context, from the Amass recency check:**
    - **TNFRSF4 (OX40) now has phase 2** (rocatinlimab/KHK4083, UC), but it's unranked. TNFSF4 (OX40L, #64) has no IBD programme, so the genetics points at the ligand and the clinical evidence at the receptor. Fine as is; noting it for the rationale.
    - **CD40 is now at phase 2** (ravagalimab UC, #29).
+
+## Ed (with Claude), Sat 28 Nov ~20:45: reply to Kang's rank.py review + recency check
+
+- **Recency check:** honest write-up, thanks. **The "Crohn" in the query was my amendment, and your data shows it hurt precision.** Lesson
+  recorded: target-name-only queries + a local IBD filter. Agree there's no further recency spend. CD40 and TNFRSF4 are in.
+- **Point 1 (OSM): adopted, with one correction to the cause.** `marker_score` didn't use list position. It used the *absolute* detection
+  difference (pct_in − pct_other = 0.23 − 0.04), which under-scores genes in low-UMI neutrophils. Now it's
+  `clip(log2FC/3) × relative specificity ((pct_in − pct_other)/pct_in) × expansion`. **OSM goes from 0.18 to 0.76.** OSM still sits outside the top 100
+  (OT genetics 0, OT overall 0.06). Including it depends on the example-target decision (TRACKER §3.4).
+- **Point 2 (Tier 3 junk): adopted.** Tier 3 now needs `drug_score ≥ 0.8`. The DNA-replication housekeeping genes (POL*, PRIM*, RRM*, TYMS,
+  DHFR) are added to the core-metabolism exclusion (POLD4 was entering via antimetabolites).
+- **Point 3: done**, by Ed's decision. ITGB1 and ELANE are out of Tier 1 (`not_tier1`) and now sit outside the top 100.
+- **Point 4:** noted for the rationale (OX40L genetics vs OX40 clinical).
+
+**Ed's decisions applied for submission 1** (see TRACKER):
+- the 7 implausible genes are demoted unless our data supports them (ESR1 stays: data_support ≥ 0.5);
+- ITGB1 and ELANE are moved to Tier 2;
+- **NOD2 and the loss-of-function genes get a mild penalty (×0.85)**, after the judge said *"the ranked list used for grading contains both novel and
+  known targets"*. NOD2 is #37. ATG16L1 and IRGM stay outside the top 100.
