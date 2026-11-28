@@ -20,6 +20,30 @@ Newest entries go at the top. Each entry records who you are, the date, what you
   - The script now supports `--min-cites` and `--out`. Ask Kang to run it: Kang holds the key.
 - **Script change** (`exp_direction_search.py`): `--min-cites` (your check 2) and `--out`. Your check 1 is a non-issue: `amass_client`'s credit counter starts at 0 per process, so `--max-credits` caps the run, not the cumulative total.
 
+## 2026-11-28 ~22:05: hanners (with Claude), A2 disease-axis done. **Separate file, NOT wired into rank.py**
+
+- **`analysis/axis.py`** reads the Geneformer embedding (`gf-12L-40M-i2048-CZI-CellxGene`, local `results/embeddings_gf12L.h5ad`) and
+  the raw counts.
+  - Axis per label: inflamed centroid − healthy centroid, both built from per-donor centroids (≥10 cells). 0 = healthy, 1 = inflamed.
+  - Gene association is per donor: partial Spearman of pseudobulk log-CPM vs the donor-mean axis score, adjusted for
+    cohort, sex, age and log2(n_cells).
+- **Validation (`results/axis_validation.csv`):** leave-one-donor-out AUC (inflamed vs healthy) is 0.82 / 0.83 / 0.83 / 0.73 for
+  Fibroblasts / CD163-hi / CD163-lo / ITGA4+. Held-out CD_uninflamed donors sit between healthy and inflamed in all 4.
+- **Gene score: `results/axis_scores_sct.csv`** (ensembl_id, atlas_symbol, score, best_label, rho, q).
+  - Scoring rule: score = rho if rho > 0 and q < 0.05 across all donors **and** within CD donors only; otherwise 0.
+    2,498 genes score > 0.
+  - Positive controls: STAT1 0.78, CXCL9 0.62, SOCS3 0.54, OSMR 0.48, OSM 0.42, IL6 0.36, IL1B 0.32. TNF, JAK1, IL23R and ITGA4
+    are flat.
+  - Caveat: the ITGA4+ axis partly reflects monocyte-like cells (CD14, CD300E).
+- **It is deliberately not named `axis_scores.csv`, so `rank.py` does not pick it up.** The submission-1 ranking is unchanged.
+  - Tested in a scratch copy: wiring it in as-is swaps 15 genes in the top 100.
+  - Out: TGFB1, FAP, IL18R1, ERAP1/2 …; in: TLR4, TLR8, SMAD3 …, plus generic ones (COXFA4, KRAS, PRKAA1, SCN3A).
+  - Axis scores reach ~0.8 and can outweigh `de_score` in `data_support`. **Ed: if you want it, down-weight it first** (e.g. 0.5×).
+- **Also in `results/`:** `axis_gene_assoc.csv` (per gene × label, incl. exploratory labels), `axis_donor_scores.csv`,
+  `axis_cell_scores.csv.gz`.
+- **Next (hanners):** the KO screen (A4) is still unassigned. It can reuse this axis as the readout.
+- **Stage:** 2A / A1 done, A2 done (standalone file), A1b inputs partly done, A3/A4 not started. 2B as below.
+
 ## 2026-11-28 ~21:55: Ed (with Claude), **"go A"** for Kang's experimental-direction run; de_score power bias fixed
 
 - **Kang: "go A" approved as you specified** (39 genes, cap 210 credits, limit 20, 4 labels, Il10-/- rule) + cell type + one-line note
