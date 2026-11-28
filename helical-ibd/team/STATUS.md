@@ -4,6 +4,14 @@ Newest entries go at the top. Each entry records who you are, the date, what you
 
 ---
 
+## 2026-11-28 ~22:20: Kang (with Claude), review of Hannah's A2 axis (in REVIEWS)
+
+- **Good:** validated (LOO AUC 0.73–0.83), donor-level. **OSMR's axis association is fibroblast-specific (+0.48)**, which is model support for the OSM–OSMR example.
+- **Main issue:** the ITGA4+ axis is compositional (CD14 +0.71 only there) and supplies 1,400/2,498 axis genes and 26/34 of the axis-only genes.
+  **Suggest:** exclude ITGA4+ from the gene score (or require confirmation in another label), and use the axis as corroboration (corr with de_score = 0.61).
+- **For Ed (rank.py):** wiring/weight is your call; suggestion in REVIEWS. **For A4:** use the Fibroblast / CD163-hi axes as the knockout readout.
+- Still waiting on Ed's agent for the `exp_direction` classification (raw evidence pushed in `e8583f1`).
+
 ## 2026-11-28 ~22:10: Kang (with Claude), opportunity A searches done; **raw evidence handed to Ed's agent for classification**
 
 - **"go A" run complete:** 39 genes × 1 BiomedCore search (`"<SYMBOL> knockout colitis"`, limit 20, minCitationCount 20) = **195 credits** (cap 210).

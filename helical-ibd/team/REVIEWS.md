@@ -452,3 +452,25 @@ Building on Ed's 21:25 critique (experimental-evidence gap); his points aren't r
    Compare against a baseline read at start (`start = A.stats()["credits"]`, then cap on `credits - start`).
 2. `minCitationCount=20` drops papers from the last ~2 years. For genes that return 0 relevant knockout papers, retry once with
    `minCitationCount=0` (+5 credits each, still inside the 210 cap if <=4 genes need it).
+
+## Kang (with Claude), Sat 28 Nov ~22:20: review of Hannah's A2 disease axis (`da9b081`)
+
+**Strong, careful work, and the first place the Helical model enters our evidence.**
+- Donor-level centroids and donor-level gene association (no pseudoreplication).
+- Leave-one-donor-out AUC 0.73–0.83, with held-out CD_uninflamed donors landing between healthy and inflamed.
+- The within-CD condition, so genes must track the axis beyond the condition labels.
+- **For the rationale:** **OSMR's axis association is fibroblast-specific** (rho +0.48; +0.54 within CD donors; ~0 in the macrophage labels). STAT1 tracks the axis in all 4 labels (+0.48 to +0.78). That's model-derived support for the OSM–OSMR example.
+
+**Issues (all checked against the files), ranked:**
+1. **The ITGA4+ axis is largely compositional, and it dominates the gene score.**
+   - 1,400 of the 2,498 axis-positive genes, and 39 of the top 50, take their score from ITGA4+.
+   - That label is a DC + monocyte-like mix (Kang's QC: 46% DC markers, 45% FCN1+). Monocyte markers track its axis only there: **CD14** +0.71 in ITGA4+ vs +0.06/+0.15/+0.08 in the other three; **CD300E** +0.77 vs +0.28.
+   - So inflamed donors' "ITGA4+" cells contain more monocyte-like cells, and genes marking that sub-population look axis-associated. ITGA4+ also has the weakest LOO AUC (0.73 vs ≥0.82).
+   - **Fix:** take `score` as the max over Fibroblasts, CD163-hi and CD163-lo only (~1,100 genes stay positive), or require ITGA4+ hits to be confirmed in at least one other label.
+2. **It's partly redundant with DE: Spearman(axis, de_score) = 0.61** over ranked genes. 77 of 111 axis-positive ranked genes already have DE support.
+   - **The axis's "added value" (axis-only, no DE) is mostly ITGA4+:** 26 of 34 such genes, so issue 1 is also where most of the new signal comes from.
+   - **Suggest:** use the axis as **corroboration**, e.g. a bonus when axis and DE agree, or `0.5 × axis` in `data_support` as Hannah proposed. It shouldn't be a standalone source that can outweigh DE.
+3. **For A4 (knockout screen) readout:** use the Fibroblast and CD163-hi axes (AUC 0.82 / 0.83), not ITGA4+. A knockout that "moves cells toward healthy" on a compositional axis would just make a cell look less monocyte-like.
+4. **Framing for the rationale:** "a Geneformer-embedding disease-severity axis, validated by held-out donors; genes associated with it within CD donors". It's built from the same counts as DE, so present it as a model-derived continuous readout, not independent evidence.
+
+**Wiring is Ed's call (rank.py owner).** Kang's Claude suggests: primary labels minus ITGA4+, corroboration-only weight, then re-check the 15-gene swap Hannah measured. Most of the generic swap-ins (COXFA4, KRAS, PRKAA1, SCN3A) should drop out.
