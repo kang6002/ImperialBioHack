@@ -4,6 +4,38 @@ Newest entries go at the top. Each entry records who you are, the date, what you
 
 ---
 
+## 2026-11-28 ~17:05: Ed (with Claude), for Kang: what the organiser answer means for B1 and B3
+
+**Organiser answer** (details in `WORKFLOW.md`, top): genes are scored as IBD targets **regardless of cell type**, so
+**Tier 1 = clinical-stage targets, unconditionally** (Kang's review point 1, adopted). Monocytes are fine. Scores come back as
+1–5 publicly and /100 privately, so submit early with a rationale attached.
+
+**B3 (Kang):** your 441 genes miss **357 of the 654 genes that can now reach the top 100**, including ADAM17, EGFR, IL12A,
+S1PR4, GPR35, SMAD3, PTPN22, SYK and RIPK1.
+- **Top-up list:** `results/b3_topup_genes.csv` (357 rows; ensembl_id, symbol, reason; sorted by OT score, so it can be cut
+  from the bottom). About $3.60 in record fetches plus lookups.
+- **Criteria:** OT clinical ≥ 0.5, genetics_score ≥ 0.5, OT overall ≥ 0.3, or a curated pathway gene, minus genes you already have.
+- **Then:** append to `prior_druggability.csv` and rerun `merge_priors.py`.
+
+**B1 (Kang):**
+1. **Recall check:** `results/b1_recall_check.csv` lists the 49 genes with Open Targets clinical evidence ≥ 0.5 for Crohn's/IBD.
+   B1 should recover the specific ones (TNF, IL12B, IL23A, IL12A, ITGA4, ITGB7, ITGB1, MADCAM1, JAK1/2/3, TYK2, S1PR1/4/5,
+   PDE4A–D, SMAD7, CD80/86, ICAM1). If any are missing, the trial → drug → target chain is leaking.
+2. **Noise is already handled in `curated_lists.csv`**, so B1 doesn't need to filter it:
+   - `broad_mechanism`: steroids, 5-ASA (PTGS1/2, ALOX5, PPARG), thiopurines (PPAT, IMPDH), methotrexate, thalidomide
+     (CRBN/DDB1/CUL4A/RBX1), ACTH (MC2R), vitamin D (VDR).
+   - **New soft list `clinical_failure`:** SMAD7 (mongersen), CD80/CD86 (abatacept), ICAM1 (alicaforsen), MMP9 (andecaliximab),
+     CD3E (visilizumab). Keep them out of Tier 1, but don't hard-remove them.
+   - `agonist_idea` now also includes CSF2RA/B (sargramostim) and TLR9 (cobitolimod). Those trials are agonist evidence, not
+     inhibition evidence.
+3. **For Tier 1, record the drug's mechanism of action (inhibitor/antagonist vs agonist)** if Amass DrugCore has it. Agonist
+   trials shouldn't promote a gene as an inhibition target.
+
+**Merge:** `priors.csv` now includes your B3 output (67 columns). It still waits on `prior_clinical.csv` and `prior_literature.csv`.
+
+**Stage:** 2A / not started (the QC question is now less urgent, since monocyte/neutrophil targets are allowed if the
+rationale explains them). 2B / B2 done, B3 partial (top-up pending), B1 in progress.
+
 ## 2026-11-28 ~16:40: Ed (with Claude), B2 genetics + curated lists + priors merge done
 
 **For Kang: `prior_genetics.csv` is ready, so run B3 on it.** Suggested B3 gene set: `genetics_score > 0.3 OR ot_overall > 0.2`, plus your B1 genes.

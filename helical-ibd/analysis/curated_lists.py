@@ -1,7 +1,8 @@
 """Step 4 curated lists (owner: Ed).
 
 Outputs helical-ibd/results/curated_lists.csv, one row per (gene, list), keyed on ensembl_id:
-  list = avoid           -> hard filter: inhibition is proven harmful/failed, or loss causes IBD (IL10 axis)
+  list = clinical_failure -> SOFT: drug against it failed in IBD; keep out of Tier 1
+         avoid           -> hard filter: inhibition is proven harmful/failed, or loss causes IBD (IL10 axis)
          lof_risk        -> SOFT: risk comes from loss of function (NOD2, ATG16L1...). Inhibiting them would mimic
                             disease, but they are top genetic IBD genes and likely on the hidden list. rank.py decides
                             (e.g. keep out of Tier 1, or test both ways across the two submissions).
@@ -46,7 +47,20 @@ LOF_RISK = {
     "TGFBR2": "Loss of TGF-beta signalling drives colitis; monogenic IBD gene",
 }
 
+# Soft: target was tested in IBD and the drug failed for efficacy. Keep out of Tier 1; don't hard-remove
+# (the hidden list may still count them as "clinical evidence").
+CLINICAL_FAILURE = {
+    "SMAD7": "Mongersen (SMAD7 antisense) phase 3 in Crohn's stopped for futility",
+    "CD80": "Abatacept failed in Crohn's and UC (phase 3)", "CD86": "Abatacept failed in Crohn's and UC (phase 3)",
+    "ICAM1": "Alicaforsen failed in Crohn's (phase 3)",
+    "MMP9": "Andecaliximab failed in UC; no Crohn's efficacy",
+    "CD3E": "Visilizumab failed in UC with safety issues",
+}
+
 AGONIST = {
+    "CSF2RA": "Sargramostim (GM-CSF agonist) trialled in Crohn's; missed primary endpoint",
+    "CSF2RB": "Sargramostim (GM-CSF agonist) trialled in Crohn's; missed primary endpoint",
+    "TLR9": "Cobitolimod is a TLR9 agonist (UC)",
     "IL22": "Epithelial repair; IL-22 agonists trialled in IBD",
     "IL10": "Anti-inflammatory; agonism tried (recombinant IL-10)",
     "IL2": "Low-dose IL-2 expands Tregs; trialled in IBD",
@@ -58,6 +72,9 @@ BROAD = {
     "IMPDH1": "Thiopurines / mycophenolate", "IMPDH2": "Thiopurines / mycophenolate", "HPRT1": "Thiopurines",
     "PPIA": "Ciclosporin", "PPP3CA": "Ciclosporin / tacrolimus", "FKBP1A": "Tacrolimus",
     "MTOR": "Sirolimus / everolimus", "TUBB": "Thalidomide-class annotation",
+    "PPAT": "Azathioprine / thiopurine annotation", "CRBN": "Thalidomide (cereblon)", "DDB1": "Thalidomide (cereblon complex)",
+    "CUL4A": "Thalidomide (cereblon complex)", "RBX1": "Thalidomide (cereblon complex)", "MC2R": "ACTH (corticotropin)",
+    "VDR": "Vitamin D supplementation", "NCBP1": "Non-specific drug annotation", "NCBP2": "Non-specific drug annotation",
 }
 
 PATHWAYS = {
@@ -88,6 +105,7 @@ def main():
 
     rows = [(g, "avoid", r) for g, r in AVOID.items()] + \
            [(g, "lof_risk", r) for g, r in LOF_RISK.items()] + \
+           [(g, "clinical_failure", r) for g, r in CLINICAL_FAILURE.items()] + \
            [(g, "agonist_idea", r) for g, r in AGONIST.items()] + \
            [(g, "broad_mechanism", r) for g, r in BROAD.items()] + \
            [(g, f"pathway:{p}", "") for p, gs in PATHWAYS.items() for g in gs]

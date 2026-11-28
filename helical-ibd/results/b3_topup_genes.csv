@@ -1,0 +1,358 @@
+ensembl_id,symbol,reason
+ENSG00000151694,ADAM17,genetics_score>=0.5;ot_overall>=0.3;curated pathway
+ENSG00000146648,EGFR,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000073756,PTGS2,ot_clinical>=0.5;ot_overall>=0.3
+ENSG00000132170,PPARG,ot_clinical>=0.5;ot_overall>=0.3
+ENSG00000012779,ALOX5,ot_clinical>=0.5;ot_overall>=0.3
+ENSG00000095303,PTGS1,ot_clinical>=0.5;ot_overall>=0.3
+ENSG00000138684,IL21,genetics_score>=0.5;ot_overall>=0.3;curated pathway
+ENSG00000168811,IL12A,ot_clinical>=0.5;ot_overall>=0.3;curated pathway
+ENSG00000178623,GPR35,genetics_score>=0.5;ot_overall>=0.3;curated pathway
+ENSG00000128059,PPAT,ot_clinical>=0.5;ot_overall>=0.3
+ENSG00000125571,IL37,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000166949,SMAD3,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000143226,FCGR2A,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000100906,NFKBIA,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000125910,S1PR4,ot_clinical>=0.5;ot_overall>=0.3
+ENSG00000134242,PTPN22,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000175354,PTPN2,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000173531,MST1,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000111252,SH2B3,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000119919,NKX2-3,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000091140,DLD,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000013725,CD6,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000204390,HSPA1L,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000116833,NR5A2,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000075426,FOSL2,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000057657,PRDM1,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000140030,GPR65,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000132274,TRIM22,ot_overall>=0.3
+ENSG00000137275,RIPK1,genetics_score>=0.5;ot_overall>=0.3;curated pathway
+ENSG00000170345,FOS,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000105483,CARD8,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000145996,CDKAL1,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000100311,PDGFB,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000134330,IAH1,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000122861,PLAU,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000054983,GALC,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000179583,CIITA,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000163295,ALPI,ot_overall>=0.3
+ENSG00000165025,SYK,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000020633,RUNX3,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000133195,SLC39A11,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000197943,PLCG2,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000164691,TAGAP,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000153064,BANK1,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000115267,IFIH1,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000160185,UBASH3A,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000198369,SPRED2,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000160360,GPSM1,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000112679,DUSP22,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000101966,XIAP,ot_overall>=0.3
+ENSG00000178828,RNF186,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000167208,SNX20,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000143365,RORC,genetics_score>=0.5;ot_overall>=0.3;curated pathway
+ENSG00000197272,IL27,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000162542,TMCO4,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000132975,GPR12,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000169914,OTUD3,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000125347,IRF1,genetics_score>=0.5;ot_overall>=0.3;curated pathway
+ENSG00000136869,TLR4,genetics_score>=0.5;ot_overall>=0.3;curated pathway
+ENSG00000107521,HPS1,ot_overall>=0.3
+ENSG00000106952,TNFSF8,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000109758,HGFAC,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000145012,LPP,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000113719,ERGIC1,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000197208,SLC22A4,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000081985,IL12RB2,genetics_score>=0.5;ot_overall>=0.3;curated pathway
+ENSG00000121797,CCRL2,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000079263,SP140,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000178562,CD28,genetics_score>=0.5;ot_overall>=0.3;curated pathway
+ENSG00000065675,PRKCQ,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000153094,BCL2L11,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000130589,HELZ2,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000107485,GATA3,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000130876,SLC7A10,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000178035,IMPDH2,ot_clinical>=0.5;ot_overall>=0.3
+ENSG00000118503,TNFAIP3,genetics_score>=0.5;ot_overall>=0.3;curated pathway
+ENSG00000150637,CD226,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000109787,KLF3,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000084734,GCKR,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000106348,IMPDH1,ot_clinical>=0.5;ot_overall>=0.3
+ENSG00000243509,TNFRSF6B,genetics_score>=0.5;ot_overall>=0.3;curated pathway
+ENSG00000085563,ABCB1,ot_overall>=0.3
+ENSG00000138821,SLC39A8,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000263001,GTF2I,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000140577,CRTC3,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000114861,FOXP1,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000072694,FCGR2B,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000165684,SNAPC4,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000180251,SLC9A4,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000081237,PTPRC,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000149289,ZC3H12C,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000108423,TUBD1,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000155849,ELMO1,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000189067,LITAF,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000219073,CELA3B,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000166446,CDYL2,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000203963,C1orf141,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000169567,HINT1,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000146374,RSPO3,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000153093,ACOXL,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000115138,POMC,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000064932,SBNO2,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000196498,NCOR2,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000137872,SEMA6D,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000151773,CCDC122,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000056972,TRAF3IP2,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000119772,DNMT3A,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000152217,SETBP1,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000120690,ELF1,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000156127,BATF,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000142224,IL19,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000164113,ADAD1,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000182095,TNRC18,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000185436,IFNLR1,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000204099,NEU4,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000117586,TNFSF4,genetics_score>=0.5;ot_overall>=0.3;curated pathway
+ENSG00000005108,THSD7A,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000142046,TMEM91,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000188001,TPRG1,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000124766,SOX4,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000183960,KCNH8,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000023445,BIRC3,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000061273,HDAC7,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000170324,FRMPD2,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000185811,IKZF1,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000091972,CD200,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000179295,PTPN11,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000105963,ADAP1,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000175806,MSRA,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000172673,THEMIS,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000068078,FGFR3,ot_overall>=0.3
+ENSG00000198793,MTOR,ot_overall>=0.3
+ENSG00000115602,IL33R,genetics_score>=0.5;ot_overall>=0.3;curated pathway
+ENSG00000100321,SYNGR1,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000120210,INSL6,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000134853,PDGFRA,ot_overall>=0.3;curated pathway
+ENSG00000160691,SHC1,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000066468,FGFR2,ot_overall>=0.3
+ENSG00000132965,ALOX5AP,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000125520,SLC2A4RG,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000120217,CD274,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000102743,SLC25A15,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000160791,CCR5,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000204577,LILRB3,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000179348,GATA2,ot_overall>=0.3
+ENSG00000105376,ICAM5,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000114270,COL7A1,ot_overall>=0.3
+ENSG00000196233,LCOR,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000120659,TNFSF11,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000137077,CCL21,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000258366,RTEL1,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000163832,ELP6,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000163516,ANKZF1,ot_overall>=0.3
+ENSG00000117114,ADGRL2,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000141510,TP53,ot_overall>=0.3
+ENSG00000132640,BTBD3,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000172201,ID4,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000113448,PDE4D,ot_clinical>=0.5;ot_overall>=0.3
+ENSG00000090339,ICAM1,ot_clinical>=0.5;ot_overall>=0.3;curated pathway
+ENSG00000055609,KMT2C,ot_overall>=0.3
+ENSG00000162924,REL,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000228716,DHFR,ot_clinical>=0.5;ot_overall>=0.3
+ENSG00000136937,NCBP1,ot_clinical>=0.5;ot_overall>=0.3
+ENSG00000088832,FKBP1A,ot_clinical>=0.5;ot_overall>=0.3
+ENSG00000215912,TTC34,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000203896,LIME1,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000130203,APOE,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000105650,PDE4C,ot_clinical>=0.5;ot_overall>=0.3
+ENSG00000157978,LDLRAP1,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000114503,NCBP2,ot_clinical>=0.5;ot_overall>=0.3
+ENSG00000121989,ACVR2A,ot_overall>=0.3
+ENSG00000293584,ENSG00000293584,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000134982,APC,ot_overall>=0.3
+ENSG00000185231,MC2R,ot_clinical>=0.5;ot_overall>=0.3
+ENSG00000173334,TRIB1,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000133703,KRAS,ot_overall>=0.3
+ENSG00000205592,MUC19,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000134250,NOTCH2,ot_overall>=0.3
+ENSG00000138085,ATRAID,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000005020,SKAP2,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000100387,RBX1,ot_clinical>=0.5;ot_overall>=0.3
+ENSG00000164307,ERAP1,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000107796,ACTA2,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000198223,CSF2RA,ot_clinical>=0.5;ot_overall>=0.3
+ENSG00000140807,NKD1,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000091831,ESR1,ot_overall>=0.3
+ENSG00000113851,CRBN,ot_clinical>=0.5;ot_overall>=0.3
+ENSG00000139842,CUL4A,ot_clinical>=0.5;ot_overall>=0.3
+ENSG00000167986,DDB1,ot_clinical>=0.5;ot_overall>=0.3
+ENSG00000113742,CPEB4,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000001036,FUCA2,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000112164,GLP1R,ot_clinical>=0.5;ot_overall>=0.3
+ENSG00000167880,EVPL,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000180530,NRIP1,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000102738,MRPS31,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000047365,ARAP2,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000176635,HORMAD2,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000116285,ERRFI1,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000166183,ASPG,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000155903,RASA2,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000138111,SLC68A1,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000152127,MGAT5,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000159339,PADI4,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000105855,ITGB8,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000155313,USP25,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000138448,ITGAV,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000104884,ERCC2,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000184838,PRR16,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000135899,SP110,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000121594,CD80,ot_clinical>=0.5;ot_overall>=0.3
+ENSG00000239732,TLR9,ot_clinical>=0.5;ot_overall>=0.3
+ENSG00000100330,MTMR3,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000178607,ERN1,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000164535,DAGLB,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000265808,SEC22B,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000198851,CD3E,ot_clinical>=0.5;ot_overall>=0.3;curated pathway
+ENSG00000138378,STAT4,genetics_score>=0.5;ot_overall>=0.3;curated pathway
+ENSG00000167306,MYO5B,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000134516,DOCK2,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000114013,CD86,ot_clinical>=0.5;ot_overall>=0.3
+ENSG00000078098,FAP,genetics_score>=0.5;ot_overall>=0.3;curated pathway
+ENSG00000122877,EGR2,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000158987,RAPGEF6,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000172156,CCL11,ot_overall>=0.3
+ENSG00000131183,SLC34A1,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000170279,C7orf33,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000151067,CACNA1C,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000237651,DEMA1,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000108688,CCL7,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000151150,ANK3,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000221968,FADS3,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000041515,MYO16,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000182568,SATB1,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000142039,CCDC97,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000010310,GIPR,ot_clinical>=0.5;ot_overall>=0.3
+ENSG00000161896,IP6K3,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000100902,PSMA6,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000197561,ELANE,ot_clinical>=0.5;ot_overall>=0.3
+ENSG00000134716,CYP2J2,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000230989,HSBP1,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000161091,MFSD12,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000109471,IL2,ot_overall>=0.3
+ENSG00000124205,EDN3,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000145901,TNIP1,ot_overall>=0.3
+ENSG00000186766,FOXI2,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000181751,MACIR,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000137265,IRF4,ot_overall>=0.3
+ENSG00000198108,CHSY3,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000180730,SHISA2,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000183654,MARCHF11,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000002822,MAD1L1,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000114923,SLC4A3,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000172379,ARNT2,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000127074,RGS13,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000172179,PRL,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000186687,LYRM7,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000112079,STK38,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000134987,WDR36,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000082497,SERTAD4,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000113638,TTC33,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000125952,MAX,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000100316,RPL3,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000180448,ARHGAP45,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000111245,MYL2,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000162599,NFIA,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000124507,PACSIN1,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000161904,LEMD2,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000048540,LMO3,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000178257,PRM3,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000100281,HMGXB4,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000170419,VSTM2A,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000174080,CTSF,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000106462,EZH2,ot_overall>=0.3
+ENSG00000152527,PLEKHH2,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000140391,TSPAN3,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000183117,CSMD1,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000172260,NEGR1,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000096433,ITPR3,ot_overall>=0.3
+ENSG00000070019,GUCY2C,ot_overall>=0.3
+ENSG00000147883,CDKN2B,ot_overall>=0.3
+ENSG00000215217,CFAP90,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000142208,AKT1,ot_overall>=0.3
+ENSG00000125633,CCDC93,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000133019,CHRM3,ot_overall>=0.3
+ENSG00000186487,MYT1L,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000152128,TMEM163,genetics_score>=0.5;ot_overall>=0.3
+ENSG00000157827,FMNL2,ot_overall>=0.3
+ENSG00000111266,DUSP16,ot_overall>=0.3
+ENSG00000130449,ZSWIM6,ot_overall>=0.3
+ENSG00000157404,KIT,ot_overall>=0.3
+ENSG00000139946,PELI2,ot_overall>=0.3
+ENSG00000138166,DUSP5,ot_overall>=0.3
+ENSG00000137033,IL33,ot_overall>=0.3;curated pathway
+ENSG00000196083,IL1RAP,curated pathway
+ENSG00000172936,MYD88,curated pathway
+ENSG00000162692,VCAM1,curated pathway
+ENSG00000198788,MUC2,curated pathway
+ENSG00000162711,NLRP3,curated pathway
+ENSG00000169245,CXCL10,curated pathway
+ENSG00000137462,TLR2,curated pathway
+ENSG00000187554,TLR5,curated pathway
+ENSG00000196611,MMP1,curated pathway
+ENSG00000160255,ITGB2,curated pathway
+ENSG00000143546,S100A8,curated pathway
+ENSG00000163220,S100A9,curated pathway
+ENSG00000106366,SERPINE1,curated pathway
+ENSG00000133110,POSTN,curated pathway
+ENSG00000138755,CXCL9,curated pathway
+ENSG00000186810,CXCR3,curated pathway
+ENSG00000114251,WNT5A,curated pathway
+ENSG00000184557,SOCS3,curated pathway
+ENSG00000039068,CDH1,curated pathway
+ENSG00000163600,ICOS,curated pathway
+ENSG00000119535,CSF3R,curated pathway
+ENSG00000175104,TRAF6,curated pathway
+ENSG00000049249,TNFRSF9,curated pathway
+ENSG00000137752,CASP1,curated pathway
+ENSG00000102265,TIMP1,curated pathway
+ENSG00000149968,MMP3,curated pathway
+ENSG00000128342,LIF,curated pathway
+ENSG00000122691,TWIST1,curated pathway
+ENSG00000203747,FCGR3A,curated pathway
+ENSG00000113721,PDGFRB,curated pathway
+ENSG00000137801,THBS1,curated pathway
+ENSG00000131142,CCL25,curated pathway
+ENSG00000168542,COL3A1,curated pathway
+ENSG00000118523,CTGF,curated pathway
+ENSG00000027697,IFNGR1,curated pathway
+ENSG00000108821,COL1A1,curated pathway
+ENSG00000165168,CYBB,curated pathway
+ENSG00000091106,NLRC4,curated pathway
+ENSG00000226979,LTA,curated pathway
+ENSG00000092969,TGFB2,curated pathway
+ENSG00000182578,CSF1R,curated pathway
+ENSG00000113083,LOX,curated pathway
+ENSG00000101916,TLR8,curated pathway
+ENSG00000095970,TREM2,curated pathway
+ENSG00000253508,ENSG00000253508,genetics_score>=0.5
+ENSG00000225421,ENSG00000225421,genetics_score>=0.5
+ENSG00000256433,ENSG00000256433,genetics_score>=0.5
+ENSG00000234261,ENSG00000234261,genetics_score>=0.5
+ENSG00000270210,ENSG00000270210,genetics_score>=0.5
+ENSG00000230534,ENSG00000230534,genetics_score>=0.5
+ENSG00000253608,ENSG00000253608,genetics_score>=0.5
+ENSG00000154274,C4orf19,genetics_score>=0.5
+ENSG00000263893,ENSG00000263893,genetics_score>=0.5
+ENSG00000283286,ENSG00000283286,genetics_score>=0.5
+ENSG00000281883,ENSG00000281883,genetics_score>=0.5
+ENSG00000249743,ENSG00000249743,genetics_score>=0.5
+ENSG00000272305,ENSG00000272305,genetics_score>=0.5
+ENSG00000284686,ENSG00000284686,genetics_score>=0.5
+ENSG00000249417,ENSG00000249417,genetics_score>=0.5
+ENSG00000255389,ENSG00000255389,genetics_score>=0.5
+ENSG00000278192,ENSG00000278192,genetics_score>=0.5
+ENSG00000283782,ENSG00000283782,genetics_score>=0.5
+ENSG00000284716,ENSG00000284716,genetics_score>=0.5
+ENSG00000267318,ENSG00000267318,genetics_score>=0.5

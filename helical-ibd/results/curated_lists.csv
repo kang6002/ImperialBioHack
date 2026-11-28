@@ -20,6 +20,15 @@ ENSG00000163599,CTLA4,lof_risk,Loss of function causes immune-dysregulation ente
 ENSG00000198589,LRBA,lof_risk,Loss of function causes immune-dysregulation enteropathy
 ENSG00000106799,TGFBR1,lof_risk,Loss of TGF-beta signalling drives colitis
 ENSG00000163513,TGFBR2,lof_risk,Loss of TGF-beta signalling drives colitis; monogenic IBD gene
+ENSG00000101665,SMAD7,clinical_failure,Mongersen (SMAD7 antisense) phase 3 in Crohn's stopped for futility
+ENSG00000121594,CD80,clinical_failure,Abatacept failed in Crohn's and UC (phase 3)
+ENSG00000114013,CD86,clinical_failure,Abatacept failed in Crohn's and UC (phase 3)
+ENSG00000090339,ICAM1,clinical_failure,Alicaforsen failed in Crohn's (phase 3)
+ENSG00000100985,MMP9,clinical_failure,Andecaliximab failed in UC; no Crohn's efficacy
+ENSG00000198851,CD3E,clinical_failure,Visilizumab failed in UC with safety issues
+ENSG00000198223,CSF2RA,agonist_idea,Sargramostim (GM-CSF agonist) trialled in Crohn's; missed primary endpoint
+ENSG00000100368,CSF2RB,agonist_idea,Sargramostim (GM-CSF agonist) trialled in Crohn's; missed primary endpoint
+ENSG00000239732,TLR9,agonist_idea,Cobitolimod is a TLR9 agonist (UC)
 ENSG00000127318,IL22,agonist_idea,Epithelial repair; IL-22 agonists trialled in IBD
 ENSG00000136634,IL10,agonist_idea,Anti-inflammatory; agonism tried (recombinant IL-10)
 ENSG00000109471,IL2,agonist_idea,Low-dose IL-2 expands Tregs; trialled in IBD
@@ -38,6 +47,15 @@ ENSG00000138814,PPP3CA,broad_mechanism,Ciclosporin / tacrolimus
 ENSG00000088832,FKBP1A,broad_mechanism,Tacrolimus
 ENSG00000198793,MTOR,broad_mechanism,Sirolimus / everolimus
 ENSG00000196230,TUBB,broad_mechanism,Thalidomide-class annotation
+ENSG00000128059,PPAT,broad_mechanism,Azathioprine / thiopurine annotation
+ENSG00000113851,CRBN,broad_mechanism,Thalidomide (cereblon)
+ENSG00000167986,DDB1,broad_mechanism,Thalidomide (cereblon complex)
+ENSG00000139842,CUL4A,broad_mechanism,Thalidomide (cereblon complex)
+ENSG00000100387,RBX1,broad_mechanism,Thalidomide (cereblon complex)
+ENSG00000185231,MC2R,broad_mechanism,ACTH (corticotropin)
+ENSG00000111424,VDR,broad_mechanism,Vitamin D supplementation
+ENSG00000136937,NCBP1,broad_mechanism,Non-specific drug annotation
+ENSG00000114503,NCBP2,broad_mechanism,Non-specific drug annotation
 ENSG00000232810,TNF,pathway:TNF_NFkB,
 ENSG00000067182,TNFRSF1A,pathway:TNF_NFkB,
 ENSG00000028137,TNFRSF1B,pathway:TNF_NFkB,
