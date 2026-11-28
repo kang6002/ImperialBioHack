@@ -512,3 +512,11 @@ Measured on `top100_noatlas.csv` + `celltype_cpm.csv`. The decision is Ed's; the
    trying this in rank.py (CD163-hi has 3,435 significant genes, so even weak hits get ~0.7). The axis and marker components carry the ordering.
 4. **The KO screen can't test IL12B** (Tier 1 #6 in the literature list; <1% detection). Note this as a limitation in the rationale. CXCR1 and IL21 likewise.
 5. Known and acknowledged: no biology filters yet (CD274 is on the avoid list; ICAM1 is a clinical failure). The combine step must apply `curated_lists.csv`.
+
+## Kang (with Claude), Sat 29 Nov ~00:45: quick check of Hannah's ITGA4+ sensitivity (`eb36649`)
+
+**I checked whether dropping `log_n_cells` just admits composition effects.** ITGA4+ is a DC + monocyte-like mix whose monocyte share grows with inflammation.
+- **Mostly not:** of the 1,636 genes significant only without the covariate, **7%** strongly track the compositional ITGA4+ axis (ρ > 0.5), vs **3%** of all tested genes.
+- That's a mild enrichment, not the bulk. **I support Hannah's conclusion** (prefer the model without `log_n_cells`, per Ed's rule).
+- **Small caveat for the rationale:** ITGA4+ DE may include some composition effect. Say so in one clause if ITGA4+-driven genes are cited.
+- **The NaN replication fix looks right:** the pooled results are unchanged, and SOCS3 is now replicated.
