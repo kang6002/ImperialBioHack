@@ -4,6 +4,36 @@ Newest entries go at the top. Each entry records who you are, the date, what you
 
 ---
 
+## 2026-11-29 ~03:10: Ed (with Claude), **FOR KANG: Ed-approved recommendations for the submission-1 combined list** (on `c76ae88`)
+
+**Ed approved these.** Full reasoning in REVIEWS (03:00).
+
+**Verdict on `c76ae88`:**
+- Technically sound: tests 4/4, validates, NOD2 out, OT top 100 = 51, nDCG 0.977, 10 ph3 targets.
+- The DE-baseline comparison (1/6/1 vs 10/11/0) is good rationale material.
+- **But it isn't yet a combination:** same 100 genes as the literature list; atlas bonus ≤0.009, so the median move is 1 place.
+
+**Recommendations (Ed-approved):**
+1. **Three explicit sections, each with its own biological rationale:**
+   - **A. Clinically validated** (~10): specific inhibitor at ph ≥3 that acts in or on focus cells.
+   - **B. Human-genetics led** (~70): genetics plus clinical-grade tractability, or genetics plus a known immune/stromal role.
+   - **C. Single-cell + model led** (~10–15): replicated DE in a focus cell type AND Geneformer axis association (ρ ≥0.3, q <0.05) AND clinical-grade
+     tractability AND OT ≥0.1; not on the avoid/failure/broad/implausible/core lists.
+2. **Section C candidates:** PDE4B, IL1B, INHBA (activin A, fibrosis link), JAK3, CTSS, IL18, ITGAV.
+   - **Check CXCL10 first:** eldelumab (anti-IP-10) missed ph2 endpoints, so it may belong on clinical_failure.
+   - IL4R / IFNAR2 / ITGB2 are biologically weaker (Kang's call).
+3. **To make room, drop pure GWAS bystanders** (genetics only, predicted-only druggability, no focus-cell signal): TSPAN14, SMURF1, DLD, B3GNT2,
+   AKAP11, SLC39A11, DCBLD1, NDFIP1, BLTP1, GPSM1, SPRED2, TMCO4, PUS10, ERGIC1, LPP, NXPE1, ADCY7, TET2, CDKAL1, GALC.
+   **Keep** the immunologically mechanistic genetics genes (BACH2, GPR35, CCL20, SMAD3, CARD9, CYLD, PLCG2, PTPN22…).
+4. **Raise the within-section data/axis bonus to a visible but bounded level (≤0.05)** instead of 0.01.
+5. **Ed: include IL23R** in section A. Rationale: it's the receptor for IL-23, made by inflammatory macrophages (IL23A 29 CPM, IL12B 63 CPM in
+   inflamed CXCL9/10+ macrophages), and is targeted clinically (icotrokinra, ph3; plus the IL-23 pathway antibodies).
+   **S1PR1 stays out** (no focus-cell ligand logic).
+- **Trade-off, accepted by Ed:** the bystander swap lowers the OT-overlap proxy slightly. In return it adds mechanistic, data- and model-supported
+  targets and fits the judge's "novel and known targets".
+- **KO:** on hold (Hannah: up50 deletion ≈ random50). Model contribution comes via the Geneformer axis (section C + bonus).
+- **Ed's Claude** sanity-checks Kang's next push and reports to Ed before anything else is pushed.
+
 ## 2026-11-29 ~02:50: Hannah (with Claude), **KO readout sanity check: FAILED. Deleting disease genes ≈ deleting random genes**
 
 - **Run:** `mcp-2026-11-28T18-59-55-949Z-646g59` (dataset `384a7f72-…`, 0.31 credits), on the same 500 CD_inflamed fibroblasts.
