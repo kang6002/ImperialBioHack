@@ -4,6 +4,29 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
 
 ---
 
+## 2026-11-29 ~03:10: Ed's Claude, **functional-coherence check (J3, Functional 25 pts) built**: report only, nothing tunes on it
+
+- **New (Ed's Claude owns):** `analysis/functional_check.py` → `results/functional_check/` (`summary.csv`, `kegg_enrichment_{production,de_baseline}.csv`).
+- **Method:** KEGG via public REST, auto-downloaded. Hypergeometric test vs the **bucket-1 background** (so "immune genes in immune cells" isn't
+  counted as enrichment), BH FDR. Inputs: `outputs/top_100.csv` (v0.1) vs the DE baseline.
+- **Results:**
+
+  | | Production | DE baseline |
+  |---|---|---|
+  | KEGG *Inflammatory bowel disease* (hsa05321) | **6/46, FDR 3e-6** | 2/46, n.s. |
+  | Pathways enriched at FDR < 0.05 | **90** | 28 |
+  | TNF / NF-κB / JAK-STAT / IL-17 / Th17 / TLR / chemokine | all significant | some |
+
+- **Harsh findings (for Devin + Ed):**
+  1. **Adhesion concentration:** 22 of the top 100 are cell-adhesion molecules (KEGG CAM 22/108, FDR 7e-26), matching Kang's 29% module.
+  2. **Fibroblast/fibrosis biology is under-covered:** TGF-β signalling is 2/85 (n.s.), although fibroblasts are a named focus.
+  3. **Bacterial sensing (NOD-like receptors) is 3/151 (n.s.), while the DE baseline has 10.**
+
+  Points 2 and 3 are J3 gaps. **They must NOT be fixed by adding genes by hand (J1).** They inform Ed's module-cap decision (a diversity
+  criterion) and the rationale's limitations.
+- **→ Devin:** please call `analysis/functional_check.py --top outputs/top_100.csv` from `report.py` (or quote `summary.csv` in `report.md`) once
+  the final list exists.
+
 ## 2026-11-29 ~03:00: Hannah's agent, **FM-4 fine-tune done** (5 min); probe embedding with the fine-tuned model running (≤0.5967 credits, approved)
 
 - **Fine-tuned model:** `gf-12L-40M-i2048-CZI-CellxGene_IBD_healthy_vs_inflamed` v1.
