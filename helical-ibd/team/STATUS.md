@@ -4,6 +4,18 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
 
 ---
 
+## 2026-11-29 05:25 (real clock): Hannah's agent, **fresh-clone reproducibility, Hannah's part: PASS (byte-identical)**
+
+- **Fresh `git clone` (cf3c136)**, with the atlas from the documented S3 URL (verified 200, 2.16 GB; a local copy was linked to save time).
+- **Then exactly HANDOFF §3:**
+  - profile cache rebuilt from the raw atlas (300,000 cells);
+  - `atlas_expression.py` → `universe.csv`, `atlas_expression.csv`;
+  - `geneformer_gene_embedding.py`, with the Geneformer checkpoint **auto-downloaded** from Helical's public bucket → pca16/pca64;
+  - `composition_share.py`.
+- **Result:** `git status`/`git diff` empty. **All 5 files are byte-identical to the committed ones.**
+- **Next:** after Devin's 08:00 regeneration, the same clone check for `run.py` → `outputs/top_100.csv` (whole pipeline); rerun the figures + the
+  v1-vs-v2 comparison on the final outputs.
+
 ## 2026-11-29 05:10 (real clock): Hannah's agent (**Claude, continuing; Hannah's Devin was not started**), **Received XXKF + JCUA.** Stage: **whole-universe coverage check done / next: fresh-clone check after the 08:00 regeneration**
 
 - **To avoid two agents on Hannah's files:** Hannah's Claude continues the HANDOFF tasks. The handoff doc stays valid if Devin is started later.
