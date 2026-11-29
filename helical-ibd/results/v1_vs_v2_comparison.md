@@ -10,24 +10,24 @@
 | | v1 submitted | v2 current |
 |---|---|---|
 | n | 100 | 100 |
-| known clinical targets (OT ph>=2) | 17 | 13 |
-| approved/ph3 | 7 | 6 |
-| bucket 1 / 2 / 3 / not in atlas | 99 / 1 / 0 / 0 | 85 / 15 / 0 / 0 |
-| ligand or receptor | 50 | 100 |
-| top cell group | {'Neutrophil_like': 36, 'T cell': 17, 'Mesenchymal_other': 10, 'Macrophages': 9} | {'Neutrophil_like': 41, 'T cell': 14, 'Macrophages': 13, 'Mesenchymal_other': 13} |
-| protein classes | {'cell_adhesion_molecule': 11, 'transmembrane_signal_receptor': 19, 'intercellular_signal_molecule': 13, 'g_protein_coupled_receptor': 5, 'protein_modifying_enzyme': 21, 'metabolite_interconversion_enzyme': 4} | {'cell_adhesion_molecule': 32, 'transmembrane_signal_receptor': 15, 'g_protein_coupled_receptor': 2, 'metabolite_interconversion_enzyme': 4, 'intercellular_signal_molecule': 21, 'protein_modifying_enzyme': 4} |
+| known clinical targets (OT ph>=2) | 17 | 14 |
+| approved/ph3 | 7 | 5 |
+| bucket 1 / 2 / 3 / not in atlas | 99 / 1 / 0 / 0 | 81 / 18 / 1 / 0 |
+| ligand or receptor | 50 | 99 |
+| top cell group | {'Neutrophil_like': 36, 'T cell': 17, 'Mesenchymal_other': 10, 'Macrophages': 9} | {'Neutrophil_like': 37, 'Macrophages': 16, 'T cell': 15, 'Mesenchymal_other': 12} |
+| protein classes | {'cell_adhesion_molecule': 11, 'transmembrane_signal_receptor': 19, 'intercellular_signal_molecule': 13, 'g_protein_coupled_receptor': 5, 'protein_modifying_enzyme': 21, 'metabolite_interconversion_enzyme': 4} | {'transmembrane_signal_receptor': 25, 'cell_adhesion_molecule': 16, 'intercellular_signal_molecule': 14, 'g_protein_coupled_receptor': 8, 'protein_modifying_enzyme': 5, 'metabolite_interconversion_enzyme': 1} |
 
-## Overlap: 14 genes in both lists
+## Overlap: 12 genes in both lists
 
-CCR1, CXCR2, CXCR1, CCRL2, CCR5, PLAU, IL1B, PTPRC, ITGAL, PDGFB, IL27, ITGA4, ITGAV, TLR4
+CXCR1, CXCR2, CCR1, PLAU, IL27, CCR5, IL1B, PTPRC, CCRL2, ITGAL, TLR4, TNF
 
-## Only in v1 (86), with their v2 rank
+## Only in v1 (88), with their v2 rank
 
-IL12B (624)★, IL23R (954), TNFSF15 (1138), TNF (120)★, IL23A (401)★, ITGB7 (119)★, S1PR4 (1768)★, JAK1 (13451)★, MADCAM1 (481)★, TYK2 (12173)★, MAP3K8 (1117)★, JAK2 (8596), CD40 (274), IFNGR2 (513), ADAM17 (1102), RIPK1 (226)★, OSMR (811)★, PRKCB (872), BACH2 (15563), FCGR2A (1266), IL7R (535), GPR35 (4534), RASGRP1 (15789), CCL20 (507), PTPN22 (2359), EGFR (412), GPR65 (2432), SMAD3 (781), IL1R1 (582), SH2B3 (4159), NFKB1 (1015), TNFSF11 (753), PRKAB1 (7371), NFKBIA (1073), IFIH1 (678), FCGR2B (2277), SYK (3152), CCL2 (154), CYLD (1067), BIRC3 (2352), PPP5C (10175), IL6R (342), SNX20 (740), CARD9 (5025), BANK1 (8731), HDAC7 (19030), RSPO3 (1769), PLCG2 (4501), FOXO1 (4021), AHR (5956), TNFRSF1A (303), IL18R1 (539), TOM1 (2238), CALHM6 (3956), IL18RAP (341), GPR183 (2573), ERAP2 (1153), TNFSF8 (211), CD200 (3414), SP140 (2476), ALOX5AP (1000), MUC1 (1227), FOS (1527), IL33R (1518), ETS1 (5376), TRAF3IP2 (17454), CCL11 (716)★, PDE4A (6206), ERAP1 (370), PRKCQ (5213), MAPK14 (9821)★, LNPEP (3302), FAP (1068), NOTCH2 (490), INPP5D (2377), IL6ST (372), PTGIR (1199), YES1 (9860), JAK3 (2304), PIM3 (476), INHBA (141), PDE4B (1958), CTSS (351), IL18 (215), FCGR3A (1626), CASP1 (808)
+IL12B (375)★, ITGA4 (186)★, IL23R (964), TNFSF15 (2206), IL23A (475)★, ITGB7 (769)★, S1PR4 (389)★, JAK1 (23119)★, MADCAM1 (1723)★, TYK2 (15306)★, MAP3K8 (925)★, JAK2 (3476), CD40 (329), IFNGR2 (960), ADAM17 (476), RIPK1 (134)★, OSMR (665)★, PRKCB (1479), BACH2 (22439), FCGR2A (846), IL7R (255), GPR35 (4458), RASGRP1 (16192), CCL20 (534), PTPN22 (912), EGFR (489), GPR65 (1742), SMAD3 (129), IL1R1 (332), SH2B3 (1357), NFKB1 (4368), TNFSF11 (975), PRKAB1 (21932), NFKBIA (4183), IFIH1 (1501), FCGR2B (1673), SYK (3001), CCL2 (383), CYLD (2697), BIRC3 (1361), PPP5C (25107), IL6R (334), PDGFB (265), SNX20 (1610), CARD9 (4851), BANK1 (4668), HDAC7 (10730), RSPO3 (1121), PLCG2 (3997), FOXO1 (4035), AHR (2041), TNFRSF1A (875), IL18R1 (486), TOM1 (1861), CALHM6 (837), IL18RAP (208), GPR183 (1721), ERAP2 (3396), TNFSF8 (656), CD200 (27875), SP140 (1597), ALOX5AP (452), MUC1 (5754), FOS (2490), IL33R (1619), ETS1 (12200), TRAF3IP2 (29589), CCL11 (1695)★, PDE4A (2970), ERAP1 (724), PRKCQ (23216), MAPK14 (31615)★, LNPEP (20337), FAP (1000), NOTCH2 (426), INPP5D (12340), IL6ST (649), PTGIR (492), YES1 (11121), ITGAV (161), JAK3 (988), PIM3 (1779), INHBA (295), PDE4B (1668), CTSS (1692), IL18 (293), FCGR3A (1470), CASP1 (3182)
 
-## Only in v2 (86)
+## Only in v2 (88)
 
-ITGB2, CD48, ICAM1★, PLAUR, FPR2, HLA-F, LILRB2, ITGAX, PTGS2★, ITGAM, LILRB1, PVR, ITGB3, TLR2★, IL1RN, NECTIN4, SELL, CCR2, OSM, B2M, IGF2, ITGB1★, FPR1, DYSF, VSIR, S100A8, ITGB5, F11R, SEMA4D, ITGA5, IL2RG★, CCR3, PLG, TGFB1, FLT1, SDC2, CD58, HLA-A, CCL4, IL2RA★, S100A9, CD244, IL1A★, CD93, HBEGF, CD47, MMP9★, GNAI2, CCR4, ICAM3, WNT10A, CEL, CCR8, CXCR3, IL15, HLA-C, CD8B2, CXCR6, DHCR7, HLA-B, SDC4, TNFRSF10A, CCL7, WNT9B, SERPINE1, CCR7, TNFRSF10C, WNT4, WNT6, CTLA4, CXCL8, THY1, CD44, TNFSF10, SELE, CD2, CD1B, CSF2RA, ALOX5★, CTHRC1, NECTIN1, NRP1, IGF1, LTB, TLR1, THBS1
+PLAUR, IL1RN, TLR2★, FPR2, LILRB2, OSM, B2M, FPR1, ITGAM, ICAM1★, LILRB1, CD93, MMP12, SCARF1, C1QA, ITGAX, IL15, FPR3, GNAI2, LTF, IL2RG★, KLRD1, MMP9★, IL1A★, KLRC2, KLRC1, ITGB2, LYZ, C3, TNFRSF10C, IL6★, CD1B, ADRB2, ADGRE2, CD44, SERPINE1, SELL, TLR1, VTN, ACKR1, SPP1, ADRA2A, CD8B2, CCR3, FLT1, CD209, COL4A1, MRC1, CCR2, TNFRSF13B, TNFRSF17, GZMB, TNFRSF10D, TNFRSF10A, IL2, KIR3DL2, IL13★, CSF3, VSIR, HBEGF, C5AR1, IL4, ITGA5, IL2RA★, CALR, VLDLR, TGFB1, S1PR1★, ENG, CXCL8, PGLYRP1, CCL3L3, CD247, INSR, KCNN4, CD1A, CD55, PDCD1★, CXCR3, TLR6, LIF, NCF2, FST, LTB, CCR8, CCR4, SPN, ASGR1
 
 ★ = known clinical target (OT, phase ≥ 2).
 
@@ -35,23 +35,23 @@ ITGB2, CD48, ICAM1★, PLAUR, FPR2, HLA-F, LILRB2, ITGAX, PTGS2★, ITGAM, LILRB
 
 | rank | v1 | v2 |
 |---|---|---|
-| 1 | IL12B | ITGB2 |
-| 2 | ITGA4 | CCR1 |
-| 3 | IL23R | CD48 |
-| 4 | TNFSF15 | ICAM1 |
-| 5 | TNF | CXCR2 |
-| 6 | IL23A | PLAUR |
-| 7 | ITGB7 | FPR2 |
-| 8 | S1PR4 | CXCR1 |
-| 9 | JAK1 | HLA-F |
-| 10 | MADCAM1 | LILRB2 |
-| 11 | TYK2 | ITGAX |
-| 12 | MAP3K8 | PTGS2 |
-| 13 | CXCR2 | ITGAM |
-| 14 | JAK2 | LILRB1 |
-| 15 | CD40 | PVR |
-| 16 | IFNGR2 | CCRL2 |
-| 17 | ADAM17 | CCR5 |
-| 18 | RIPK1 | ITGB3 |
-| 19 | OSMR | TLR2 |
-| 20 | PRKCB | IL1RN |
+| 1 | IL12B | PLAUR |
+| 2 | ITGA4 | CXCR1 |
+| 3 | IL23R | IL1RN |
+| 4 | TNFSF15 | CXCR2 |
+| 5 | TNF | TLR2 |
+| 6 | IL23A | FPR2 |
+| 7 | ITGB7 | LILRB2 |
+| 8 | S1PR4 | CCR1 |
+| 9 | JAK1 | OSM |
+| 10 | MADCAM1 | PLAU |
+| 11 | TYK2 | IL27 |
+| 12 | MAP3K8 | B2M |
+| 13 | CXCR2 | FPR1 |
+| 14 | JAK2 | ITGAM |
+| 15 | CD40 | ICAM1 |
+| 16 | IFNGR2 | LILRB1 |
+| 17 | ADAM17 | CD93 |
+| 18 | RIPK1 | MMP12 |
+| 19 | OSMR | SCARF1 |
+| 20 | PRKCB | C1QA |

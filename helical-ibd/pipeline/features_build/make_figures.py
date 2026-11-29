@@ -43,10 +43,10 @@ def fig_importance(dst: Path):
 
 def fig_ladder(dst: Path):
     g = pd.read_csv(OUT / "gate_results.csv")
-    want = [("random (expected)", "Random"), ("DE baseline: max focus inflamed-vs-healthy Wald z", "DE baseline"),
-            ("atlas only (expression + DE)", "Atlas only"), ("atlas + A1 protein class", "+ protein class"),
-            ("atlas + A1 + A5 cross-talk", "+ cross-talk"), ("PRODUCTION minus ALL Geneformer", "Production − Geneformer"),
-            ("PRODUCTION (config)", "Production")]
+    # final (JCUA) design: protein class is not in production, so the ladder shows production and its two ablations
+    want = [("random (expected)", "Random"), ("DE baseline: pooled focus DESeq2", "DE baseline"),
+            ("atlas only (expression + DE)", "Atlas only"), ("PRODUCTION minus the cross-talk file (", "Production − cross-talk"),
+            ("PRODUCTION minus ALL Geneformer", "Production − Geneformer"), ("PRODUCTION (config)", "Production")]
     rows = []
     for key, name in want:
         m = g[g.setting.str.startswith(key)]

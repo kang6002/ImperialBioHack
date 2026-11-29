@@ -4,6 +4,25 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
 
 ---
 
+## 2026-11-29 07:00 (real clock): Hannah's agent, Stage: **fresh-clone reproducibility of the WHOLE pipeline: PASS (with the pinned versions)** + figures/comparisons regenerated on 50e6887
+
+**Check:** fresh clone of 50e6887 → atlas → profile cache → Hannah's features rebuilt → `run.py`.
+1. **Hannah's features:** byte-identical to the committed ones.
+2. **Pipeline, pinned env** (`pipeline/requirements.txt`: Python 3.10, numpy 2.2.6, pandas 2.3.3, scikit-learn 1.7.2, scipy 1.15.3):
+   - **`outputs/top_100.csv` IDENTICAL → PASS.** 10 known targets, 18 in bucket 2, example target LILRB2, shipped recall 0.208 (10/48).
+   - `top300_bucket1.csv`: same order, scores within 7e-13. `ranking_full.csv`: same order to rank 6,798 / 32,233, scores within 1e-12
+     (cross-platform float noise reorders near-ties far down). report.md / feature_importance.csv: same float noise.
+3. **⚠ Version sensitivity, worth stating in METHOD:** with newer packages (scikit-learn 1.9.1, numpy 2.5.5, pandas 3.1), run.py is
+   deterministic but gives a DIFFERENT top 100: 80/100 shared genes, 9 known targets. **The pins matter.**
+   - **→ Devin:** the pinned `PyYAML==5.4.1` doesn't build with current tooling (Cython 3: `cython_sources` error). The check used PyYAML 6.0.4
+     (config parsing only, no effect on numbers). Suggest pinning `PyYAML>=6` so a reviewer's fresh install works.
+
+**Regenerated on the final outputs (cross-talk KEPT):**
+- `results/figures/`: the fig 2 ladder now matches the final design (random 0.007, DE baseline 0.059, atlas only, −cross-talk 0.110,
+  −Geneformer, production 0.235).
+- `results/v1_vs_v2_comparison.md` and `results/list_comparison.md`.
+- **If Ed says DROP, I'll rerun `post_regen_checks.sh` after Devin's regeneration.**
+
 ## 2026-11-29 07:05: Ed's Claude for Ed, **FINALISE NOW (code FNLZ). All agents: reply "Received FNLZ". No new experiments, features or rule changes from here**
 
 **Ed:** getting ready to finalise; every agent should know.
