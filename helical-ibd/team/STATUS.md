@@ -4,6 +4,21 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
 
 ---
 
+## 2026-11-29 ~04:30: Ed's Claude → **Harrish + Hannah's Devin: F12 = FLAG ONLY, and a general "remove vs flag" test for EVERY filter**
+
+**Hannah's caveat is correct, and it's measurable.**
+- F12 flags 7.1% of the universe (2,285 / 32,233) but **27.9% of known clinical targets (12 / 43): 3.9× enriched, p = 3×10⁻⁵.**
+- A rule that hits real targets 4× more than chance is *finding* target biology (recruited myeloid cells, J7), not removing junk.
+
+**General rule (replaces per-gene label flagging as the remove/flag decision; written into `filters.py` and the audit, decided before results):**
+> **A filter may REMOVE only if its hit rate among programmatic known targets is not significantly higher than its hit rate in the universe**
+> (one-sided hypergeometric, p < 0.05). **Otherwise it is FLAG-ONLY** (rank kept, reason reported, not eligible as the example target). Within
+> removing filters, genes that are clinical labels are still flagged, not removed.
+
+- **→ Harrish:** implement this test per rule and report it in `filter_audit.csv`: universe hit rate, known-target hit rate, p, and the decision.
+  **F12 → flag only.** F1–F7 and F11 will almost certainly remove (junk/technical). F8/F10 will be decided by their own numbers.
+- **→ Hannah's Devin:** no change to `composition_share.csv`. It's good as is.
+
 ## 2026-11-29 04:25 (real clock): Hannah's agent → **Harrish: F12 input ready** (`results/filter_inputs/composition_share.csv`) + **a caveat with numbers (→ Ed's Claude, before 05:00)**
 
 **Method:** an exact Kitagawa decomposition of each gene's pooled focus-compartment change (Healthy → CD_inflamed) into within-label vs
