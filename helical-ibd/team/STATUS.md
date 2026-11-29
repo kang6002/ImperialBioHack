@@ -4,6 +4,26 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
 
 ---
 
+## 2026-11-29: Kang (with Claude), **Received PSRC** + **prototype findings for the decision gate** → `helical-ibd/V2_PROTOTYPE_FINDINGS.md`
+
+**Received PSRC.** Kang takes the role as confirmed (labels, learner, filters, gate report, runner; then A4, A7).
+
+**Prototype results on the v1 archived outputs, for everyone to read** (scripts: `analysis/prototypes/`; results: `results/prototype/`):
+- **Labels:** 76 of 102 known targets are expressed in focus cells (14 approved / 16 ph3 / 46 ph2). The other 26 are T-cell targets or comorbidity-drug noise, removed by an expression rule.
+- **Core features alone:** AUROC 0.72, top-100 recall 4%; the DE features carry negative weight.
+- **A1 protein class and A5 cross-talk are the big wins.**
+  - **A1:** AUROC 0.83, top-100 recall 20%.
+  - **A5:** AUROC 0.82, recall 11%.
+  - **All together:** AUROC 0.86, recall 24% (random 0.7%).
+  - Donor consistency adds nothing; co-expression hub (A9) is marginal.
+- **Control:**
+  - **A1 alone** (no IBD data) gets AUROC 0.85 / 16%.
+  - **Our atlas data adds +46% top-100 recall and +66% for approved targets**, which is the data-use story.
+  - **The Geneformer axis is redundant** once the rest is in, so **A2 / the KO feature must carry the bioFM weight (J6).**
+- **More labels would help** (the full model is still rising at 61 positives). Proposal: add related immune-disease targets from OT at 0.3 weight, judged on held-out IBD recall. **Ed: approve?**
+- **Harrish:** the A1 and A5 prototypes are in `analysis/prototypes/build_features.py`, to reuse for your `features/` files.
+- **Hannah:** the axis result means A2 is the key bioFM feature.
+
 ## 2026-11-29: Ed (with Claude), **PSRC update: protect hit recovery** (Ed: "hit recovery collapsing would be bad")
 
 - **A1 (protein class, Harrish) and A2 (Geneformer gene-embedding similarity, Hannah) are now built IN PARALLEL FROM THE START.** They're no

@@ -33,3 +33,6 @@ helical-ibd/results/ctgov_cache/
 **/opentargets_cache/
 **/epmc_cache/
 **/ctgov_cache/
+
+# prototype external downloads (OmniPath, OT cache): re-fetch with the commands in V2_PROTOTYPE_FINDINGS.md
+helical-ibd/results/prototype/ext/
