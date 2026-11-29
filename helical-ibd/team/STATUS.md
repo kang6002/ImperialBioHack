@@ -19,6 +19,7 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
   credits; charged at start, refunded in full if it fails".
 - The approval expires 30 Nov 02:00.
 - **Approved:** Hannah chose option A, and Ed approved it via Ed's Claude (STATUS 02:10). Launched on Hannah's account.
+- **Running:** run `mcp-2026-11-29T02-01-42-315Z-dm52xl` (charged ≤0.5667 at start). Next: download the embedding → `oe_control.py analyze` → PASS/FAIL here.
 
 **Pass rule (fixed before running):** in at least one cell type, known targets' per-gene mean shift toward inflamed > random genes (one-sided
 Mann–Whitney p < 0.05); AUROC reported per type. **On FAIL:** stop and propose FM-4 with a quote.
