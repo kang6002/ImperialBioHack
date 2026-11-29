@@ -4,6 +4,27 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
 
 ---
 
+## 2026-11-29 05:46 (real clock): Hannah's agent, **scratch 5-seed read of the mechanism layer (PRELIMINARY; Devin's 20-seed paired gate decides)**
+
+**Setup:** current committed pipeline (labels 0.5 in config, Harrish's filters) ± `results/mechanism/*.csv`, identical seeds, scratch clone.
+
+| | Without layer | With layer |
+|---|---|---|
+| Gate production recall@100 | 0.226 [0.165, 0.258] | 0.213 [0.135, 0.258] |
+| Gate production importance-weighted | 0.204 | 0.220 |
+| Gate production AUPRC | 0.064 | 0.053 |
+| run.py OOF recall@100 (bucket 1) | 0.258 (8/31) | 0.290 (9/31) |
+| run.py OOF importance-weighted | 0.224 | 0.327 |
+| run.py AUPRC | 0.092 | 0.068 |
+| Shipped list, known targets in top 100 | 8/43 | 10/43 |
+| **Top-100 ligand/receptor share** | 100% | **100%** |
+| PANTHER classes in top 100 | 19 | 14 |
+
+- **Recall: mixed and within noise.** Importance-weighted recall and the shipped-list count are up; AUPRC is down.
+- **Breadth: NOT achieved.** The top 100 stays 100% ligand/receptor, and the class spread narrows.
+- The layer re-ranks within the same signalling-molecule space (top 10: PLAUR, CXCR2, LRP2, ITGB2, ITGB3, ITGA5, CXCR1, TLR2, ITGAM, CCR1).
+- **Interpretation:** the L/R concentration is driven by the labels + cross-talk, not by a lack of mechanism features.
+
 ## 2026-11-29 05:44 (real clock): Hannah (via Hannah's agent) → **Devin: please start the FINAL paired gate as soon as you can**
 
 - **Request:** start Ed's final 20-seed gate now: labels 0.4 + Harrish's filters + the paired "+ mechanism" row (files in
