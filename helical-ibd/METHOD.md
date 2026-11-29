@@ -1,50 +1,64 @@
-# METHOD (v2): how the pipeline works. **DRAFT** (Ed's Claude, 01:50)
+# METHOD (v2): how the pipeline works. **DRAFT 2** (Ed's Claude, 04:15; final design = STATUS code JCUA)
 
-*Source for the submission-2 rationale and video. It describes the pipeline **as built**. Every number comes from `outputs/report.md` /
-`outputs/gate_report.md`; placeholders are `⟨…⟩` and get filled from those files, never by hand. Sections marked ⏳ describe stages not yet built
-and are removed if the stage doesn't ship. Governing docs: `NORTH_STAR.md` (marking-criteria priority), `BUILD_PLAN.md` (stages S0–S7),
-`PRINCIPLES.md`, `JUDGE_NOTES.md`.*
+*The source for the submission-2 rationale. It describes the pipeline **as built**. Every number is filled from `outputs/gate_report.md` /
+`outputs/report.md` / `outputs/filter_audit.csv` / `results/functional_check/`. Placeholders are `⟨…⟩` and are never filled by hand.
+Governing docs: `NORTH_STAR.md` (THE ONE RULE), `JUDGE_NOTES.md`, STATUS codes JCUA / XXKF / EPMF.*
 
 ---
 
 ## One-sentence method
-We learn, from known IBD drug targets, what a successful target looks like **in this atlas's fibroblasts, macrophages and monocytes and in
-Geneformer's representation of genes**, then score every gene by that pattern, out of fold, with general rules for filtering. Prior evidence is
+From the IBDverse ileal atlas we describe **every gene in the transcriptome** by how it behaves in fibroblasts, macrophages and monocytes across
+healthy, uninflamed and inflamed Crohn's tissue, plus Geneformer's representation of it. We learn, from known IBD drug targets, what a real target
+looks like **in that transcriptomic space**, and score every gene **out of fold**. Then we apply general, data-tested filters. Prior evidence is
 used only as training labels, never as a scoring feature.
 
-## Stages (all genes, one command, config-driven)
+## Design principles (what changed from v1)
+- **The transcriptome drives the score.** v1 was dominated by literature and Open Targets priors (judge: *"doesn't offer much on top of what open
+  targets give you"*). v2 has no evidence features, no protein-class features and no hand tiers. The score is atlas + Geneformer only.
+- **Novel genes compete on equal terms.** Every gene, known target or not, is scored by a model that never saw its label (out of fold, gene-family
+  grouped), so known targets get no head start.
+- **One rule for every choice (EPMF).** Default = the pre-registered plan or standard practice; change only if held-out importance-weighted
+  recall@100 improves (paired 95% CI > 0). No thresholds tuned on results, no per-gene decisions.
+
+## Stages (one command: `python pipeline/run.py`, config-driven, any atlas/disease)
 
 | Stage | What it computes | Rubric |
 |---|---|---|
-| **S0 config** | Disease IDs (Crohn's MONDO_0005011, IBD MONDO_0005265), atlas, focus cell types, N, seeds. The same code runs for any disease or atlas. | Ranking logic (J1) |
-| **S1 universe** | Every atlas gene. Bucket 1 = expressed in a focus cell type (≥10 CPM or ≥5% detection, all or inflamed donors): ⟨n⟩ genes. Bucket-2 genes reach the output only through a ligand/receptor partner in bucket 1. | Data use, expression filter |
-| **S2 features** | **Atlas:** donor-level pseudobulk DE (healthy / uninflamed / inflamed; 7 focus states), expression, detection, specificity, macrophage/monocyte↔fibroblast ligand–receptor cross-talk. **Geneformer:** (FM-1) Geneformer's *pretrained* gene representations, learned from ~30M cells without disease labels (the model isn't run on our cells here); (FM-2) ⏳ single-gene overexpression in our healthy focus cells, read out as the shift toward the inflamed state per cell type (**where the model reads our IBD cells**); the disease-axis association (Geneformer embedding of our cells, validated labels only). **Protein class:** systematic HGNC gene groups / GO-slim, location, ubiquity. **No disease-evidence features** (enforced by a test). | Data use, model use |
-| **S3 labels** | Known IBD targets queried programmatically (Open Targets drug candidates: specific inhibitor, phase ≥2), graded approved 1.0 / phase 3 0.8 / phase 2 0.6: ⟨n⟩ trainable in bucket 1. Everything else is unlabelled. | Overlap, ranking quality |
-| **S4 learner** | Positive-unlabelled bagged L2 logistic regression (⟨50⟩ bags), sample weights = label grades, **gene-family-grouped 5-fold CV**; every gene receives an **out-of-fold** score from a model that never saw its label. | Ranking logic |
-| **S5 filters** | General rules with stated reasons (Harrish): ⟨technical genes, essentiality, direction of effect, …⟩. Removed genes are listed with their reason. | Expression filter |
-| **S6 validation** | Out-of-fold recall@100, importance-weighted recall (approved 3×, ph3 2×, ph2 1×) and AUPRC with 95% CIs over 20 seeds vs **random** and the **DE baseline**; with-vs-without-Geneformer ablation; coverage ceiling; controls; rank stability; pathway coverage. | Ranking logic, model use, functional |
-| **S7 outputs** | `top_N.csv`; report; the **example target chosen by rule** (top-ranked non-training gene passing all filters, with above-median atlas *and* Geneformer contributions). | Example target |
+| **S0 config** | Disease IDs (Crohn's MONDO_0005011, IBD MONDO_0005265), atlas, focus cell types, N, seeds | Ranking logic (J1) |
+| **S1 universe** | **All atlas genes** (⟨32,233⟩), scored by one model. Training positives must be measured in the focus cells | Data use |
+| **S2 features: transcriptome** | Donor-level pseudobulk DE for 7 focus states × {inflamed vs healthy, inflamed vs uninflamed, uninflamed vs healthy} (log2FC, z, replication); expression, detection and specificity; macrophage/monocyte ↔ fibroblast partner expression (continuous) | Data use |
+| **S2 features: Geneformer** | (FM-1) pretrained gene embeddings (CZI 12L), PCA16/64 + in-fold similarity to training positives (self excluded); disease-axis association (Geneformer embedding of our cells, validated labels only) | Model use |
+| **S3 labels** | Known IBD targets queried programmatically (Open Targets drug candidates: specific, non-agonist inhibitor, phase ≥2; majority of indications in the disease area; DepMap common-essentials excluded), graded approved 1.0 / ph3 0.8 / ph2 0.6: ⟨43⟩ known, ⟨31⟩ trainable. **Labels only, enforced by a circularity test** | Overlap, ranking quality |
+| **S4 learner** | Positive-unlabelled bagged L2 logistic regression, sample weight = label grade, gene-family-grouped CV (PANTHER/HGNC), nested C; the **shipped score is out of fold** | Ranking logic |
+| **S5 filters** | General rules from versioned public sources (Harrish): non-coding, MT, ribosomal, dissociation stress, Ig/TCR, chrY, common-essential, wrong direction (LoF → colitis), ambient RNA, inborn errors of immunity, MHC family, composition-driven change. **Remove-vs-flag decided by data:** a rule removes only if it doesn't hit known targets more often than chance (hypergeometric); otherwise it flags (rank kept, reason shown). Example: composition-driven change hits 28% of known targets vs 7% of genes (3.9×, p = 3×10⁻⁵), so it **flags** | Expression filter |
+| **S6 validation** | Out-of-fold recall@100, importance-weighted recall (approved 3×, ph3 2×, ph2 1×) and AUPRC with 95% CIs over 20 seeds vs **random** and **two DE baselines**; with-vs-without-Geneformer ablation; old-vs-final production; after-filter recall; labelled-vs-novel counts; class mix | Ranking logic, model use |
+| **S7 outputs** | `top_100.csv`; `ranking_full.csv` (+ flag/reason); `filter_audit.csv`; the **example target chosen by rule** (top-ranked unflagged non-label gene) | Example target |
 
-## Results (filled from the gate report)
-- **Held-out recall@100:** ⟨x⟩% [CI] vs DE baseline ⟨y⟩% and random ⟨0.7⟩%. Importance-weighted ⟨…⟩.
-- **Geneformer ablation:** without Geneformer features, recall@100 ⟨…⟩, i.e. Geneformer contributes ⟨Δ⟩. *Reported whatever it shows.*
-- **Atlas ablation:** protein class alone ⟨…⟩ vs + atlas ⟨…⟩, i.e. our data decides *which* druggable genes matter in IBD.
-- **Coverage ceiling:** 0.70 of known targets are expressed in focus cells (the rest act on T cells or epithelium and can't be scored from these
-  cells).
-- **Functional coherence:** top-100 pathway coverage ⟨…⟩; module concentration ⟨…⟩.
+## Results (filled from the outputs)
+- **Held-out recall@100:** ⟨x⟩ [CI] vs DE baselines ⟨0.000 / 0.057⟩ and random ⟨0.007⟩. Importance-weighted ⟨…⟩. After filters ⟨…⟩.
+- **Top 100 composition:** ⟨n⟩ known targets, ⟨n⟩ novel; class mix ⟨…⟩.
+- **Geneformer:** ablation Δ recall@100 ⟨…⟩ [CI]. *Reported as it is.*
+- **Functional coherence:** KEGG IBD pathway (hsa05321) ⟨k/46⟩, FDR ⟨…⟩; ⟨n⟩ pathways enriched (FDR < 0.05) vs ⟨n⟩ for the DE baseline.
+
+## How we used the foundation model (honest account; model use)
+1. **Static gene embeddings (FM-1)** enter the learner, plus in-fold similarity to known targets.
+2. **We tested whether Geneformer reads IBD in our cells:**
+   - fine-tuned on our atlas to classify healthy vs inflamed cells, held-out AUROC ⟨0.73 / 0.82 / 0.89⟩ (fibroblasts / macrophages / monocytes);
+   - the disease axis is validated by leave-one-donor-out.
+3. **Pre-registered perturbation tests:** single-gene overexpression, zero-shot (FM-2) and fine-tuned (FM-4), asking whether known targets shift
+   healthy cells toward inflamed more than random genes. **Both failed the pre-set rule** (best AUROC 0.60, p = 0.025 vs Bonferroni 0.0167), so
+   perturbation scores were **not** used. Disease-context embeddings (FM-3) gave no gate gain and weren't shipped.
+4. **The ablation:** removing all Geneformer features changes held-out recall by ⟨Δ⟩. We report it as measured, consistent with benchmarks showing
+   that single-cell foundation models often don't beat simple baselines zero-shot (Kedzierska 2025; Ahlmann-Eltze 2025).
 
 ## Example target ⟨gene⟩ (selected by rule)
-⟨Cell type(s) and expression; disease stage (inflamed vs uninflamed vs healthy); partner cell / ligand–receptor; Geneformer evidence (embedding
-neighbourhood, overexpression shift); out-of-fold rank and feature contributions; known biology and tractability, cited.⟩
+⟨Cell type(s) and expression; inflamed vs uninflamed vs healthy; partner cell; Geneformer evidence; out-of-fold rank and top feature
+contributions; known biology and tractability, cited.⟩
 
-## Honest limitations (keep in the rationale)
-- Targets acting mainly on T cells or epithelium (e.g. IL23R, S1PR1, CCR9) aren't expressed in the focus cells, so they're scored only via
-  partners or not at all.
-- Known targets are mostly cytokines, receptors and kinases, so "novel" hits are mostly new genes in familiar classes.
-- Single-cell foundation models often don't beat simple baselines zero-shot (Kedzierska 2025; Ahlmann-Eltze 2025). Hence the ablation decides
-  their weight.
-- Transcript ≠ protein; in-silico perturbation is a hypothesis; ileal Crohn's only; uninflamed patients may be treated.
-
-## How this differs from v1 (for the rationale's ranking-logic paragraph)
-v1 ranked genes by hand-built tiers over Open Targets evidence. v2 learns one scoring function from our atlas and Geneformer features, uses
-evidence only as labels, validates out of fold against the DE baseline, and applies only general rules. No gene is placed by hand.
+## Honest limitations
+- Known targets are mostly ligands/receptors, so the label set itself biases toward extracellular signalling. Broader IBD label sets (genetics,
+  multi-target drugs) were tested and lowered held-out recall, so they weren't used.
+- Targets acting mainly on T cells or epithelium are scored only from what focus cells show.
+- Composition-driven genes (e.g. those rising because neutrophil-like monocytes expand, 2.5% → 31% of focus cells) are flagged, not removed, since
+  recruitment is itself IBD biology.
+- Transcript ≠ protein; ileal Crohn's only; uninflamed patients may be treated.
