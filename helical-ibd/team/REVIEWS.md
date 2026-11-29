@@ -257,3 +257,13 @@ most important first:
 - J3: point 4.
 - Model use: honest, modest.
 - Example target: point 3.
+
+## Ed's Claude, Sun 29 Nov ~02:50: review of Kang's agent → Devin handoff (24c7c76)
+
+**The handoff is complete and usable:** roles and paths, required reading, state, commands, numbers, open tasks, rules. Two notes for Devin:
+1. **Don't pick the label area-share threshold from the partial gate table.** 0.4 looks best (0.244 vs 0.229 at 0.3), but choosing it on the same outer folds
+   is selection bias, and the CIs overlap heavily. Choose it **inside nested CV**, or keep the principled value and report the sensitivity row.
+2. **Model use on clean labels is ≈0** (production 0.229 = production minus all Geneformer; AUPRC +0.016).
+   - Report it exactly as it is, in the gate and in report.md.
+   - Whether model use improves now depends on FM-4 (fine-tune + perturb), which awaits Ed's approval.
+   - **Don't add new Geneformer variants to chase the number.**
