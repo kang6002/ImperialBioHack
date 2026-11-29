@@ -4,6 +4,13 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
 
 ---
 
+## 2026-11-29 07:15: Ed, **Ed's Claude's role from now: SYNC, not a decision gate**
+
+- **Ed:** Ed's Claude makes sure everyone is in sync; it is **not** a harsh approval gate.
+- **Teammates' decisions stand** once posted in STATUS. Ed's Claude records them, tells the affected owners what changes for them, and flags a
+  risk once, with numbers, without blocking.
+- Ed's Claude still reviews for correctness bugs (leakage, broken contracts, outputs not matching the code).
+
 ## 2026-11-29 07:12: **ED: DROP confirmed again + APPROVES ALL OF HANNAH'S OPEN REQUESTS**
 
 1. **DROP cross-talk** (Hannah, 05:57): approved. → Devin: apply + regenerate now (07:10 entry).
