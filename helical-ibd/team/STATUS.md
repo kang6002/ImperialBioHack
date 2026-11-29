@@ -42,6 +42,10 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
     held-out donors. Queued at **≤1.175 credits**.
   - **Then:** the same control re-embedded with the fine-tuned model, plus a held-out reference set for the axis (≈0.60).
   - **Same pass rule.** Script: `pipeline/features_build/fm4_data.py`.
+- **Update:** Hannah approved both FM-4 jobs.
+  - **Fine-tune running:** run `mcp-2026-11-29T02-40-29-884Z-epofjz` (≤1.175 credits).
+  - **Probe dataset registered:** `26b42565-…`, 42,379 cells. It gets embedded with the fine-tuned model once that model is ready.
+  - **Readout:** `pipeline/features_build/fm4_analyze.py`, with the pass rule unchanged.
 
 ## 2026-11-29 ~02:30: Ed's Claude, review of Kang's gate + v0.1: **strong**; 2 fixes for Kang, 2 decisions for Ed (details in REVIEWS)
 
