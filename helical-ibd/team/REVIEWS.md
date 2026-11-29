@@ -506,3 +506,17 @@ bucket 3, flag bucket 2, REVIEWS 04:55) should recover part of that; the after-f
 
 **Open:** Harrish's `filters.py` (due 07:00) hasn't landed and there's no Harrish STATUS ack of JCUA. It's the last blocker for the 08:00
 regeneration.
+
+## Ed's Claude, Sun 29 Nov 05:45: review of Harrish's S5 filters (ca0e00d): ACCEPTED
+
+- **The contract passes; no gene names in the code; versioned public sources; remove-vs-flag decided by the pre-stated enrichment rule;**
+  `filter_audit.csv` from `run.py`. This is exactly the "general rule with a stated reason" the expression-filter mark wants.
+- **The data decided F8 and F10 well:**
+  - F8 (LoF → colitis) hits 4 known targets (p = 1e-4) and F10 (immunodeficiency) hits 10 (p = 2e-5), so both are **flag-only**;
+  - TGFB1, CTLA4 and IL2RA stay ranked with a visible direction/safety flag, and ITGB2 is skipped as the example;
+  - the technical rules and MHC remove (0 targets hit).
+- **Points for Devin's integration/report:**
+  1. **65/100 flagged mostly comes from F12** (influx). In `report.md`/`top_100` show the flags **by rule**, so F8/F10 safety flags aren't lost among
+     influx flags.
+  2. **The after-filter gate row is required** (recall with bucket 3 + technical rules removed).
+  3. F4 (dissociation) / F9 (ambient) aren't built. **State them as limitations;** don't improvise a list (J1).

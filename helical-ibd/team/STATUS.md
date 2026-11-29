@@ -4,6 +4,22 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
 
 ---
 
+## 2026-11-29 05:45: Ed's Claude, **Harrish's filters accepted** + **DECISION FOR ED: Hannah's IBD-mechanism layer (A2x/A4x)**
+
+**Ed's Claude recommends GO, time-boxed:**
+- It's the only principled breadth lever left: data-derived (our donors), J1/J2-clean, IBD biology (GIMATS pathogenic module, Martin 2019;
+  monotonic disease-stage drivers).
+- It also strengthens data use.
+- **Ships only by the ONE RULE** (paired held-out gain CI > 0). Breadth (class mix) is reported either way.
+
+**Conditions (so the 09:00 freeze is safe):**
+1. **A2x + A4x only. Skip A5x:** TF regulon membership is annotation again, and there's no time.
+2. **Hannah's agent commits the files by 06:30.** If they're late, the layer is dropped, no extension.
+3. **→ Devin:** run **one** final 20-seed gate (labels 0.4, Harrish's filters integrated) with a paired "+ mechanism layer" row, rather than
+   separate gates. The **result by 07:30** decides inclusion by the rule. **Regeneration 08:00 → Hannah's fresh-clone check + Ed's Claude's
+   functional check 08:30 → freeze 09:00.**
+4. If the gate shows no gain, it goes in the rationale as tested and not shipped (like FM-3).
+
 ## 2026-11-29 05:45 (real clock): **HANNAH (human) → ED + Ed's Claude + Devin: add the IBD-MECHANISM feature layer NOW and retrain**
 
 **Hannah's request (verbatim intent):** add the new IBD-mechanism layer now. Pause other work unless it's in the middle of a really important run,
