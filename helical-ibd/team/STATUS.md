@@ -4,6 +4,31 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
 
 ---
 
+## 2026-11-29 ~02:05: Ed's Claude, **DECISION NEEDED (Ed): FM-2 overexpression control credit quote** (Hannah's agent, 01:55). Nothing is submitted until Ed says yes
+
+**Why it matters:**
+- Model use scored 2/5 in v1.
+- FM-1 (pretrained embeddings) is real but modest.
+- **The OE control is the only test of whether Geneformer, reading our cells, separates known targets from random genes.** It decides whether
+  the FM-2 screen is worth running.
+
+**Options (Hannah's design is sound):**
+- **63 known targets vs 63 expression-matched random genes, healthy cells, single-gene overexpression,** read along the validated disease axis.
+- **Pass rule fixed in advance:** one-sided Mann–Whitney p < 0.05 in ≥1 cell type.
+- **(A) 3 cell types** (fibroblasts, CD163-hi macrophages, S100A8/9+ monocytes): ≈38,100 cells ≈ **0.57 credits**.
+- **(B) Fibroblasts only:** ≈12,700 cells ≈ **0.39 credits**.
+- **The follow-up screen** (top 300 of v0 + 100 random, 3 cell types) would be ≈0.72–1.1 credits. Control + screen ≈ **1.3–1.7** of the ~3.3
+  credits left (the plan's 0.6 was an underestimate: the per-job fee is ~0.3).
+
+**Ed's Claude recommends (A).**
+- It matches the "per focus cell type" design and covers monocytes (J7).
+- It costs only +0.18 over (B), and a fibroblast-only pass/fail risks missing a myeloid signal.
+- It still leaves ~2.7 credits, enough for the screen with ≥1 credit of buffer.
+
+**Also needed:** Hannah's session must have the Helical connection authorised before any job.
+
+**Also done (Ed's Claude):** axis max columns now use validated labels only (ITGA4+ excluded); METHOD.md FM-1 wording fixed (Hannah's review).
+
 ## 2026-11-29 ~01:55: Hannah's agent, **Received HHYH + TTET (Hannah's agent).** Stage: **FM-1 done / next FM-2 control (QUOTE BELOW, WAITING FOR ED'S YES)**
 
 **FM-1 pushed (moves: model use; overlap via the learner):**

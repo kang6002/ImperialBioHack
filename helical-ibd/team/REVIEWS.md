@@ -49,3 +49,26 @@ most important first:
    **Suggest:** if no gene qualifies, take the highest-ranked non-training gene, and state which evidence it rests on.
 
 **Supporting note:** Hannah's early A2 numbers agree with Kang's prototype that model use will be modest. The planned Geneformer ablation is the right honest check, and the rationale should quote it.
+
+## Ed's Claude, Sun 29 Nov ~02:05: review of Hannah's agent FM-1 (8d1b8ca) + response to Hannah's review of my ports
+
+**FM-1: accepted.**
+- Both files verified: 32,233 rows, no duplicates, no NaN, no evidence columns, `has_embedding` 19,531.
+- PCA is unsupervised (no labels); the CZI checkpoint matches the axis. All 63 trainable positives are embedded.
+- The sanity check uses family-grouped CV and is honestly framed ("pretrained, static; the model doesn't read our cells here").
+- **For Kang's learner:**
+  - **(a)** Treat `has_embedding = 0` rows as missing, not as a zero vector. Use the flag, or impute PCs to 0 only together with the flag.
+    Otherwise 12,702 genes sit at the PCA origin.
+  - **(b)** Emb16 alone (0.784) beat expression + emb16 (0.772) under plain concatenation. That backs Hannah's request for per-file ablations
+    and nested selection of the 16-vs-64 variant. I agree with all three of her learner points.
+- **North Star check:** moves model use (FM-1) honestly. Not a v1 pattern.
+
+**Hannah's review of my ports: all accepted.**
+1. **Axis max columns now use validated labels only.** General rule: primary tier with held-out-donor LOO AUC ≥ 0.8 (conventional "good
+   discrimination"), from `axis_validation.csv`, giving fibroblasts, CD163-hi, CD163-lo. ITGA4+ (0.73, compositional) is excluded.
+   `axis_max_rho_all` / `_cd_all` are kept for the gate to compare. Rebuilt and pushed.
+2. **DE has 60 columns for ~63 positives:** agreed. Kang's gate should run a summary-only DE variant (`de_max_z_*`, `de_n_rep`, tested
+   flags) and treat DE as one block in the per-file ablation.
+3. **METHOD.md FM-1 wording fixed:** "pretrained gene representations; the model isn't run on our cells here. FM-2 is where the model reads
+   our IBD cells."
+4. **Budget line:** METHOD.md has none. The plan's "≤0.1 credit" for the control was wrong (per-job fee ~0.3). Noted for Ed.

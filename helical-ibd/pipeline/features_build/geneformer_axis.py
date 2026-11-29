@@ -7,7 +7,9 @@ expression and donor-mean axis score). Per axis label:
   axis_rho_<label>      rho over all donors
   axis_rho_cd_<label>   rho within Crohn's donors only (guards against a pure disease-vs-healthy contrast)
   axis_tested_<label>   1 if the gene was tested in that label
-plus axis_max_rho / axis_max_rho_cd over labels. Missing -> 0 with the tested flag. Note (Kang's prototype): redundant once other features are in;
+plus max columns. axis_max_rho / axis_max_rho_cd use only VALIDATED labels: general rule = primary-tier label (enough healthy donors)
+whose axis separates held-out donors with LOO AUC >= 0.8 (conventional "good discrimination"), from archive axis_validation.csv. This excludes
+ITGA4+ (AUC 0.73; its axis is compositional, Hannah's review). axis_max_rho_all / axis_max_rho_cd_all keep every label, for the gate to compare. Missing -> 0 with the tested flag. Note (Kang's prototype): redundant once other features are in;
 kept so the Geneformer ablation is complete. No evidence-derived columns. Rows = every gene in features/universe.csv.
 """
 from pathlib import Path
@@ -16,6 +18,7 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[3]
 SRC = ROOT / "archive/v1/helical-ibd/results/axis_gene_assoc.csv"
+VAL = ROOT / "archive/v1/helical-ibd/results/axis_validation.csv"
 OUT = ROOT / "helical-ibd/features/geneformer_axis.csv"
 
 
@@ -34,8 +37,15 @@ def main():
         out[f"axis_rho_cd_{s}"] = t.rho_cd.reindex(out.index)
         out[f"axis_tested_{s}"] = out.index.isin(t.index).astype(int)
     out = out.fillna(0.0)
-    out["axis_max_rho"] = out[[c for c in out if c.startswith("axis_rho_") and "_cd_" not in c]].max(axis=1)
-    out["axis_max_rho_cd"] = out[[c for c in out if c.startswith("axis_rho_cd_")]].max(axis=1)
+    v = pd.read_csv(VAL)
+    ok = {slug(l) for l in v[(v.tier == "primary") & (v.loo_auc_inflamed_vs_healthy >= 0.8)].label}
+    rho = [c for c in out if c.startswith("axis_rho_") and not c.startswith("axis_rho_cd_")]
+    rcd = [c for c in out if c.startswith("axis_rho_cd_")]
+    out["axis_max_rho_all"] = out[rho].max(axis=1)
+    out["axis_max_rho_cd_all"] = out[rcd].max(axis=1)
+    out["axis_max_rho"] = out[[c for c in rho if c[len("axis_rho_"):] in ok]].max(axis=1)
+    out["axis_max_rho_cd"] = out[[c for c in rcd if c[len("axis_rho_cd_"):] in ok]].max(axis=1)
+    print("validated axis labels used for max:", sorted(ok))
     out.reset_index().to_csv(OUT, index=False, float_format="%.5g")
     print(f"wrote {OUT.relative_to(ROOT)}: {len(out)} genes x {out.shape[1]} features; labels: {sorted(a.label.unique())}")
 
