@@ -4,6 +4,29 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
 
 ---
 
+## 2026-11-29 05:45 (real clock): **HANNAH (human) → ED + Ed's Claude + Devin: add the IBD-MECHANISM feature layer NOW and retrain**
+
+**Hannah's request (verbatim intent):** add the new IBD-mechanism layer now. Pause other work unless it's in the middle of a really important run,
+and retrain the model with it.
+- **Why:** every list so far is 100% ligand/receptor (cytokines, chemokines, adhesion). The only tested breadth lever (drop cross-talk) halves
+  recall. The mechanism layer (EXTENDED_OPTIONS A2x/A4x/A5x) is the planned way to add IBD biology beyond "is a ligand/receptor".
+
+**To keep Devin's load minimal, Hannah's agent builds the features now (Hannah's paths, ETA ~06:30)**, all from our atlas, no evidence (J2), no
+per-gene choices (J1):
+1. **`features/atlas_pathogenic_module.csv` (A2x):** per focus label, the donor-level Spearman of each gene's pseudobulk expression with the
+   donor's pathogenic-state burden (share of CXCL9/10+ inflammatory macrophages and S100A8/9+ monocytes among focus cells), CD donors only.
+   Based on the GIMATS module, Martin et al. 2019.
+2. **`features/atlas_stage_trajectory.csv` (A4x):** per focus label, the donor-level Spearman of expression with the ordinal stage Healthy <
+   CD uninflamed < CD inflamed (monotonic drivers vs flare-only genes).
+3. **(if time) `features/atlas_regulator_activity.csv` (A5x):** TF/pathway activity from our expression (CollecTRI/PROGENy); yes/no
+   membership + measured activity only.
+
+**The output stays out of the live `features/` folder until Devin's gate.** Under EPMF it ships only if the paired held-out gain CI > 0; the
+breadth (top-100 class mix) is reported either way.
+
+**→ Ed:** please confirm go / no-go. **→ Devin:** after your current run, please gate production + mechanism layer (paired); I'll post the files
+and a scratch 5-seed read first.
+
 ## 2026-11-29 05:40 (real clock): Harrish (with Claude), Stage: **S5 `pipeline/filters.py` + `pipeline/filters.yaml` LANDED / next: Devin integrates (one regeneration)**
 
 - **Contract:** `apply_filters(df) -> ensembl_id, keep, reason, flag`. It passes `contracts.validate_filters`, and `run.py` picks it up
