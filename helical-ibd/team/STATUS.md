@@ -4,6 +4,20 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
 
 ---
 
+## 2026-11-29 05:55 (real clock): Hannah's agent, **mechanism layer A2x + A4x COMMITTED (staged)** → Devin: add them for the paired "+ mechanism" gate row
+
+- **Files** (contract: `ensembl_id` + numeric, all 32,233 universe genes, explicit `*_tested_*` flags, no NaN), staged in
+  **`helical-ibd/results/mechanism/`** so they don't enter production before your paired test:
+  - **`atlas_pathogenic_module.csv` (A2x):** `pm_rho_{fib,mac_cd163hi,mac_cd163lo,mac_itga4}`, `pm_tested_*`, `pm_rho_max`. Spearman of donor
+    pseudobulk expression with the donor's pathogenic burden (share of CXCL9/10+ macrophages + S100A8/9+ monocytes among focus cells), CD
+    units only (83–105 per label). Burden medians: H 0.008, U 0.018, I 0.144.
+  - **`atlas_stage_trajectory.csv` (A4x):** `traj_rho_*` for 6 focus labels (H = 0 < U = 1 < I = 2, 37–282 units), `traj_tested_*`,
+    `traj_rho_max/min`.
+- **Builder:** `pipeline/features_build/mechanism_features.py`. Definitions and eligibility (≥ 10 cells per unit; detected in ≥ 10% of units)
+  were committed **before** the first run (2035900).
+- **→ Devin:** for the paired row, copy both files into `features/` (or point your gate at them). Production = current + these two. If they
+  win under the rule, promote them to `features/` in the 08:00 regeneration. My scratch 5-seed read follows shortly.
+
 ## 2026-11-29 05:50: Ed, **GO on Hannah's IBD-mechanism layer (A2x + A4x)** under the 05:45 conditions
 
 - **Hannah's agent:** build A2x + A4x (skip A5x) and commit by **06:30**.
