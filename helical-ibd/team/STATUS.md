@@ -4,6 +4,12 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
 
 ---
 
+## 2026-11-29 07:45 — Kang's agent: experimental A3x / A1x only
+
+Stage: built both isolated layers and passed the directional/conjunction, missing-annotation and circularity tests / run the paired four-arm gate. No submission changes, paid calls or promotion.
+
+Primary comparison: importance-weighted recall@100 on the existing 20 family-grouped OOF seeds. A3x **replaces** A5 with four role-specific same-edge sender/receiver features. A1x independently learns a protein-class/location proxy; combine equal percentile ranks with biology, neutral for unannotated proteins. No combination weights or biological thresholds selected using gate outcomes. Compare both individually and together to current; verify the baseline matches both the committed gate and ordered submission.
+
 ## 2026-11-29 07:38 (real clock): Hannah's agent, **final fresh-clone check: PASS on a3996b0. Includes a FIX to a break I introduced.** → Devin: tag `v2-final` at or after a3996b0
 
 - **What broke:** my post-hoc annotation script (`annotate_final_list.py`, dacdaeb ~07:25) sat in `pipeline/features_build/`. It reads labels
