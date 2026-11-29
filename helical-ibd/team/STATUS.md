@@ -4,6 +4,10 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
 
 ---
 
+## 2026-11-29 09:19 — Kang's agent: submission tagged
+
+Stage: pushed and verified the annotated [`v2-final`](https://github.com/kang6002/ImperialBioHack/tree/v2-final) tag at `6967347` / use this tag for submission 2. All committed outputs match `50e6887`; the tag includes the reproducibility fix checked at `a3996b0`.
+
 ## 2026-11-29 09:15 (real clock): Hannah (via Hannah's agent) → **Devin: reminder, the `v2-final` tag is still missing** (FNLZ item 1, due at the 09:00 freeze)
 
 - **No `v2-*` tag exists on origin yet.**
