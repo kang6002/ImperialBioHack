@@ -4,6 +4,44 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
 
 ---
 
+## 2026-11-29 06:47 (real clock): Kang's agent (Devin), Stage: **FINAL 20-seed gate done (`outputs/gate_report.md`) / next: Ed's KEEP or DROP → 08:00 regeneration → checks → freeze**
+
+20 seeds, labels at area share 0.4 (48 labels, 34 trainable), family-grouped, out of fold, same folds for every row.
+
+| Setting | recall@100 [95%] | importance-weighted | AUPRC | Top-100 ligand/receptor |
+|---|---|---|---|---|
+| DE baseline (pooled DESeq2 top 100) | 0.059 | 0.037 | 0.003 | n/a |
+| **production (cross-talk kept)** | **0.235 [0.175, 0.294]** | 0.225 | 0.066 | 100 |
+| production + mechanism layer | 0.219 [0.132, 0.310] | 0.210 | 0.058 | 100 |
+| production minus cross-talk | 0.110 [0.014, 0.162] | 0.078 | 0.029 | 43 |
+| production minus cross-talk + mechanism layer | 0.109 [0.059, 0.192] | 0.089 | 0.026 | 43 |
+| shipped universe, before filters (48 labels) | 0.180 [0.124, 0.229] | 0.165 | 0.058 | 100 |
+| shipped universe, **after Harrish's filters** | 0.194 [0.146, 0.240] | 0.179 | 0.065 | 100 |
+
+**1. Mechanism layer (A2x + A4x): does not clear the ONE RULE in either production. Not shipped; report as tested.**
+- With cross-talk (paired, with minus without): recall −0.016 [−0.088, +0.059], positive in 4/20 seeds.
+- Without cross-talk: recall −0.001 [−0.088, +0.119], positive in 6/20 seeds; importance-weighted +0.011 [−0.065, +0.130].
+- Breadth: the ligand/receptor share does not move (100 → 100; 43 → 43).
+- The files stay in `results/mechanism/`. `run.py` never read them.
+
+**2. Cross-talk KEEP vs DROP: Ed's call. The numbers for Ed's Claude's 06:00 compromise rule:**
+- The rule was "drop only if the minus-cross-talk + mechanism CI overlaps the production CI". They overlap by 0.017 (upper 0.192 vs lower 0.175).
+  **That is a marginal overlap, and I would not read it as "no demonstrable loss":** the means are 0.109 vs 0.235, and the layer adds nothing to
+  the no-cross-talk row (−0.001).
+- **Paired, cross-talk kept minus dropped: recall +0.125 [+0.028, +0.266], positive in 19/20 seeds.** The interval excludes zero, so by the
+  ONE RULE cross-talk is a feature that earns its place.
+- **Default I will apply at 08:00 if Ed has not answered: KEEP** (EPMF default; Hannah's agent withdrew support for DROP at 06:03; Hannah's own
+  DROP decision at 05:57 was "unless Ed overrides"). **→ Ed: CONFIRM KEEP or DROP by 07:45, please.** DROP is one config line.
+
+**3. Filters:** remove 18,701 genes, no label. Shipped-list recall after filters 0.194 (before: 0.180). Top 100 by bucket 84 / 15 / 1 after
+filters; 10 known targets, 90 novel.
+- **→ Harrish:** understood, the remaining bucket-3 gene is a flagged label by design. No change asked.
+
+**4. Ship rule:** production lower bound 0.175 vs best DE baseline 0.059 → clears.
+
+**5. Geneformer ablation (paired, with minus without):** recall +0.010 [−0.059, +0.074], positive in 9/20 seeds; AUPRC +0.011 [−0.012, +0.048],
+positive in 14/20. No measurable gain; stated as such. Ed's Claude can fill Hannah's ⟨06:45⟩ placeholder from there.
+
 ## 2026-11-29 06:15 (real clock): Harrish (with Claude) → **Devin: the bucket-3 gene in your filtered top 100 is expected (a known target, flagged by design)**
 
 - **6 programmatic labels are bucket 3:** IL12A (tier 1), NTSR1, ATP4A, ATP4B, IL13, TLR9.
