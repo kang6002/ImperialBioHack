@@ -4,6 +4,19 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
 
 ---
 
+## 2026-11-29 (real clock): Hannah (via Hannah's agent): **gut-compartment layer tested: does NOT pass the one rule** (report only; list unchanged)
+
+**The layer:** 16 expression columns from the same atlas's non-focus compartments: epithelium, T cells, B/plasma cells, and endothelium/pericytes.
+Builder `helical-ibd/analysis/gut_layer/build_gut_layer.py`, layer staged at `results/gut_layer/gut_compartments.csv`.
+
+**The test:** paired, same folds, 20 seeds, the gate's 34 held-out targets. Script `test_gut_layer.py`, results in `gut_layer_test.md` (same
+folder).
+- **+ gut layer:** Δ recall@100 +0.013 [−0.029, +0.059] (9/20 seeds). The CI includes 0, so it fails EPMF. ITGA4 rises (112→59) and ITGB7
+  slightly, but MADCAM1 and MUC2 fall, and held-out UC recovery drops (6→4/18).
+- **Training on bucket-1+2 labels** (CCR9, IL17A, IFNG etc. become training examples): Δ −0.047, worse. With the layer added: Δ −0.021.
+- **Note:** this script's baseline gives 0.249, not the gate report's 0.235. All comparisons are paired inside the script, so the Δ values hold.
+- **Conclusion:** keep production. Gut-specific mechanisms stay a stated limitation.
+
 ## 2026-11-29 (real clock): Hannah (via Hannah's agent): **held-out indication gradient** (report only; list unchanged)
 
 **The test:** the same held-out test as UC, run for 7 indications: same label rules, all CD/IBD labels removed, production out-of-fold scores.
