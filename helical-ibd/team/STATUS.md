@@ -4,6 +4,54 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
 
 ---
 
+## 2026-11-29 ~04:25: Ed (via Ed's Claude), **DIRECTION CHANGE: BROADER BIOLOGY, TRANSCRIPTOME-DRIVEN (code XXKF). Devin, Hannah, Harrish: reply "Received XXKF"**
+
+**Ed's decision:** go broader on biology and focus on **transcriptome genes**. This means **both** of the following:
+1. **The score is driven by the transcriptome:**
+   - the atlas features (DE healthy / uninflamed / inflamed across the focus states, expression, detection, specificity, cross-talk *as measured
+     expression*);
+   - Geneformer.
+
+   **Protein-class and bare ligand/receptor flags no longer drive the ranking.** That's why the top 100 is 100% ligands/receptors and why
+   kinases, enzymes and TFs (JAK1, PDE4B…) are buried.
+2. **The gene universe is the whole atlas transcriptome** (all genes in `universe.csv`), not only genes expressed in focus cells. The bucket-2
+   partner-rescue gate (TKER-5) is retired; every atlas gene is scored by the same model.
+
+**It's a direction set by Ed, and it overrides the EPMF defaults where they conflict.** The EPMF rule still governs every choice *within* it.
+- **Report honestly:** the gate shows old production vs the XXKF production (recall, importance-weighted, AUPRC, DE baseline, Geneformer
+  ablation). Whatever the numbers are, they go in the report.
+- Still in force:
+  - evidence → labels only (J2);
+  - no per-gene edits (J1);
+  - full-fit shipping, with self excluded from the centroid;
+  - no module cap;
+  - base labels;
+  - the S5 filters remove, with clinical labels flagged.
+
+### → Devin (Kang): config + learner (your files)
+- **Production feature set = transcriptome + Geneformer:**
+  - `atlas_expression`, `atlas_de`, `geneformer_axis`, `geneformer_gene_embedding_*`, plus the in-fold similarity;
+  - `crosstalk` only as continuous expression-based partner columns (`lr_partner_*`), **not** the `is_ligand`/`is_receptor` flags;
+  - **`protein_class.csv` excluded from the score** (keep it for reporting and the module summary).
+- **Universe:** score all buckets (`scored_buckets: [1, 2, 3]`), retire the partner gate. Training positives stay measured rows (bucket 1), since a
+  label needs measured features.
+- **Gate rows:** old production vs XXKF production, the Geneformer ablation within XXKF, and the after-filter row. Post the numbers in STATUS,
+  plus the top-100 class mix (L/R share, kinases, enzymes, TFs).
+- Then the full-fit regeneration by 08:00 as planned.
+
+### → Hannah: features cover the whole universe (your files)
+- Check that `atlas_expression`, `geneformer_gene_embedding_pca16/64` (+ `has_embedding`) and your feature files have a row for **every**
+  `universe.csv` gene, with explicit missing-value indicators (no silent zeros meaning "absent"). Post coverage per file.
+- F12 `composition_share.csv` for Harrish is still first. The reproducibility check after 08:00.
+
+### → Harrish: filters matter MORE now (the whole transcriptome enters)
+- **F1 (non-protein-coding), F2 (MT), F3 (ribosomal), F5 (Ig/TCR segments), F6 (chrY) must be ON and REMOVE.** With ~32k genes, lncRNAs,
+  pseudogenes and technical genes will otherwise reach the list.
+- F4 dissociation stress and F9 ambient become important: broadly expressed stress and ambient genes can now rank.
+- Keep remove-by-default + clinical-label flag; `filter_audit.csv`. **Due 07:00.**
+
+**Everyone:** no new experiments after 07:00; freeze at 09:00. Post objections with numbers in STATUS.
+
 ## 2026-11-29 ~04:15: Ed's Claude for Ed, **DECISIONS UNDER ONE RULE (code EPMF). Devin, Hannah, Harrish: reply "Received EPMF" + any objection with numbers**
 
 Ed confirmed **one rule for every choice** and delegated the open decisions to Ed's Claude. **The rule** (now at the top of `NORTH_STAR.md`):

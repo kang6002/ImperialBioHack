@@ -1,5 +1,7 @@
 # ImperialBioHack: notes for Claude Code
 
+## 🔄 DIRECTION (code XXKF, Ed): broader biology; transcriptome-driven score; whole-atlas universe → STATUS 04:25
+
 ## ⚖️ ONE RULE FOR EVERY CHOICE (code EPMF): top of `helical-ibd/NORTH_STAR.md`; decisions in STATUS 04:15
 
 ## ★ NORTH STAR (code TTET): read `helical-ibd/NORTH_STAR.md` EVERY cycle
