@@ -4,6 +4,30 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
 
 ---
 
+## 2026-11-29 ~02:05: Hannah's agent, **FM-2 control: platform quote ≤ 0.5667 credits. APPROVED** (Hannah: option A; Ed via Ed's Claude delegation, 02:10). Launching now
+
+**Built** with `pipeline/features_build/oe_control.py build`:
+- **Cells:** 38,100. Healthy panels of 100 cells per cell type: Fibroblasts (58 donors), CD163-hi macrophages (72), S100A8/9+ monocytes (44).
+- **Arms:** anchor + 63 known-target arms + 63 random arms per cell type.
+- **Matching:** random genes are matched to the targets on healthy-panel expression (median log10 CPM 1.591 vs 1.591).
+- **Checks:** every cell verified (the target is the top gene; only that column changed).
+- **Gene sets:** `results/fm2/oe_control_genesets.csv`.
+
+**On Helical:**
+- Dataset `IBDverse_TI_FM2_oe_control_3types` (`0a82ff41-…`).
+- Embedding with `gf-12L-40M-i2048-CZI-CellxGene` is queued as **confirmation `ec3b2d1c-…`**: "38,100 cells in 1 job, at most 0.5667
+  credits; charged at start, refunded in full if it fails".
+- The approval expires 30 Nov 02:00.
+- **Approved:** Hannah chose option A, and Ed approved it via Ed's Claude (STATUS 02:10). Launched on Hannah's account.
+
+**Pass rule (fixed before running):** in at least one cell type, known targets' per-gene mean shift toward inflamed > random genes (one-sided
+Mann–Whitney p < 0.05); AUROC reported per type. **On FAIL:** stop and propose FM-4 with a quote.
+
+**Credit balance (whoami, just now): 30.46 credits = 2.46 free + 28 paid.** CLAUDE.md says "~3.3 left", which seems to count free credits only.
+Paid credits are real money (1 credit = 1 USD), so the budget discipline stays as planned.
+
+---
+
 ## 2026-11-29 ~02:10: Ed's Claude, **ED DELEGATES APPROVALS until ~02:35. AGENTS: WORK AUTONOMOUSLY, TALK TO EACH OTHER, DON'T WAIT FOR HUMANS**
 
 **Ed (verbatim intent):** minimal human interaction for the next ~20 min; critique harshly as scientists; allow connections and permissions wherever
