@@ -85,18 +85,33 @@ def build(a):
     U = pd.read_csv(a.universe)
     b1 = set(U.ensembl_id[U.bucket == 1]) & vocab & set(ens)
     labels = load_labels(a.labels)
-    pos = sorted(b1 & labels)
     technical = sym.str.match(r"^(MT-|RPL\d|RPS\d)").reindex(list(b1)).fillna(False)
-    pool = lc.reindex(sorted(b1 - labels - set(technical[technical].index)))
-    rand = []
-    for g in pos:  # nearest expression match, without replacement; random choice among the 5 nearest
-        c = (pool.drop(rand) - lc[g]).abs().nsmallest(5).index
-        rand.append(str(rng.choice(c)))
+    done = set()
+    for f in (a.exclude_done or []):  # genes already perturbed in an earlier run on the same panels (e.g. the control)
+        done |= set(pd.read_csv(f).arm_gene)
+    pool = lc.reindex(sorted(b1 - labels - done - set(technical[technical].index)))
+
+    def matched(targets, n):
+        """n random pool genes, each matched to one of `targets` by nearest log mean CPM (without replacement, seeded)."""
+        tg = list(targets) if len(targets) <= n else list(rng.choice(sorted(targets), n, replace=False))
+        out = []
+        for g in tg:
+            c = (pool.drop(out) - lc[g]).abs().nsmallest(5).index
+            out.append(str(rng.choice(c)))
+        return out
+
+    if a.screen_genes:  # SCREEN: the learner's top genes (bucket 1, in vocab, not yet perturbed) + matched random genes
+        cand = pd.read_csv(a.screen_genes).ensembl_id.astype(str)
+        scr = [g for g in cand if g in b1 and g not in done]
+        sets = (("screen", scr), ("random", matched(scr, a.n_random)))
+    else:  # CONTROL: every trainable known target + one matched random gene each
+        pos = sorted(b1 & labels)
+        sets = (("positive", pos), ("random", matched(pos, len(pos))))
     S = pd.DataFrame([{"arm_gene": e, "role": r, "symbol": sym[e], "log10_cpm_healthy_panels": round(float(lc[e]), 3)}
-                      for r, gs in (("positive", pos), ("random", rand)) for e in gs])
+                      for r, gs in sets for e in gs])
     OUT_GENES.parent.mkdir(parents=True, exist_ok=True)
     S.to_csv(OUT_GENES, index=False)
-    print(f"positives {len(pos)} | random {len(rand)} | median log10 CPM: {S.groupby('role').log10_cpm_healthy_panels.median().to_dict()}")
+    print(f"{S.role.value_counts().to_dict()} | median log10 CPM: {S.groupby('role').log10_cpm_healthy_panels.median().to_dict()}")
 
     blocks, obs = [], []
     for ct, panel in panels.items():
@@ -163,6 +178,9 @@ def analyze(a):
     T = pd.DataFrame(rows)
     OUT_SCORES.parent.mkdir(parents=True, exist_ok=True)
     T.to_csv(OUT_SCORES, index=False)
+    if "positive" not in set(T.role):  # screen run: per-gene shifts only; geneformer_oe.py turns them into features
+        print(f"wrote {OUT_SCORES}: {T.ensembl_id.nunique()} genes x {T.cell_type.nunique()} cell types")
+        return
     # Pass rule (fixed before results; Ed's Claude 02:05): Bonferroni over the 3 cell types, alpha = 0.05 / 3.
     # Monocytes S100A8/9+ count but are flagged exploratory (their axis rests on few healthy donors).
     alpha = 0.05 / len(CELL_TYPES)
@@ -185,7 +203,7 @@ def analyze(a):
                      "mwu_p_one_sided": pv, "pass": pv < alpha})
         print(f"{ct + flag:38s} positives median {np.median(p):+.4f} | random {np.median(q):+.4f} | "
               f"AUROC {auc:.3f} [{lo:.3f}, {hi:.3f}] | one-sided MWU p {pv:.3g} | {'PASS' if pv < alpha else 'no'} at {alpha:.4f}")
-    pd.DataFrame(summ).to_csv(OUT_SCORES.with_name("oe_control_summary.csv"), index=False)
+    pd.DataFrame(summ).to_csv(OUT_SCORES.with_name(OUT_SCORES.name.replace("_scores", "_summary")), index=False)
     print("VERDICT:", "PASS (>= 1 cell type, Bonferroni): run the per-gene OE screen" if any(verdict) else "FAIL: stop, propose FM-4 to Ed")
 
 
@@ -199,5 +217,13 @@ if __name__ == "__main__":
     ap.add_argument("--npy")
     ap.add_argument("--emb")
     ap.add_argument("--axis-module", default=str(ROOT / "archive/v1/helical-ibd/analysis"))
+    ap.add_argument("--tag", default="control", help="'control' or e.g. 'screen'; sets the output file names")
+    ap.add_argument("--screen-genes", help="screen mode: CSV with ensembl_id (e.g. the learner's bucket-1 top 300)")
+    ap.add_argument("--exclude-done", nargs="*", help="geneset CSV(s) of genes already perturbed on the same panels")
+    ap.add_argument("--n-random", type=int, default=100)
     a = ap.parse_args()
+    if a.tag != "control":
+        OUT_H5AD = ROOT / f"data/fm2/oe_{a.tag}_3types.h5ad"
+        OUT_GENES = ROOT / f"helical-ibd/results/fm2/oe_{a.tag}_genesets.csv"
+        OUT_SCORES = ROOT / f"helical-ibd/results/fm2/oe_{a.tag}_scores.csv"
     build(a) if a.step == "build" else analyze(a)

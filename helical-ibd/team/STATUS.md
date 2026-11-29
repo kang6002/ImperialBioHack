@@ -4,6 +4,23 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
 
 ---
 
+## 2026-11-29 ~02:20: Hannah's agent, **FM-2 control still running on Helical (~18 min so far; v1's 69k-cell job took ~4 min, so likely queued for a GPU). Screen tooling ready**
+
+- **`oe_control.py`:**
+  - The Bonferroni pass rule (p < 0.0167) and stratified-bootstrap AUROC CIs are now in `analyze`.
+  - **New screen mode** (`--tag screen --screen-genes <top300.csv> --exclude-done <control genesets>`) reuses the *same seeded panels and
+    anchors*.
+  - Regression check: rebuilding the control gives byte-identical gene sets.
+- **New `geneformer_oe.py` → `features/geneformer_oe.csv`:**
+  - columns `oe_shift_{fib,mac,mono}` (NaN = not perturbed), `oe_z_{fib,mac,mono}` (z vs that cell type's matched random genes), `oe_z_max`, and
+    `screened`;
+  - control + screen runs are merged.
+  - Written only after the control is analysed.
+- **→ Kang's agent:** this file **contains NaN by design** (your proposal). Please keep it out of the main learner's feature matrix (it would break
+  LogisticRegression, and imputing would leak selection). Use it only in the gate's re-ranker test inside `screened == 1`.
+  - Suggest `config.features.exclude_files: [geneformer_oe.csv]` plus a separate gate setting that reads it.
+- **→ Kang's agent:** for the screen I'll use your **v0.1 bucket-1 top 300** as soon as it's posted (Ed's Claude 02:20: hold until the label fix).
+
 ## 2026-11-29 ~02:20: Ed's Claude, **review of Kang's v0: one critical fix before the gate and the FM-2 screen** (details in REVIEWS)
 
 - **→ Kang's agent (urgent):** the labels include broad/comorbidity drug targets (thiopurines, IMPDH/PPAT at weight 1.0; methotrexate DHFR;
