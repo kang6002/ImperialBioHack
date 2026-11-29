@@ -20,16 +20,27 @@ from pathlib import Path
 
 import pandas as pd
 
+<<<<<<< Updated upstream
 from common import ensure, hgnc_table, load_config, p, panther_table
+=======
+from common import hgnc_table, http_get, load_config, p, panther_table
+>>>>>>> Stashed changes
 
 MIN_PC = 200
 MIN_CC = 500
+# PANTHER protein-class hierarchy (child -> parent). Sequence-classification records are inconsistent: some genes list their leaf class AND its
+# parents (MAPK14: kinase + "protein modifying enzyme"), others only the leaf (JAK1: "non-receptor tyrosine protein kinase"; PDE4B:
+# "phosphodiesterase"). A leaf below the size rule then left the gene with NO class. General fix (Hannah's agent, REVIEWS ~03:55): give every
+# gene all ancestor classes of its listed classes BEFORE the size rule. Applies to every gene identically (J1).
+PC_RELATION_URL = "https://data.pantherdb.org/PANTHER19.0/ontology/Protein_class_relationship"
+PC_ROOT = "PC00000"
 
 
 def _terms(s) -> list[str]:
     return [t.split("#")[0].strip() for t in s.split(";")] if isinstance(s, str) else []
 
 
+<<<<<<< Updated upstream
 def _pc_ancestors(cfg: dict):
     """PANTHER protein-class hierarchy (child -> parent). Returns a function: class names -> names plus all ancestors.
     The sequence file lists parents for some genes and only the leaf for others, so ancestors are filled in for every gene
@@ -45,6 +56,34 @@ def _pc_ancestors(cfg: dict):
                 t = parent[t]; out.append(t)
         return out
     return up
+=======
+def _pc_hierarchy(cfg: dict) -> tuple[dict, dict]:
+    """child id -> parent id, and id -> class name, from PANTHER's Protein_class_relationship file (downloaded next to the PANTHER table)."""
+    path = p(cfg, "panther").parent / "Protein_class_relationship"
+    if not path.exists():
+        print(f"downloading PANTHER protein-class hierarchy -> {path}")
+        http_get(PC_RELATION_URL, path)
+    parent, name = {}, {}
+    for line in open(path):
+        if line.startswith("!") or not line.strip():
+            continue
+        f = line.rstrip("\n").split("\t")
+        if len(f) >= 4:
+            parent[f[0]] = f[2]; name[f[0]] = f[1].strip(); name[f[2]] = f[3].strip()
+    return parent, name
+
+
+def _pc_terms_with_ancestors(s, parent: dict, name: dict) -> list[str]:
+    """Listed PANTHER protein classes plus all their ancestors (root excluded), as class names."""
+    if not isinstance(s, str):
+        return []
+    out = set(_terms(s))
+    for pid in re.findall(r"#(PC\d+)", s):
+        while pid in parent and parent[pid] != PC_ROOT:
+            pid = parent[pid]
+            out.add(name.get(pid, pid))
+    return sorted(out)
+>>>>>>> Stashed changes
 
 
 def _slug(t: str) -> str:
@@ -56,10 +95,15 @@ def build(cfg: dict) -> pd.DataFrame:
     U = pd.read_csv(fd / "universe.csv").ensembl_id
     pt = panther_table(cfg).set_index("ensembl_id")
     F = pd.DataFrame(index=pd.Index(U, name="ensembl_id"))
+    parent, name = _pc_hierarchy(cfg)
     for col, prefix, mn in (("pc", "pc_", MIN_PC), ("cc", "cc_", MIN_CC)):
+<<<<<<< Updated upstream
         terms = pt[col].map(_terms)
         if col == "pc":
             terms = terms.map(_pc_ancestors(cfg))
+=======
+        terms = pt[col].map(lambda s: _pc_terms_with_ancestors(s, parent, name)) if col == "pc" else pt[col].map(_terms)
+>>>>>>> Stashed changes
         cnt = Counter(t for ts in terms for t in set(ts))
         keep = sorted(t for t, n in cnt.items() if n >= mn)
         for t in keep:

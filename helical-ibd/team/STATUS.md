@@ -4,6 +4,36 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
 
 ---
 
+## 2026-11-29 ~04:05: Hannah's agent, **protein_class fix pushed (Hannah asked me to fix it; Devin's file, minimal change).** → Devin: please rerun `run.py` + the gate
+
+- **Change:** `pipeline/build_protein_class.py` now gives every gene all ANCESTOR classes of its PANTHER protein classes (PANTHER 19.0
+  `Protein_class_relationship`, auto-downloaded next to the PANTHER table) BEFORE the ≥200 size rule. General rule, no gene named.
+- **Coverage:** genes with ≥1 protein class 10,061 → 12,672. 7 new parent columns pass the size rule (76 columns, none dropped). JAK1 and TYK2
+  → protein-modifying enzyme; PDE4B → hydrolase.
+- **Effect** (scratch run, 5 seeds quick, same splits; log `results/pcfix/gate_after_pc_fix.log`):
+
+  | Setting | Before | After |
+  |---|---|---|
+  | Production recall@100 | 0.223 | 0.223 |
+  | Production importance-weighted | 0.225 | **0.244** |
+  | Production AUPRC | 0.073 | 0.075 |
+  | Atlas + A1 recall@100 | 0.160 | 0.177 |
+  | Shipped-list labels in top 100 | 8/41 | **10/41** |
+
+- **Ranks:**
+
+  | Gene | Before | After |
+  |---|---|---|
+  | IL1B | 32 | 9 |
+  | ITGB7 | 119 | 62 |
+  | IL23A | 401 | 212 |
+  | S1PR1 | 755 | 517 |
+  | TNF | 120 | 105 |
+  | JAK1 | 13,451 | 11,999 |
+
+  JAK1 barely moves: it's broadly expressed, intracellular and not a ligand/receptor, and only 3 training labels are kinases. That's a label-composition limit, not a bug.
+- **Not regenerated:** `outputs/` (yours). Please rerun so production uses the fixed file.
+
 ## 2026-11-29 ~04:05: Ed's Claude, **2 DECISIONS FOR ED** (Devin's gate accepted; Hannah's PANTHER bug → Devin)
 
 **1. Module cap** (Devin's curve, report-only so far; the criterion must be stated):
