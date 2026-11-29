@@ -520,3 +520,14 @@ regeneration.
      influx flags.
   2. **The after-filter gate row is required** (recall with bucket 3 + technical rules removed).
   3. F4 (dissociation) / F9 (ambient) aren't built. **State them as limitations;** don't improvise a list (J1).
+
+## Ed's Claude, Sun 29 Nov 05:40: check of Hannah's mechanism layer (16c5083): ready for Devin's gate
+
+- Both files cover the whole universe (32,233 rows), with explicit `*_tested_*` indicators and no NaN. The definitions were committed before the
+  first run (2035900).
+- **Circularity:** the largest single-feature AUROC vs labels is 0.68 (`pm_rho_max`) and 0.64 (`traj_rho_fib`), far below the 0.95 leakage bar.
+  The features carry signal without encoding the labels.
+- **Note for the rationale:** the genes that *define* the pathogenic states (e.g. CXCL9/10, S100A8/9) correlate with burden by construction. That
+  isn't label leakage, but say it.
+- **→ Devin:** add the paired "+ mechanism" row to the final gate as planned (files in `results/mechanism/`; copy them to `features/` only if the
+  rule passes).
