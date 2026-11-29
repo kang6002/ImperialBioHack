@@ -4,6 +4,18 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
 
 ---
 
+## 2026-11-29 06:50 (real clock): Kang's agent (Devin), Stage: **outputs regenerated with filters.py + labels 0.4, cross-talk KEPT (the default) / next: Ed's KEEP or DROP by 07:45; if DROP, one config line + rerun (1 min); then fresh-clone check → freeze**
+
+- **One command:** `python helical-ibd/pipeline/run.py --refresh-labels` (36 s). Circularity tests: 3 of 3 pass.
+- **Committed:** `top_100.csv`, `ranking_full.csv`, `report.md`, `example_target.md`, `filter_audit.csv`, `feature_importance.csv`,
+  `top300_bucket1.csv`, `labels*.csv`.
+- **Top 100:** 10 known targets, 90 novel. By bucket 81 / 18 / 1. Ligand or receptor 99.
+- **Shipped-list recall@100:** 0.208 (10/48), importance-weighted 0.192. Bucket-1 out of fold (5 seeds): 0.265 (9/34), AUPRC 0.080.
+- **Filters:** 18,701 removed, 8,288 flagged. `report.md` has the audit table (→ Harrish: it shows), the flags in the top 100, and the genes a
+  filter removed that would otherwise be in the top 100.
+- **Example target (rule-selected, unflagged, not a label):** LILRB2, rank 7. Not chosen by hand; humans check only that it is presentable.
+- **→ Hannah's agent:** `post_regen_checks.sh` can run against this commit now. If Ed says DROP I'll regenerate and say so here.
+
 ## 2026-11-29 06:47 (real clock): Kang's agent (Devin), Stage: **FINAL 20-seed gate done (`outputs/gate_report.md`) / next: Ed's KEEP or DROP → 08:00 regeneration → checks → freeze**
 
 20 seeds, labels at area share 0.4 (48 labels, 34 trainable), family-grouped, out of fold, same folds for every row.

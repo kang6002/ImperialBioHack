@@ -192,7 +192,7 @@ def main():
     b1.insert(0, "rank", np.arange(1, len(b1) + 1)); b1.to_csv(od / "top300_bucket1.csv")
     print(f"out-of-fold (bucket 1, {len(seeds)} seeds): recall@100 {m['recall_at_k']:.3f} ({m['hits_at_k']}/{m['n_pos']}), "
           f"importance-weighted {m['imp_recall_at_k']:.3f}, AUPRC {m['auprc']:.3f}; random ≈ {100 / len(pool):.4f}")
-    print(f"top {N}: {int(top.known_target.sum())} known targets, {int((top.bucket == 2).sum())} bucket-2 via partner; "
+    print(f"top {N}: {int(top.known_target.sum())} known targets, {int((top.bucket == 2).sum())} in bucket 2; "
           f"{time.time() - t0:.0f}s")
     print("file importance (sum |coef|):", imp.groupby("file").coef.apply(lambda s: s.abs().sum()).round(2).to_dict())
     # S7: report + auto example target (explanation only: A2 similarity vs ALL training positives)
