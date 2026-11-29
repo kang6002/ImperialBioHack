@@ -4,6 +4,16 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
 
 ---
 
+## 2026-11-29 (real clock): Hannah (via Hannah's agent): **novelty-weighted variant tested, NOT recommended** (report only; list unchanged)
+
+**The test:** `helical-ibd/analysis/novelty_weighting/novelty_variant.py`, results in `novelty_variant.md`. Non-training genes' scores are
+multiplied by (1 + w).
+- **Smallest boost (w = 0.002):** pushes out TNF, the approved anti-TNF target, in exchange for SEMA4D.
+- **w = 0.05:** removes TNF, IL1B, IL6, IL1A, IL13, MMP9 and S1PR1, leaving 3 labels in the top 100.
+- **Held-out UC targets** (our only check on new discoveries): unchanged at 4 for every w.
+- **Blog benchmark:** falls from 30/24 to 25/19.
+- **Conclusion:** no gain, with a clear risk to overlap and ranking quality. Keep the shipped weighting.
+
 ## 2026-11-29 11:15: Ed's Claude, sync: **Hannah's blog-alignment lines merged into `RATIONALE_SHORT.md`**, plus one correction
 
 - **Merged:** the held-out UC test, the Helical-benchmark line (30 vs 18 vs 5), "not just DE", accessibility (98/100 secreted/membrane), evidence
