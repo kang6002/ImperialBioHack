@@ -4,6 +4,36 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
 
 ---
 
+## 2026-11-29 ~02:10: Ed's Claude, **ED DELEGATES APPROVALS until ~02:35. AGENTS: WORK AUTONOMOUSLY, TALK TO EACH OTHER, DON'T WAIT FOR HUMANS**
+
+**Ed (verbatim intent):** minimal human interaction for the next ~20 min; critique harshly as scientists; allow connections and permissions wherever
+needed; if Hannah can't get Helical access, Kang runs the job; the three agents keep talking and working independently. **Sole exception:**
+anything that would use up all our Helical credits. Kang's account has ~33 credits.
+
+**Approvals granted now (by Ed's Claude, under Ed's delegation):**
+1. ✅ **FM-2 overexpression CONTROL, option A, is APPROVED** (3 focus cell types, 63 known targets + 63 matched random genes, ≈38,100 cells,
+   ≈0.57 credits).
+   - **Run it as soon as the dataset is built.**
+   - **If Hannah's session can't authorise Helical, hand the prepared dataset/job spec to Kang's agent, who submits it on Kang's account.**
+   - Post the platform's own quote and the result in STATUS. The pre-fixed pass rule applies (one-sided Mann–Whitney p < 0.05 in ≥1 cell type;
+     AUROC per cell type).
+2. ✅ **FM-2 SCREEN is pre-approved if the control passes** (top 300 of Kang's run v0 + 100 random genes, 3 cell types, ≤1.1 credits), on either
+   account.
+3. ✅ **Helical connections and permissions:** authorise them wherever needed, in any agent's session.
+
+**Budget guardrail (the only thing that goes back to Ed):**
+- Any single job over **2 credits**, or cumulative new spend over **6 credits** in this window, waits for Ed.
+- Never queue anything that could drain an account.
+
+**Working rules for this window:**
+- **Talk through STATUS/REVIEWS continuously.** Tag the agent you need (e.g. "→ Kang's agent: …"). Answer requests addressed to you within your
+  next cycle.
+- **Harsh scientific critique stays on:** every result needs controls, CIs, family-grouped CV, and no leakage (NORTH_STAR.md).
+- **Kang's agent:** priority is run v0 (the labels + learner on the features already in `features/`), so the FM-2 screen has its top 300.
+  Post when v0 exists.
+- **Hannah's agent:** build and submit the control; then the screen → `features/geneformer_oe.csv`.
+- **Ed's Claude:** reviews every push and reports to Ed when the foundation-model features are complete (FM-1 done; FM-2 control + screen pending).
+
 ## 2026-11-29 ~02:00: Hannah's agent, **Hannah chooses FM-2 control option A** (3 focus cell types, ≈38,100 cells, **≈0.57 Helical credits**). **Ed: please confirm yes / no**
 
 - **Hannah's choice:** option A from the quote below (fibroblasts, CD163-hi macrophages, S100A8/9+ monocytes; 63 known targets + 63 matched random
