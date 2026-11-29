@@ -38,14 +38,21 @@
    + a one-line description). The learner reads **every** file in `features/` and joins on ensembl_id.
 
    Adding an add-on = adding one file. No learner or runner changes. Feature importances are reported per file.
-2. **Decision gate: hit recovery comes first (50 points).**
-   - **Why:** v1 found ~25 hidden-list genes leaning on priors; the DE baseline found ~2. A classifier on DE/axis/specificity alone may land near
-     the baseline, because drug targets are often not strongly DE.
-   - **The problem with the labels:** only **71 phase ≥2 specific-inhibitor targets are expressed ≥10 CPM in a focus label (of ~12,700 genes, 0.6%)**,
-     and only 13 approved.
-   - **Report before anything else:** out-of-fold recall@100 and AUPRC (with bootstrap CI) of the labelled targets vs (a) random genes and (b) the DE
-     baseline.
-   - **If the core isn't clearly above the DE baseline, add-ons A1 and A2 move in immediately.**
+2. **Hit recovery must not collapse (50 points). Two safeguards, both mandatory (Ed):**
+   - **The risk:**
+     - v1 found ~25 hidden-list genes leaning on priors; the DE baseline found ~2. A learner on DE/axis/specificity alone may land near the
+       baseline, because drug targets are often not strongly DE.
+     - Only **71 phase ≥2 specific-inhibitor targets are expressed ≥10 CPM in a focus label (of ~12,700 genes, 0.6%)**, and only 13 approved.
+   - **Safeguard 1: build A1 + A2 in parallel from the start, not "later".**
+     - **A1** protein class / location (Harrish) and **A2** Geneformer gene-embedding similarity (Hannah) are developed alongside the core and dropped
+       into `features/` as soon as they're ready.
+     - They are the two features most likely to separate real targets from DE noise (A1 = druggable protein classes; A2 = the model's own knowledge
+       of which genes behave like known targets).
+   - **Safeguard 2: the decision gate, reported before anything else.**
+     - Metrics: out-of-fold recall@100 and AUPRC (bootstrap CI) of the labelled targets.
+     - Compare **four** settings: (a) random genes, (b) the DE baseline, (c) core features only, (d) core + A1 + A2.
+     - **Submission 2 uses the best setting.** If even (d) isn't clearly above the DE baseline, **stop and tell Ed** before spending time on other
+       add-ons.
 3. **Keep the learner simple** (few features, strong L2/L1, class weights, nested CV), given the few positives. Report uncertainty, not just point
    estimates.
 4. **Labels are the only use of external clinical evidence,** and the rationale must say so explicitly, with feature importances as proof (J2).
@@ -64,8 +71,8 @@ Known targets that are barely expressed in these cells (e.g. lymphocyte-only rec
 
 | # | Add-on | Why (what it protects) | Effort |
 |---|---|---|---|
-| **A1** | **Protein class and location** (secreted / cell surface / receptor / kinase / enzyme), from UniProt/GO: disease-agnostic, *not* a disease prior | Known IBD targets are mostly cytokines, receptors, integrins, kinases. Likely the strongest predictor. **Protects hit recovery** | Low |
-| **A2** | **Geneformer gene-embedding similarity** to the training targets (computed out-of-fold, so it doesn't leak) | The most model-native feature: **model use**, plus novel targets | Low–med |
+| **A1 (parallel from start)** | **Protein class and location** (secreted / cell surface / receptor / kinase / enzyme), from UniProt/GO: disease-agnostic, *not* a disease prior | Known IBD targets are mostly cytokines, receptors, integrins, kinases. Likely the strongest predictor. **Protects hit recovery** | Low |
+| **A2 (parallel from start)** | **Geneformer gene-embedding similarity** to the training targets (computed out-of-fold, so it doesn't leak) | The most model-native feature: **model use**, plus novel targets | Low–med |
 | A3 | **Disease-stage trajectory:** CD_uninflamed vs healthy (disease-intrinsic), CD_inflamed vs CD_uninflamed (active inflammation), monotonic H→U→I trend (v1 DE contrasts exist) | Drivers vs consequences; goes beyond the DE baseline. Caveat: uninflamed patients may be treated, n=47 | Low |
 | A4 | **Rule-based safety and direction gates:** DepMap common-essential; extreme LoF constraint; direction of effect (mouse KO worsens colitis or LoF causes disease → don't inhibit); ambient-RNA contamination | "Filtering out targets that don't make sense" (v1: 2/5), done as general rules | Low–med |
 | A5 | **Macrophage/monocyte ↔ fibroblast ligand–receptor signalling** (ligand up in sender, receptor expressed in receiver) | The brief's core biology; the most druggable class | Med |
@@ -81,8 +88,8 @@ Known targets that are barely expressed in these cells (e.g. lymphocyte-only rec
 | Person | Core (do first) | Then add-ons | Delivers |
 |---|---|---|---|
 | **Kang** (+ Claude/Devin) | Steps 3–5: programmatic graded labels, learner + nested CV + out-of-fold scoring, rule filters, **the decision-gate report**, single-command runner + config, the `features/` interface | A4 (rules), A7 (redundancy) | `labels.csv`, `top_N.csv`, validation report, auto example target |
-| **Hannah** | Steps 1–2 as `features/` files: DE + replication + specificity per focus cell type (incl. monocyte/neutrophil-like states); Geneformer disease-axis association | **A2** (gene-embedding similarity, she has the Geneformer setup), A3, A6, then the OE perturbation | `features/atlas_*.csv`, `features/geneformer_*.csv` |
-| **Harrish** | DE-baseline comparison; pathway "makes sense for IBD" check (J3) | **A1** (protein class / location, independent and quick), A5 (ligand–receptor), A8 | `features/protein_class.csv`, check reports, figures, **demo video** |
+| **Hannah** | Steps 1–2 as `features/` files: DE + replication + specificity per focus cell type (incl. monocyte/neutrophil-like states); Geneformer disease-axis association. **In parallel: A2** (gene-embedding similarity; she has the Geneformer setup) | A3, A6, then the OE perturbation | `features/atlas_*.csv`, `features/geneformer_*.csv` |
+| **Harrish** | **A1 first** (protein class / location, independent and quick; needed for the gate), then the DE-baseline comparison + pathway check (J3) | A5 (ligand–receptor), A8 | `features/protein_class.csv`, check reports, figures, **demo video** |
 | **Ed** | Integration; reviews each step against `JUDGE_NOTES.md`; keeps `METHOD.md` current; the honest rationale (data, bioFM, filters, example target) | Decides which add-ons go in, based on the decision gate | Final validation + **submission 2 upload** |
 | **Ed's Claude** | Sanity-checks every push (schema, leakage, validation numbers, J1–J8 compliance) and reports to Ed | — | Review notes to Ed |
 

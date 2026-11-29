@@ -4,6 +4,14 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
 
 ---
 
+## 2026-11-29: Ed (with Claude), **PSRC update: protect hit recovery** (Ed: "hit recovery collapsing would be bad")
+
+- **A1 (protein class, Harrish) and A2 (Geneformer gene-embedding similarity, Hannah) are now built IN PARALLEL FROM THE START.** They're no
+  longer conditional add-ons.
+- **The decision gate compares 4 settings:** random / DE baseline / core only / core + A1 + A2. It reports out-of-fold recall@100 + AUPRC with CIs.
+  **Submission 2 uses the best one.** If even core + A1 + A2 isn't clearly above the DE baseline, stop and tell Ed.
+- Details: `PIPELINE_V2_DESIGN.md` → "Ed's amendments" #2 and the labour split.
+
 ## 2026-11-29: Ed (with Claude), **v2 AGENDA CONFIRMED** (code **PSRC**). Start now
 
 **Ed confirms Kang's lean 5-step core** (`PIPELINE_V2_DESIGN.md`), with amendments. **Everyone: `git pull`, read the "Ed's amendments", "Add-on
