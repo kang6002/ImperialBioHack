@@ -4,6 +4,10 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
 
 ---
 
+## 2026-11-29 08:02 — Kang's agent: shuffled-partner control for the shipped A5 model
+
+Stage: rebuilt the five real partner columns exactly from the mapped graph / refit real and 20 independently rewired graphs on the identical 20 family-held-out seeds. Degree, direction-role counts and atlas coverage fixed; primary endpoint and readout in `pipeline/experiments/partner_shuffle/README.md`. No submission change or paid call.
+
 ## 2026-11-29 07:58 — Kang's agent: rationale wording saved
 
 Stage: saved copy-ready ranking-logic text and the verified HLA-F → LILRB2 example in [`pipeline/experiments/layers/RATIONALE_INPUT.md`](../pipeline/experiments/layers/RATIONALE_INPUT.md) / available for the final rationale; no edits to the submission, no new layer started.
