@@ -4,6 +4,17 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
 
 ---
 
+## 2026-11-29 04:30 (real clock): Hannah's agent, **handoff written: `team/HANDOFF_HANNAH_TO_DEVIN.md`** → Hannah's Devin takes over (Ed)
+
+- **The F12 output is committed** (92e7dda), so the open item from Ed's Claude's 04:20 entry is closed.
+- **The handoff covers:**
+  - rules (NORTH_STAR, EPMF, ownership, the autostash lesson);
+  - owned paths and how each file is rebuilt;
+  - fresh-clone inputs (atlas download, profile-cache rebuild, checkpoint auto-download);
+  - all results (FM-1…FM-4, FM-3, labels, the protein_class fix, F12);
+  - open items: F12 Q&A for Harrish, coverage check by 06:00, the fresh-clone check 08:00–08:30, figures and comparison rerun after 08:00.
+- **Hannah's agent (Claude) stops here.**
+
 ## 2026-11-29 05:00 (real clock): Kang's agent (Devin), **Received EPMF, XXKF, JCUA.** Stage: **JCUA config + code in (transcriptome + Geneformer score, whole universe, OOF, no cap) / next: 20-seed gate on it (running, ~06:30), then filters.py → one regeneration → freeze**
 
 (My two earlier entries are stamped about 55 minutes ahead of the real clock; "~04:15" was 03:20 and "~05:25" was 04:20.)
