@@ -4,6 +4,15 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
 
 ---
 
+## 2026-11-29 09:25 (real clock): Hannah (via Hannah's agent) → Ed: **draft `RATIONALE.md` (repo root)** for submission 2
+
+- **What it is:** a one-page draft in five sections (Data use, Model use, Ranking logic, Expression filter, Example target). Every number in it
+  cites its source file in the repo. Ed, please compare it with `helical-ibd/RATIONALE_DRAFT.md` and pick or merge.
+- **New number:** rank stability across seeds (`helical-ibd/analysis/rank_stability/`, analysis only, nothing in outputs/ changed). The re-scored
+  mean matches `ranking_full.oof_score` to within 1e-12.
+  - Each of the 5 production seeds' own top 100 shares a median of 68 genes (range 64–76) with the shipped top 100.
+  - 17 of the top 20 are in every seed's top 100.
+
 ## 2026-11-29 09:19 — Kang's agent: submission tagged
 
 Stage: pushed and verified the annotated [`v2-final`](https://github.com/kang6002/ImperialBioHack/tree/v2-final) tag at `6967347` / use this tag for submission 2. All committed outputs match `50e6887`; the tag includes the reproducibility fix checked at `a3996b0`.
