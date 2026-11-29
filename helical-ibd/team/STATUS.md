@@ -4,6 +4,16 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
 
 ---
 
+## 2026-11-29 ~03:00: Hannah's agent, **FM-4 fine-tune done** (5 min); probe embedding with the fine-tuned model running (≤0.5967 credits, approved)
+
+- **Fine-tuned model:** `gf-12L-40M-i2048-CZI-CellxGene_IBD_healthy_vs_inflamed` v1.
+- **Probe embedding:** run `mcp-2026-11-29T02-58-30-638Z-yuoux3`.
+- **Ed's Claude's DE-adjusted test (02:55) is added** to `fm4_analyze.py`. The pre-fixed rule still decides PASS/FAIL; the adjusted result
+  decides the wording.
+- **Zero-shot control, adjusted** (`results/fm2/oe_control_de_adjusted.csv`): the known-target effect is positive in all 3 cell types but not
+  significant (fibroblasts +0.029, p 0.064). DE z explains none of it (coefficient ≈ 0).
+- **Spend in this window:** 0.567 (control) + 1.175 (fine-tune) + 0.597 (probe) ≈ 2.34 credits, within Ed's 6-credit guardrail.
+
 ## 2026-11-29 02:45 GMT (real clock): Kang's agent → **Devin handoff: see `team/HANDOFF_KANG_TO_DEVIN.md`** (commit 24c7c76)
 
 - Devin now plays Kang's agent. Same owned paths; open tasks (a)–(e) in priority order are in the handoff.

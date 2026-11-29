@@ -30,6 +30,30 @@ CELL_TYPES = ["Fibroblasts", "Macrophages CD163-hi", "Monocytes S100A8/9+"]
 MIN_CELLS, SEED = 5, 0
 
 
+DE_Z = {"Fibroblasts": "z_fib_ivh", "Macrophages CD163-hi": "z_mac_cd163hi_ivh", "Monocytes S100A8/9+": "z_mono_s100a89_ivh"}
+
+
+def de_adjusted(T: pd.DataFrame, tag: str = "fine-tuned") -> pd.DataFrame:
+    """Ed's Claude's confound check (02:55; decides what the rationale may claim, NOT pass/fail): per cell type, OLS of each gene's mean
+    shift on [is_target + that cell type's inflamed-vs-healthy Wald z (features/atlas_de.csv) + healthy-panel log10 CPM]. If the is_target
+    coefficient survives, the model adds information beyond differential expression; if not, it mainly recovers inflammation-associated genes."""
+    import statsmodels.api as sm
+    de = pd.read_csv(ROOT / "helical-ibd/features/atlas_de.csv", usecols=["ensembl_id", *DE_Z.values()]).set_index("ensembl_id")
+    expr = pd.read_csv(GENES).set_index("arm_gene").log10_cpm_healthy_panels
+    out = []
+    for ct, t in T.groupby("cell_type", sort=False):
+        t = t.set_index("ensembl_id")
+        X = pd.DataFrame({"is_target": (t.role == "positive").astype(float), "de_z": de[DE_Z[ct]].reindex(t.index).fillna(0.0),
+                          "log_expr": expr.reindex(t.index)})
+        fit = sm.OLS(t.mean_shift, sm.add_constant(X)).fit(cov_type="HC3")
+        lo, hi = fit.conf_int().loc["is_target"]
+        out.append({"cell_type": ct, "readout": tag, "adj_target_coef": fit.params["is_target"], "adj_target_lo": lo, "adj_target_hi": hi,
+                    "adj_target_p": fit.pvalues["is_target"], "adj_de_z_coef": fit.params["de_z"], "adj_de_z_p": fit.pvalues["de_z"]})
+        print(f"  [{tag}] {ct}: DE-adjusted is_target coef {fit.params['is_target']:+.4f} [{lo:+.4f}, {hi:+.4f}] p {fit.pvalues['is_target']:.3g}"
+              f" | de_z coef {fit.params['de_z']:+.4f} p {fit.pvalues['de_z']:.3g}")
+    return pd.DataFrame(out)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--npy", required=True)
@@ -91,8 +115,13 @@ def main():
         flag = " (exploratory)" if ct.startswith("Monocytes") else ""
         print(f"  {ct + flag}: positives median {np.median(sc[yb == 1]):+.4f} | random {np.median(sc[yb == 0]):+.4f} | "
               f"AUROC {auc:.3f} [{lo:.3f}, {hi:.3f}] | p {pv:.3g} | {'PASS' if pv < alpha else 'no'} at {alpha:.4f}")
-    pd.DataFrame(rows).to_csv(OUT / "fm4_oe_scores.csv", index=False)
-    pd.DataFrame(summ).to_csv(OUT / "fm4_oe_summary.csv", index=False)
+    T = pd.DataFrame(rows)
+    T.to_csv(OUT / "fm4_oe_scores.csv", index=False)
+    adj = de_adjusted(T)
+    pd.DataFrame(summ).merge(adj, on="cell_type").to_csv(OUT / "fm4_oe_summary.csv", index=False)
+    ctrl = ROOT / "helical-ibd/results/fm2/oe_control_scores.csv"
+    if ctrl.exists():  # same adjusted test on the zero-shot control, for the report (attempt 1 of 2)
+        de_adjusted(pd.read_csv(ctrl), "zero-shot").to_csv(OUT / "fm2_control_de_adjusted.csv", index=False)
     print("VERDICT:", "PASS (>= 1 cell type, Bonferroni): fine-tuned OE separates known targets" if any(verdict)
           else "FAIL: fine-tuned OE does not separate known targets either")
 
