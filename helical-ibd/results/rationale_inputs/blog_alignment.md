@@ -66,6 +66,10 @@ anndata (the org's only public repos).
   expression-matched random genes before it could influence the ranking, and the axis and embedding features drive it."
 - **Held-out indication (Ranking logic):** "Generalisation to a held-out indication: of 18 ulcerative-colitis drug targets never used for
   training or tuning, 5 rank in our top 100 (recall 0.28 vs 0.007 random; p = 10⁻⁷)."
+- **Held-out indication gradient (preferred over the UC-only line; `analysis/heldout_indication/heldout_gradient.md`):** "Targets of
+  diseases never used for training are recovered when they share the biology: ulcerative colitis 0.28, psoriasis 0.50, rheumatoid arthritis
+  0.15 and asthma 0.18 recall@100, against 0.04 for Alzheimer's disease and 0 for schizophrenia (random 0.007)." **Caveat:** this shows
+  immune-disease biology, not IBD specificity, because psoriasis scores higher than UC. Small sets (14–59 targets).
 - **Benchmark (Ranking logic):** "On the Helical target-discovery benchmark definition (top 5% Open Targets association without RNA evidence,
   recovery@100), our list recovers 30 Crohn's targets vs 18 for the DE baseline and 5 for random."
 - **Not just DE:** "Differential expression is one input among 55 features, not the ranking: the learned score recovers 4× more held-out

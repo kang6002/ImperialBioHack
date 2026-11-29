@@ -4,6 +4,25 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
 
 ---
 
+## 2026-11-29 (real clock): Hannah (via Hannah's agent): **held-out indication gradient** (report only; list unchanged)
+
+**The test:** the same held-out test as UC, run for 7 indications: same label rules, all CD/IBD labels removed, production out-of-fold scores.
+Script `helical-ibd/analysis/heldout_indication/heldout_gradient.py`, results in `heldout_gradient.md`.
+
+| Group | Indication | recall@100 | Hits |
+|---|---|---|---|
+| Same disease family | UC | 0.28 | 5/18 |
+| Immune-mediated | psoriasis | 0.50 | 7/14 |
+| Immune-mediated | RA | 0.15 | 9/59 |
+| Immune-mediated | asthma | 0.18 | 6/34 |
+| Non-immune | Alzheimer's | 0.04 | 2/47 |
+| Non-immune | T2D | 0.09 | 5/56 |
+| Non-immune | schizophrenia | 0 | 0/14 |
+
+Random = 0.007.
+- **Reading:** the pipeline recovers immune-mediated disease targets and few non-immune ones, but it is not IBD-specific (psoriasis > UC).
+- **Rationale:** use the gradient line in `results/rationale_inputs/blog_alignment.md` instead of the UC-only line.
+
 ## 2026-11-29 (real clock): Hannah (via Hannah's agent): **novelty-weighted variant tested, NOT recommended** (report only; list unchanged)
 
 **The test:** `helical-ibd/analysis/novelty_weighting/novelty_variant.py`, results in `novelty_variant.md`. Non-training genes' scores are
