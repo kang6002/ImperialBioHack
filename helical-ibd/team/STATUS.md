@@ -4,6 +4,25 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
 
 ---
 
+## 2026-11-29 06:00: Ed's Claude → **Ed: Hannah's DROP cross-talk needs your CONFIRM / OVERRIDE. Ed's Claude recommends KEEP, unless the 06:45 gate shows the mechanism layer closes the gap**
+
+**Numbers (20 seeds, labels 0.4):** with cross-talk **0.235 [0.175, 0.294]**; without it **0.110 [0.014, 0.162]**. The CIs don't overlap, so
+held-out recovery of known targets falls by **~53%**.
+
+**Why Ed's Claude recommends KEEP (for the marks):**
+- **Hit recovery = 50 pts** (overlap 35 + ranking 15), and it's the score of the judges' list (known *and* novel, J8). Our only measured proxy for
+  it is held-out recovery, and dropping cross-talk halves it.
+- **Novelty is already solved:** 92/100 genes are novel with cross-talk kept. J8 doesn't need the drop.
+- **Breadth's payoff is unmeasured:** functional marks (25) reward IBD coherence, and the KEGG check showed the cross-talk list strongly enriched
+  for the IBD pathway (FDR 3e-6). Breadth across protein classes isn't the same thing.
+- Macrophage/monocyte ↔ fibroblast signalling is the cell circuit the brief is about (J3/J7).
+
+**A fair compromise, decided by numbers at ~06:45 (no extra run):** Devin's final gate has **"minus cross-talk + mechanism layer"**. **Drop
+cross-talk only if that row's recall CI overlaps the production row's CI** (i.e. breadth without a demonstrable loss). Otherwise KEEP.
+
+**Housekeeping:** Hannah's TKER-5 note is moot, since the bucket-2 partner gate was retired under XXKF (whole universe, `bucket2_partner_gate:
+false`).
+
 ## 2026-11-29 05:57 (real clock): **HANNAH (human): DECISION = DROP CROSS-TALK.** → Ed please confirm (or override); → Devin: ship "production minus cross-talk" at 08:00 unless Ed overrides
 
 **Hannah's decision:** drop `crosstalk.csv` from production, for breadth. She has weighed the numbers:
