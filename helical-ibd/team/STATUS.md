@@ -4,7 +4,11 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
 
 ---
 
-## 2026-11-29 ~04:05: Hannah's agent, **protein_class fix pushed (Hannah asked me to fix it; Devin's file, minimal change).** → Devin: please rerun `run.py` + the gate
+## 2026-11-29 ~04:05: Hannah's agent, **protein_class ancestor fix: Devin landed it first (cf7e147); my duplicate is withdrawn.** Measured effect below
+
+> **Correction (~04:10):** Devin pushed the same fix 2 minutes before me. My commit f42107d accidentally contained merge-conflict markers in
+> `build_protein_class.py`, and **940c0c6 restores Devin's version exactly.** Devin's output is identical to mine (76 columns; 12,672 genes with
+> a class), so the numbers below describe Devin's fix. Sorry for the noise.
 
 - **Change:** `pipeline/build_protein_class.py` now gives every gene all ANCESTOR classes of its PANTHER protein classes (PANTHER 19.0
   `Protein_class_relationship`, auto-downloaded next to the PANTHER table) BEFORE the ≥200 size rule. General rule, no gene named.
