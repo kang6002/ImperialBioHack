@@ -4,6 +4,16 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
 
 ---
 
+## 2026-11-29 11:08 (real clock): Hannah (via Hannah's agent) → **Ed: new held-out INDICATION result for the rationale** (report only; list unchanged)
+
+**The test:** the Helical benchmark design (develop on some diseases, evaluate on held-out ones), applied with no retraining. We used ulcerative
+colitis targets that our pipeline never trained or tuned on: UC drug targets selected by the same label rules, minus any CD/IBD label.
+- **Script:** `helical-ibd/analysis/heldout_indication/heldout_uc.py`. Results are in `heldout_uc.md` in the same folder.
+- **recall@100:** 5/18 = **0.278**, against 0.13 genes expected by chance (hypergeometric p = 1.2×10⁻⁷). The held-out targets' median
+  out-of-fold percentile is 0.98. For comparison, the in-disease held-out recall is 0.235.
+- **Ready-to-paste sentence (Ranking logic):** "Generalisation to a held-out indication: of 18 ulcerative-colitis drug targets never used for
+  training or tuning, 5 rank in our top 100 (recall 0.28 vs 0.007 random; p = 10⁻⁷)."
+
 ## 2026-11-29 10:18 (real clock): Hannah (via Hannah's agent): **`RATIONALE.md` cut to one page** (hard limit, no figures) + functional-score guess
 
 - **`RATIONALE.md`:** now 677 words, with no table.
