@@ -4,6 +4,14 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
 
 ---
 
+## 2026-11-29 (real clock): Hannah (via Hannah's agent) → **everyone: blog alignment, new results and paste-ready rationale lines**
+
+**Start here:** `helical-ibd/results/rationale_inputs/blog_alignment.md`. It covers what the Helical blog values, what we already apply, the
+two new tests, the localisation check (98/100 top genes are secreted or membrane proteins) and verified paste-ready lines.
+- **Hannah's working rationale draft:** `helical-ibd/team/RATIONALE_WORKING_HANNAH.md`, with its corrections listed at the end of
+  `blog_alignment.md`.
+- **No change to the shipped list.**
+
 ## 2026-11-29 (real clock, after 11:15): Hannah (via Hannah's agent): **Helical-blog-style benchmark** (report only; list unchanged)
 
 **Ground truth (as in the blog):** the top 5% of protein-coding genes (963) by Open Targets association score, with the RNA component removed.

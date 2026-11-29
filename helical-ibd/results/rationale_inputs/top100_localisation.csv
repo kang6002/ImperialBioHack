@@ -1,0 +1,101 @@
+gene,acc,tm,signal,secreted_kw,gpi,lipid,membrane_kw,loc
+PLAUR,Q03405,0,True,True,True,True,True,"Cell membrane; Cell projection, invadopodium membrane; Secreted"
+CXCR1,P25024,7,False,False,False,False,True,Cell membrane
+IL1RN,P18510,0,True,True,False,False,False,Secreted; Cytoplasm
+CXCR2,P25025,7,False,False,False,False,True,Cell membrane
+TLR2,O60603,1,True,False,False,False,True,"Membrane; Cytoplasmic vesicle, phagosome membrane; Membrane raft"
+FPR2,P25090,7,False,False,False,False,True,Cell membrane
+LILRB2,Q8N423,1,True,False,False,False,True,Cell membrane
+CCR1,P32246,7,False,False,False,False,True,Cell membrane
+OSM,P13725,0,True,True,False,False,False,Secreted
+PLAU,P00749,0,True,True,False,False,False,Secreted
+IL27,Q8NEV9,0,True,True,False,False,False,Secreted
+B2M,P61769,0,True,True,False,False,False,Secreted; Cell surface
+FPR1,P21462,7,False,False,False,False,True,Cell membrane
+ITGAM,P11215,1,True,False,False,False,True,Cell membrane; Membrane raft
+ICAM1,P05362,1,True,False,False,False,True,Cell membrane
+LILRB1,Q8NHL6,1,True,True,False,False,True,Cell membrane; Secreted
+CD93,Q9NPY3,1,True,False,False,False,True,Cell membrane
+MMP12,P39900,0,True,True,False,False,False,"Secreted, extracellular space, extracellular matrix"
+SCARF1,Q14162,1,True,False,False,False,True,Membrane
+C1QA,P02745,0,True,True,False,False,False,Secreted; Cell surface
+ITGAX,P20702,1,True,False,False,False,True,Cell membrane
+CCR5,P51681,7,False,False,False,True,True,Cell membrane
+IL1B,P01584,0,False,True,False,False,False,"Cytoplasm, cytosol; Secreted; Lysosome; Secreted, extracellular exosome"
+IL15,P40933,0,True,True,False,False,False,Secreted; Cytoplasm; Nucleus
+FPR3,P25089,7,False,False,False,False,True,Cell membrane
+GNAI2,P04899,0,False,False,False,True,True,"Cytoplasm; Cytoplasm, cytoskeleton, microtubule organizing center, centrosome; Cell membrane; Membrane"
+LTF,P02788,0,True,True,False,False,False,Secreted; Cytoplasmic granule; Cytoplasm; Nucleus
+IL2RG,P31785,1,True,False,False,False,True,Cell membrane; Cell surface
+KLRD1,Q13241,1,False,False,False,False,True,Cell membrane
+MMP9,P14780,0,True,True,False,False,False,"Secreted, extracellular space, extracellular matrix"
+IL1A,P01583,0,False,True,False,True,False,Nucleus; Cytoplasm; Secreted
+KLRC2,P26717,1,False,False,False,False,True,Cell membrane
+KLRC1,P26715,1,False,False,False,False,True,Cell membrane
+ITGB2,P05107,1,True,False,False,False,True,Cell membrane; Membrane raft
+LYZ,P61626,0,True,True,False,False,False,Secreted
+C3,P01024,0,True,True,False,False,False,Secreted; Cell surface
+TNFRSF10C,O14798,0,True,False,True,True,True,Cell membrane
+IL6,P05231,0,True,True,False,False,False,Secreted
+PTPRC,P08575,1,True,False,False,False,True,Cell membrane; Membrane raft; Synapse
+CD1B,P29016,1,True,False,False,False,True,Cell membrane; Endosome membrane; Lysosome membrane
+ADRB2,P07550,7,False,False,False,True,True,Cell membrane; Golgi apparatus
+ADGRE2,Q9UHX3,7,True,False,False,False,True,"Cell membrane; Cell projection, ruffle membrane"
+CD44,P16070,1,True,True,False,False,True,"Cell membrane; Cell projection, microvillus; Secreted"
+SERPINE1,P05121,0,True,True,False,False,False,Secreted
+SELL,P14151,1,True,False,False,False,True,Cell membrane
+TLR1,Q15399,1,True,False,False,False,True,"Cell membrane; Cytoplasmic vesicle, phagosome membrane; Membrane raft; Golgi apparatus"
+VTN,P04004,0,True,True,False,False,False,"Secreted, extracellular space; Parasitophorous vacuole"
+ACKR1,Q16570,7,False,False,False,False,True,Early endosome; Recycling endosome; Membrane
+SPP1,Q9BX95,9,False,False,False,False,True,Endoplasmic reticulum membrane; Cell membrane
+CCRL2,O00421,7,False,False,False,False,True,Cell membrane
+ADRA2A,P08913,7,False,False,False,True,True,Cell membrane
+CD8B2,A6NJW9,1,True,False,False,False,True,Cell membrane
+CCR3,P51677,7,False,False,False,False,True,Cell membrane
+FLT1,P17948,1,True,True,False,False,True,Cell membrane; Endosome; Secreted; Cytoplasm
+CD209,Q9NNX6,1,False,True,False,False,True,Membrane raft; Cell membrane; Secreted
+COL4A1,P02462,0,True,True,False,False,False,"Secreted, extracellular space, extracellular matrix, basement membrane"
+MRC1,P22897,1,True,False,False,False,True,Endosome membrane; Cell membrane
+CCR2,P41597,7,False,False,False,False,True,Cell membrane
+TNFRSF13B,O14836,1,False,False,False,False,True,Membrane
+TNFRSF17,Q02223,1,False,False,False,False,True,Cell membrane; Endomembrane system
+GZMB,P10144,0,True,True,False,False,False,Secreted; Cytolytic granule
+TNFRSF10D,Q9UBN6,1,True,False,False,False,True,Membrane
+TNFRSF10A,O00220,1,True,False,False,False,True,"Cell membrane; Membrane raft; Cytoplasm, cytosol"
+ITGAL,P20701,1,True,False,False,False,True,Cell membrane; Membrane raft
+IL2,P60568,0,True,True,False,False,False,Secreted
+KIR3DL2,P43630,1,True,False,False,False,True,Cell membrane
+IL13,P35225,0,True,True,False,False,False,Secreted
+CSF3,P09919,0,True,True,False,False,False,Secreted
+VSIR,Q9H7M9,1,True,False,False,False,True,Cell membrane
+HBEGF,Q99075,1,True,True,False,False,True,"Secreted, extracellular space; Cell membrane"
+C5AR1,P21730,7,False,False,False,False,True,Cell membrane; Cytoplasmic vesicle
+IL4,P05112,0,True,True,False,False,False,Secreted
+ITGA5,P08648,1,True,False,False,False,True,"Cell membrane; Cell junction, focal adhesion"
+IL2RA,P01589,1,True,False,False,False,True,Membrane
+TLR4,O00206,1,True,False,False,False,True,"Cell membrane; Early endosome; Cell projection, ruffle"
+CALR,P27797,0,True,True,False,False,False,"Endoplasmic reticulum lumen; Cytoplasm, cytosol; Secreted, extracellular space, extracellular matrix; Cell surface; Sarc"
+VLDLR,P98155,1,True,False,False,False,True,"Cell membrane; Membrane, clathrin-coated pit"
+TGFB1,P01137,0,True,True,False,False,False,"Secreted, extracellular space, extracellular matrix; Secreted"
+S1PR1,P21453,7,False,False,False,True,True,Cell membrane; Endosome; Membrane raft
+ENG,P17813,1,True,False,False,False,True,Cell membrane
+CXCL8,P10145,0,True,True,False,False,False,Secreted
+PGLYRP1,O75594,0,True,True,False,False,False,Secreted; Cytoplasmic granule
+CCL3L3,P16619,0,True,True,False,False,False,Secreted
+CD247,P20963,1,True,False,False,False,True,Cell membrane
+INSR,P06213,1,True,False,False,False,True,Cell membrane; Late endosome; Lysosome
+KCNN4,O15554,6,False,False,False,False,True,"Cell membrane; Cell projection, ruffle membrane"
+CD1A,P06126,1,True,False,False,False,True,Cell membrane; Membrane raft; Endosome membrane
+CD55,P08174,0,True,True,True,True,True,Cell membrane; Secreted
+PDCD1,Q15116,1,True,False,False,False,True,Cell membrane
+CXCR3,P49682,7,False,False,False,False,True,Cell membrane
+TLR6,Q9Y2C9,1,True,False,False,False,True,"Cell membrane; Cytoplasmic vesicle, phagosome membrane; Membrane raft; Golgi apparatus"
+LIF,P15018,0,True,True,False,False,False,Secreted
+NCF2,P19878,0,False,False,False,False,False,Cytoplasm
+FST,P19883,0,True,True,False,False,False,"Secreted; Nucleus, nucleolus"
+LTB,Q06643,1,False,False,False,False,True,Membrane
+CCR8,P51685,7,False,False,False,False,True,Cell membrane
+CCR4,Q9UK39,0,False,False,False,False,False,"Cytoplasm; Nucleus; Cytoplasm, perinuclear region; Mitochondrion"
+SPN,P16150,1,True,False,False,False,True,"Membrane; Cell projection, microvillus; Cell projection, uropodium; Nucleus; Nucleus, PML body"
+ASGR1,P07306,1,False,True,False,True,True,Cell membrane; Secreted
+TNF,P01375,1,False,True,False,True,True,Cell membrane; Membrane; Secreted
