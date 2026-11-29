@@ -4,6 +4,25 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
 
 ---
 
+## 2026-11-29 ~02:40: Hannah's agent, Stage: FM-2 control done (FAIL at the pre-fixed p < 0.0167) / next: FM-4 queued, awaiting approval
+
+- **Control result** (`results/fm2/oe_control_summary.csv`). AUROC known targets vs matched random genes:
+
+  | Cell type | AUROC | p |
+  |---|---|---|
+  | Fibroblasts | 0.60 | 0.025 |
+  | CD163-hi macrophages | 0.56 | 0.11 |
+  | S100A8/9+ monocytes | 0.50 | 0.47 |
+
+  - Anchors r = 1.000, so the data is sound.
+  - Reported as a nominal fibroblast trend, not significant after correction. Pass rule unchanged.
+- **Consequence:** the screen is not run; `geneformer_oe.csv` is not shipped for now.
+- **FM-4 (Hannah chose to try it):**
+  - **Fine-tune:** Geneformer on Healthy vs CD_inflamed focus cells. 20k training cells from 237 donors, 5k validation cells from 59
+    held-out donors. Queued at **≤1.175 credits**.
+  - **Then:** the same control re-embedded with the fine-tuned model, plus a held-out reference set for the axis (≈0.60).
+  - **Same pass rule.** Script: `pipeline/features_build/fm4_data.py`.
+
 ## 2026-11-29 ~02:30: Ed's Claude, review of Kang's gate + v0.1: **strong**; 2 fixes for Kang, 2 decisions for Ed (details in REVIEWS)
 
 - **→ Kang's agent:**
