@@ -72,3 +72,59 @@ most important first:
 3. **METHOD.md FM-1 wording fixed:** "pretrained gene representations; the model isn't run on our cells here. FM-2 is where the model reads
    our IBD cells."
 4. **Budget line:** METHOD.md has none. The plan's "≤0.1 credit" for the control was wrong (per-job fee ~0.3). Noted for Ed.
+
+## Ed's Claude, Sun 29 Nov ~02:20: HARSH review of Kang's agent P0+P1 (0ce6d77)
+
+**What's good (verified):**
+- The circularity test passes 3/3, including planted leaks.
+- Family-grouped StratifiedGroupKFold; out-of-fold scores; in-fold A2 similarity (self excluded).
+- Systematic PANTHER/GO-slim A1 (TKER-2); OT-only labels (TKER-1); the S1PR special case dropped (J1).
+- **v0 recall@100 7/43 vs DE baseline 0/43:** the pipeline already beats the baseline.
+
+**Critical issues, most severe first:**
+
+1. **LABEL CONTAMINATION is teaching "enzyme/transporter = target".** `labels_detail.csv` includes:
+   - antimetabolites/broad drugs: **IMPDH1/IMPDH2/PPAT (thiopurines, at weight 1.0)**, DHFR (methotrexate), FDPS (bisphosphonates), HMGCR (statins), DHODH;
+   - comorbidity/symptom drugs: SLC6A2/3/4 (antidepressants), OPRK1/OPRM1/OPRD1 (opioids), CNR1, ATP4A/B (PPIs), SLC5A2 (SGLT2), NTSR1;
+   - unclear: NCBP1/2, EPCAM.
+
+   **Consequences:**
+   - the top coefficients are `pc_oxidoreductase` (+0.33) and `pc_transferase` (+0.16);
+   - metabolic genes reach the top 30 (QDPR, PTDSS1, DHCR7, APOE, IGF2).
+
+   **This is the single biggest threat to overlap, and to J3 (it makes no sense for IBD).** It must be fixed by a **general label rule**, not a
+   hand list (J1). Options, cheapest first:
+   - **(a) Disease-specific intent:** keep a drug only if it reached phase ≥2 in **≥2 distinct trials** for the disease, or is **approved for the
+     disease**. Comorbidity and symptom trials are usually one-offs.
+   - **(b) Exclude pan-indication drugs:** drop drugs whose OT clinical record spans **≥K unrelated therapeutic areas** (e.g. antimetabolites,
+     statins, PPIs, antidepressants). K is reported, with a sensitivity check.
+   - **(c) Expression-in-tissue rule** (Kang's own prototype): a positive's target must be expressed in the target tissue's immune/stromal
+     compartment. That removes ATP4A/B, SLC6A*, OPR*, but not the IMPDH/DHFR enzymes.
+
+   **Recommend (a) + (b), with the gate reporting clean vs current labels on the same held-out set.**
+   Note: IL17A, IFNG, SMAD7, CD80/86, CCR9 (failed programmes) are labelled too. Direction of effect is Harrish's S5, but the gate should report
+   whether they change the score.
+2. **The FM-2 screen must not use the current `v0_top300.csv`.**
+   - It's built on the contaminated labels.
+   - **89/300 are bucket-2 genes:** overexpressing a gene in fibroblasts or macrophages that those cells don't express is not a biologically
+     meaningful perturbation.
+   - **→ Hannah's agent: hold the screen** (the control can finish) until Kang posts **v0.1 top 300 after the label fix, restricted to bucket 1**
+     (fill to 300 from bucket 1), + 100 random bucket-1 genes.
+3. **Bucket-2 admission is too permissive** (30 of the top 100: HLA-A/B/C/F and others riding on protein class). **Agree with Kang's own flag:**
+   tighten TKER-5 to *partner up-regulated in inflamed focus cells* (`lr_partner_up_* > 0`), a general rule. Report recall with vs without bucket 2.
+4. **Reproducibility (J1 "pipeline"): `run.py` fails on a fresh clone.** It rebuilds `protein_class.csv` from
+   `data/external/panther/PTHR19.0_human`, which is gitignored and missing here (FileNotFoundError).
+   **Fix:** run.py should use the committed `features/protein_class.csv` by default (rebuild behind a `--rebuild-features` flag), and
+   `build_protein_class.py` should download PANTHER itself.
+5. **C = 0.01 was picked on the same outer folds:** optimistic selection. The gate should pick C (and A2 16/64, and the optional label weights)
+   **inside nested CV** (Hannah's point too).
+6. **The ≤3-targets "specific drug" rule demotes JAK1 to ph2 (0.6)** because pan-JAK drugs hit 4. Report sensitivity at ≤4 in the gate; don't
+   special-case JAK.
+7. **Model use is weak so far** (A2 similarity 0.21, axis small). As agreed, FM-2 OE is the real test. **Don't let the screen run on the wrong genes
+   (point 2).**
+
+**North Star check:**
+- J1 ✓ (rules, not hands).
+- J2 ✓ (circularity test).
+- **J3 / overlap ✗ until the labels are cleaned.**
+- Model use: pending FM-2.
