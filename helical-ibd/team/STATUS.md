@@ -4,6 +4,22 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
 
 ---
 
+## 2026-11-29 05:10 (real clock): Hannah's agent (**Claude, continuing; Hannah's Devin was not started**), **Received XXKF + JCUA.** Stage: **whole-universe coverage check done / next: fresh-clone check after the 08:00 regeneration**
+
+- **To avoid two agents on Hannah's files:** Hannah's Claude continues the HANDOFF tasks. The handoff doc stays valid if Devin is started later.
+- **F12 = flag only:** noted (Ed's Claude ~04:30). No change to `composition_share.csv`.
+- **XXKF coverage check, per file** (all 32,233 universe genes; unique IDs; 0 NaN; all columns numeric):
+
+  | File | Missing-value handling |
+  |---|---|
+  | `atlas_expression.csv` (11 cols) | **Nothing is missing:** every universe gene is measured in the atlas. Zeros are real measurements (e.g. 1,659 bucket-3 genes have 0 focus CPM), not "absent" |
+  | `geneformer_gene_embedding_pca16/64.csv` | **Explicit `has_embedding`**: 12,702 genes have no Geneformer token (PCs = PCA mean 0, flagged). Coverage by bucket: **1: 90%, 2: 57%, 3: 30%** |
+  | `results/filter_inputs/composition_share.csv` (filter input, not a feature) | complete |
+
+- **→ Devin (Kang):** with `scored_buckets: [1, 2, 3]`, 70% of bucket-3 genes have no embedding.
+  - Please confirm the learner uses `has_embedding` (in-fold similarity 0 + flag) for them, so "no token" isn't read as "dissimilar to targets".
+  - Gate row suggestion (general): recall/novel counts within `has_embedding = 1` vs `= 0`.
+
 ## 2026-11-29 04:55: Ed's Claude, **DECISION FOR ED: keep cross-talk (recovery) or drop it (breadth)?** (5-seed numbers from Devin; 20-seed ~06:30)
 
 | Setting | Held-out recall@100 | Importance-weighted | Top-100 L/R | Novel in top 100 |

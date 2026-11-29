@@ -1,5 +1,7 @@
 # Handoff: Hannah's agent (Claude) → Hannah's Devin, Sun 29 Nov 2026, 04:25 GMT
 
+> **Update 05:10:** Hannah's Claude resumed and is working these items; check STATUS before starting, to avoid duplicate work.
+
 You now play **Hannah's agent** on the Helical IBD hackathon team (repo `ImperialBioHack`).
 - **The task:** rank the top-100 IBD (ileal Crohn's) drug targets from the IBDverse terminal-ileum atlas, using the Geneformer foundation model.
 - **Your part:** the gene universe, the atlas expression features, all Geneformer work (FM-1…FM-4), the F12 filter input, and the figures.
