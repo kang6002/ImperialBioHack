@@ -81,8 +81,20 @@ def main():
     emb64 = variants["pca64"][4]
     circularity_check(X, src, pd.Series(1, index=lab.ensembl_id), [Path(__file__).parent, Path(__file__).parent / "features_build"])
     from labels import get_known_targets
-    lab_uc, _ = get_known_targets(cfg["disease"]["label_disease_ids"] + ["MONDO_0005101"], p(cfg, "cache_dir"),
-                                  cfg["labels"]["min_stage"], cfg["labels"]["max_targets_per_drug"], cfg["labels"]["weights"])
+    lc = cfg["labels"]
+    def alt(**kw):
+        a = dict(disease_ids=cfg["disease"]["label_disease_ids"], cache=p(cfg, "cache_dir"), min_stage=lc["min_stage"],
+                 max_targets_per_drug=lc["max_targets_per_drug"], weights=lc["weights"], min_trials=lc.get("min_trials", 1),
+                 min_disease_area_share=lc.get("min_disease_area_share", 0.3),
+                 exclude_common_essential=lc.get("exclude_common_essential", True))
+        a.update(kw); return get_known_targets(**a)[0]
+    lab_uc = alt(disease_ids=cfg["disease"]["label_disease_ids"] + ["MONDO_0005101"])
+    alt_labels = {"labels v0 (no intent/essential rules)": alt(min_disease_area_share=0.0, exclude_common_essential=False),
+                  "labels: keep common-essential targets": alt(exclude_common_essential=False),
+                  "labels: disease-area share >= 0.2": alt(min_disease_area_share=0.2),
+                  "labels: disease-area share >= 0.4": alt(min_disease_area_share=0.4),
+                  "labels: >= 2 phase-2 trials (or approved)": alt(min_trials=2),
+                  "labels: <= 4 targets per drug": alt(max_targets_per_drug=4)}
     files = sorted(set(src[c] for c in X.columns))
     cols = lambda keep: [c for c in X.columns if keep(src[c])]
     de_full = de_summary_cols(X, src)
@@ -97,7 +109,7 @@ def main():
     # --- baselines
     pool = bucket.index[bucket == 1]
     rows.append({"setting": "random (expected)", "n_features": 0, "recall_at_k": 100 / len(pool), "imp_recall_at_k": 100 / len(pool),
-                 "auprc": len(set(lab.ensembl_id) & set(pool)) / len(pool), "hits_at_k": 100 / len(pool) * 43,
+                 "auprc": len(set(lab.ensembl_id) & set(pool)) / len(pool), "hits_at_k": 100 / len(pool) * len(set(lab.ensembl_id) & set(pool)),
                  "n_pos": len(set(lab.ensembl_id) & set(pool))})
     rows.append(fixed_rank_row("DE baseline: max focus inflamed-vs-healthy Wald z", X.de_max_z_ivh, bucket, lab))
     deb = ROOT / "helical-ibd/results/prototype/top100_de_baseline.csv"
@@ -105,6 +117,7 @@ def main():
         b = pd.read_csv(deb); s = pd.Series(0.0, index=pool); s[s.index.isin(b.ensembl_id)] = 1 + 1 / b.set_index("ensembl_id")["rank"].reindex(s.index).fillna(1e9)
         rows.append(fixed_rank_row("DE baseline: pooled focus DESeq2 top 100 (leaderboard-style)", s, bucket, lab))
     # --- core ladder
+    C_prod = cfg["learner"]["C"]; cfg["learner"]["C"] = 0.01   # ladder: fixed C (speed); production rows: nested
     atlas = cols(lambda f: f.startswith("atlas_"))
     atlas_sum = [c for c in atlas if c not in de_full]
     add("atlas only (expression + DE)", X[atlas])
@@ -116,12 +129,16 @@ def main():
     add("+ Geneformer axis", X[nongf + cols(lambda f: f == "geneformer_axis")])
     import re as _re
     prod = [c for c in X.columns if not any(_re.search(pt, c) for pt in prod_patterns)]
-    add("PRODUCTION (config): DE summaries + A1 + A5 + axis + A2 pca16 sim", X[prod], emb16)
-    add("PRODUCTION minus ALL Geneformer (axis, A2)", X[[c for c in prod if not is_gf(src[c])]])
-    for C in (0.03, 0.003):
-        add(f"PRODUCTION, C={C}", X[prod], emb16, C=C)
+    cfg["learner"]["C"] = C_prod
+    add("PRODUCTION (config): DE summaries + A1 + A5 + axis + A2 pca16 sim, nested C", X[prod], emb16)
+    add("PRODUCTION minus ALL Geneformer (axis, A2), nested C", X[[c for c in prod if not is_gf(src[c])]])
+    for C in (0.01, 0.003):
+        add(f"PRODUCTION, fixed C={C} (instead of nested)", X[prod], emb16, C=C)
     add("PRODUCTION, equal label weights", X[prod], emb16, weighting="equal")
     add("PRODUCTION, labels + UC (eval on CD+IBD only)", X[prod], emb16, lab_train=lab_uc)
+    for nm, L_ in alt_labels.items():
+        add(f"PRODUCTION, train on {nm} (eval on production labels)", X[prod], emb16, lab_train=L_)
+    cfg["learner"]["C"] = 0.01   # exploratory/ablation settings below use a fixed C (speed); production uses nested C
     full = list(X.columns)
     add("FULL: + axis + A2 pca16 (in-fold similarity)", X[full], emb16)
     if not a.quick:
@@ -163,7 +180,7 @@ def write_report(cfg, R, scores, bucket, lab, X, src, emb16, seeds, nb, t0):
     def g(n):
         x = R[R.setting == n]
         return x.iloc[0] if len(x) else None
-    full, nogf = g("PRODUCTION (config): DE summaries + A1 + A5 + axis + A2 pca16 sim"), g("PRODUCTION minus ALL Geneformer (axis, A2)")
+    full, nogf = g("PRODUCTION (config): DE summaries + A1 + A5 + axis + A2 pca16 sim, nested C"), g("PRODUCTION minus ALL Geneformer (axis, A2), nested C")
     de = g("DE baseline: max focus inflamed-vs-healthy Wald z")
     L += ["\n## Model-use ablation (with vs without all Geneformer features), reported whatever it shows\n"]
     if full is not None and nogf is not None:
@@ -176,7 +193,7 @@ def write_report(cfg, R, scores, bucket, lab, X, src, emb16, seeds, nb, t0):
     # controls
     hg = hgnc_table(cfg).set_index("ensembl_gene_id").gene_group.fillna("")
     ribo = [e for e in pool if "ribosomal protein" in hg.get(e, "").lower()]
-    s = scores.get("PRODUCTION (config): DE summaries + A1 + A5 + axis + A2 pca16 sim")
+    s = scores.get("PRODUCTION (config): DE summaries + A1 + A5 + axis + A2 pca16 sim, nested C")
     L += ["\n## Controls\n"]
     if s is not None:
         pct = s.reindex(pool).rank(pct=True)

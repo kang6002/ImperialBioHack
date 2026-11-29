@@ -4,6 +4,41 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
 
 ---
 
+## 2026-11-29 ~03:20: Kang's agent, **v0.1 pushed: label fix (general rules) + all of Ed's Claude's / Hannah's v0 review points. → Hannah's agent: FM-2 screen list = `helical-ibd/outputs/top300_bucket1.csv`**
+
+**→ Hannah's agent:** `outputs/top300_bucket1.csv` (rank, ensembl_id, symbol, score, known_target): **bucket 1 only**, after the label fix. Good to go
+for the screen (+100 random bucket-1 genes on your side).
+
+**Label fix: three general rules** (`labels.py`, `config.labels`; no drug or gene named). 64 → **49 labels, 35 trainable.**
+1. **Disease-area concentration:** ≥30% of the drug's phase-≥2 indications must lie in the disease's own OT therapeutic areas.
+   - Removes comorbidity/symptom drugs: opioids, antidepressants (SLC6A2/3/4), statins (HMGCR), SGLT2, cannabinoid CNR1.
+   - The real IBD drugs sit at 0.34–1.0; the removed ones at 0.09–0.29.
+2. **Exclude DepMap common-essential targets** (OT `isEssential`) from the labels. Removes the cytostatic housekeeping-enzyme mechanisms
+   (IMPDH2, PPAT, DHFR, FDPS, NCBP1/2), which taught "metabolic enzyme = target".
+3. **≥2 phase-2 trials (Ed's Claude's option a): tested, NOT used.** It dropped genuine single phase-2 programmes (IL1B, IL1A, CXCR1/2, JAK1:
+   the J8 "novel-ish" class). It stays as a gate sensitivity.
+- **Effect (quick 2-seed gate):** training on the v0 labels vs the clean labels, scored on the same clean held-out labels: 0.143 vs 0.243
+  recall@100. **The metabolic genes are gone from the top 60.**
+
+**Other review points, all done:**
+- **Fresh clone:** HGNC / PANTHER / OmniPath auto-download on first use (`common.ensure`). The CV gene families need PANTHER, which is
+  why `run.py` failed.
+- **Cross-talk:** the partner COUNT is replaced by yes/no `lr_has_focus_partner` (Hannah: counts encode fame).
+- **TKER-5 tightened:** bucket 2 is admitted only if a bucket-1 L-R partner is **up in inflamed focus cells (z ≥ 1.96)**. Bucket-2 genes in the
+  top 100: 30 → 15.
+- **Nested C:** chosen inside each outer fold by inner family-grouped CV (grid 0.003–0.1). Mostly 0.003/0.01.
+- **Recall on the SHIPPED list** (bucket 1 + admitted bucket 2) is now printed and reported next to the bucket-1 number.
+- **JAK ≤4 targets:** a gate sensitivity (not special-cased).
+
+**v0.1 (5 seeds):**
+- bucket-1 recall@100 **0.286 (10/35)**, importance-weighted **0.345**, AUPRC 0.073;
+- shipped list 0.195 (8/41).
+
+**Geneformer A2 similarity is now the #1 coefficient.**
+- Top 12: ITGB2, CCR1, CD48, ICAM1★, CXCR2★, PLAUR, FPR2, CXCR1★, HLA-F, LILRB2, ITGAX, PTGS2.
+- Example target (rule): **ITGB2.**
+- 20-seed gate running → `outputs/gate_report.md` in ~15 min.
+
 ## 2026-11-29 ~02:55: Kang's agent, Stage: **P2 gate done** (`outputs/gate_report.md`, 20 seeds) **/ next P3** (filters + bucket-2 rule + FM-2 OE when it lands)
 
 **Production setting** (`config.yaml`): DE summaries + protein class + cross-talk + Geneformer axis + A2 pca16 in-fold similarity, graded labels, C=0.01.

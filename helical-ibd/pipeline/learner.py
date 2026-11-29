@@ -63,8 +63,26 @@ def _fit_bags(Xtr, ytr, wtr, n_bags, ratio, C, rng):
     return mu, sd, models, np.mean(coefs, 0)
 
 
+def choose_C(Xf, yv, wv, gv, trn, grid, ratio, rng, seed, n_inner=3, inner_bags=10):
+    """Nested selection: inner family-grouped CV on the outer TRAINING genes only; pick C by mean inner average precision."""
+    from sklearn.metrics import average_precision_score
+    idx = np.where(trn)[0]
+    skf = StratifiedGroupKFold(n_splits=n_inner, shuffle=True, random_state=seed + 1000)
+    res = {c: [] for c in grid}
+    for itr, ite in skf.split(Xf[idx], yv[idx], gv[idx]):
+        a, b = idx[itr], idx[ite]
+        if yv[b].sum() == 0:
+            continue
+        for c in grid:
+            mu, sd, models, _ = _fit_bags(Xf[a], yv[a], wv[a], inner_bags, ratio, c, rng)
+            p = np.mean([m.predict_proba((Xf[b] - mu) / sd)[:, 1] for m in models], 0)
+            res[c].append(average_precision_score(yv[b], p))
+    return max(grid, key=lambda c: np.mean(res[c]) if res[c] else -1)
+
+
 def oof_scores(X: pd.DataFrame, y: pd.Series, w: pd.Series, train_mask: pd.Series, groups: pd.Series, *,
-               emb: pd.DataFrame | None = None, n_folds=5, n_bags=50, ratio=10, C=0.3, k=5, seed=0):
+               emb: pd.DataFrame | None = None, n_folds=5, n_bags=50, ratio=10, C=0.3, k=5, seed=0,
+               C_grid=(0.003, 0.01, 0.03, 0.1), chosen_C: list | None = None):
     """Out-of-fold score for every row of X. Returns (scores Series, mean standardised coef Series)."""
     ids = X.index
     Xv = X.fillna(0).values.astype(float)
@@ -89,7 +107,10 @@ def oof_scores(X: pd.DataFrame, y: pd.Series, w: pd.Series, train_mask: pd.Serie
         Xf = Xv
         if emb is not None:
             Xf = np.hstack([Xv, embedding_similarity(E, has, np.where(trn & (yv == 1))[0], k)])
-        mu, sd, models, coef = _fit_bags(Xf[trn], yv[trn], wv[trn], n_bags, ratio, C, rng)
+        Cf = choose_C(Xf, yv, wv, gv, trn, list(C_grid), ratio, rng, seed) if C == "auto" else C
+        if chosen_C is not None:
+            chosen_C.append(Cf)
+        mu, sd, models, coef = _fit_bags(Xf[trn], yv[trn], wv[trn], n_bags, ratio, Cf, rng)
         Zte = (Xf[te] - mu) / sd
         scores[te] = np.mean([m.predict_proba(Zte)[:, 1] for m in models], 0)
         coefs.append(coef)

@@ -28,10 +28,14 @@ paths:                      # relative to the repo root
   cache_dir: helical-ibd/outputs/cache        # API caches; gitignored
   hgnc: data/external/hgnc_complete_set.txt
   panther: data/external/panther/PTHR19.0_human
+  omnipath_lr: data/external/omnipath/lr.tsv
 
 labels:
   min_stage: 2                 # phase >= 2 (approved = 4)
-  max_targets_per_drug: 3      # "specific" drug: hits <= 3 targets (promiscuous drugs are weak evidence)
+  max_targets_per_drug: 3      # "specific" drug: hits <= 3 targets (promiscuous drugs are weak evidence); gate sensitivity: 4
+  min_trials: 1                # disease intent (a): >=2 removed genuine single phase-2 programmes (IL1B, CXCR1/2, JAK1); gate sensitivity only
+  min_disease_area_share: 0.3  # disease intent (b): >= 30% of the drug's phase>=2 indications in the disease's therapeutic areas
+  exclude_common_essential: true   # drop DepMap common-essential targets (cytostatic housekeeping enzymes) from LABELS
   weighting: graded            # graded | equal (HHYH-4: the gate reports both; the better one ships)
   weights: {approved: 1.0, phase3: 0.8, phase2: 0.6}   # ordinal evidence-strength encoding (J5)
   trainable_buckets: [1]       # a training positive must be a measured row (expressed in focus cells)
@@ -50,7 +54,8 @@ features:
 learner:
   n_bags: 50
   n_folds: 5
-  C: 0.01                       # L2 strength; gate sensitivity {0.3, 0.05, 0.01}: strongest regularisation wins with ~43 positives
+  C: auto                       # L2 strength chosen INSIDE each outer fold by inner grouped CV (nested; Hannah + Ed's Claude)
+  C_grid: [0.003, 0.01, 0.03, 0.1]
   unlabelled_per_positive: 10   # PU bag size: all training positives + 10x as many sampled unlabelled genes
   seeds: [0, 1, 2, 3, 4]        # production score = mean out-of-fold score over these seeds
   group_by: panther_family      # gene-family-grouped CV (PANTHER family; HGNC group fallback)
@@ -63,3 +68,4 @@ gate:
 output:
   N: 100
   scored_buckets: [1, 2]        # bucket 2 enters the output only via a bucket-1 ligand/receptor partner (TKER-5)
+  bucket2_partner_min_z: 1.96   # TKER-5 tightened (Ed's Claude): the partner must be UP in inflamed focus cells (z >= 1.96, nominal p < 0.05)

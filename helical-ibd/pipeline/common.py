@@ -49,8 +49,24 @@ def http_get(url: str, dest: Path, timeout: int = 300) -> Path:
     return dest
 
 
+SOURCES = {  # public, disease-agnostic reference files; downloaded on first use so a fresh clone runs (Ed's Claude review)
+    "hgnc": "https://storage.googleapis.com/public-download-files/hgnc/tsv/tsv/hgnc_complete_set.txt",
+    "panther": "https://data.pantherdb.org/ftp/sequence_classifications/current_release/"
+               "PANTHER_Sequence_Classification_files/PTHR19.0_human",
+    "omnipath_lr": "https://omnipathdb.org/interactions?datasets=ligrecextra&genesymbols=yes&format=tsv",
+}
+
+
+def ensure(cfg: dict, key: str) -> Path:
+    path = p(cfg, key)
+    if not path.exists():
+        print(f"downloading {key} -> {path}")
+        http_get(SOURCES[key], path)
+    return path
+
+
 def hgnc_table(cfg: dict) -> pd.DataFrame:
-    h = pd.read_csv(p(cfg, "hgnc"), sep="\t", dtype=str,
+    h = pd.read_csv(ensure(cfg, "hgnc"), sep="\t", dtype=str,
                     usecols=["hgnc_id", "symbol", "ensembl_gene_id", "prev_symbol", "alias_symbol",
                              "gene_group", "locus_group", "locus_type"])
     return h.dropna(subset=["ensembl_gene_id"]).drop_duplicates("ensembl_gene_id")
@@ -81,7 +97,7 @@ def ensembl_to_symbol(cfg: dict) -> dict[str, str]:
 def panther_table(cfg: dict) -> pd.DataFrame:
     """PANTHER human sequence classification joined to Ensembl via HGNC id.
     Columns: ensembl_id, family, mf, bp, cc, pc (';'-separated 'term#ID' strings)."""
-    t = pd.read_csv(p(cfg, "panther"), sep="\t", header=None, dtype=str)
+    t = pd.read_csv(ensure(cfg, "panther"), sep="\t", header=None, dtype=str)
     t.columns = ["id", "uniprot", "symbol", "subfamily", "family_name", "subfamily_name",
                  "mf", "bp", "cc", "pc", "pathway"]
     t["hgnc_id"] = "HGNC:" + t.id.str.extract(r"HGNC=(\d+)", expand=False)

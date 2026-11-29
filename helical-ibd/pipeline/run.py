@@ -56,10 +56,12 @@ def score(cfg: dict, X: pd.DataFrame, emb, bucket: pd.Series, lab: pd.DataFrame,
         w = w * 0 + 1.0
     groups = learner.family_groups(scored, panther_table(cfg), hgnc_table(cfg))
     S, C = [], []
+    chosen = cfg.setdefault("_chosen_C", [])
     for sd in seeds:
         s, c = learner.oof_scores(Xs, y, w, train, groups, emb=None if emb is None else emb.loc[scored],
                                   n_folds=ln["n_folds"], n_bags=n_bags or ln["n_bags"], ratio=ln["unlabelled_per_positive"],
-                                  C=ln["C"], k=cfg["features"]["embedding_similarity_k"], seed=sd)
+                                  C=ln["C"], k=cfg["features"]["embedding_similarity_k"], seed=sd,
+                                  C_grid=ln.get("C_grid", (0.003, 0.01, 0.03, 0.1)), chosen_C=chosen)
         S.append(s); C.append(c)
     return pd.concat(S, axis=1), pd.concat(C, axis=1), y, train
 
@@ -95,9 +97,10 @@ def main():
     # S5 filters
     F = apply_filters(R.reset_index()[["ensembl_id", "symbol", "score", "bucket"]]).set_index("ensembl_id")
     R["keep"] = F.keep.reindex(R.index).fillna(True); R["filter_reason"] = F.reason.reindex(R.index)
-    # TKER-5: bucket 2 only via a bucket-1 ligand/receptor partner
-    if "lr_n_partners_focus" in X.columns:
-        partner = X.lr_n_partners_focus.reindex(R.index).fillna(0) > 0
+    # TKER-5 (tightened): bucket 2 only via a bucket-1 ligand/receptor partner that is UP in inflamed focus cells
+    if {"lr_has_focus_partner", "lr_partner_up_ivh"} <= set(X.columns):
+        partner = ((X.lr_has_focus_partner > 0) &
+                   (X.lr_partner_up_ivh >= cfg["output"].get("bucket2_partner_min_z", 1.96))).reindex(R.index).fillna(False)
     else:
         partner = pd.Series(False, index=R.index)
     R["eligible"] = R.keep & ((R.bucket == 1) | ((R.bucket == 2) & partner))
@@ -112,6 +115,13 @@ def main():
     imp.sort_values("coef", key=abs, ascending=False).to_csv(od / "feature_importance.csv")
     pool = R.index[(R.bucket == 1)]
     m = learner.metrics(R.score, y, R.tier, pool, cfg["gate"]["top_k"])
+    ms = learner.metrics(R.score, y, R.tier, R.index[R.eligible], cfg["gate"]["top_k"])   # the SHIPPED list (Hannah's review)
+    m.update({f"shipped_{k}": v for k, v in ms.items()})
+    print(f"shipped list (bucket 1 + admitted bucket 2): recall@100 {ms['recall_at_k']:.3f} ({ms['hits_at_k']}/{ms['n_pos']}), "
+          f"importance-weighted {ms['imp_recall_at_k']:.3f}; nested C choices {pd.Series(cfg.get('_chosen_C', [])).value_counts().to_dict()}")
+    # bucket-1-only top 300 (+ the FM-2 screen list)
+    b1 = R[R.eligible & (R.bucket == 1)].head(300)[["symbol", "score", "known_target"]]
+    b1.insert(0, "rank", np.arange(1, len(b1) + 1)); b1.to_csv(od / "top300_bucket1.csv")
     print(f"out-of-fold (bucket 1, {len(seeds)} seeds): recall@100 {m['recall_at_k']:.3f} ({m['hits_at_k']}/{m['n_pos']}), "
           f"importance-weighted {m['imp_recall_at_k']:.3f}, AUPRC {m['auprc']:.3f}; random ≈ {100 / len(pool):.4f}")
     print(f"top {N}: {int(top.known_target.sum())} known targets, {int((top.bucket == 2).sum())} bucket-2 via partner; "

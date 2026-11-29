@@ -2,11 +2,11 @@
 
 Source: OmniPath `ligrecextra` ligand-receptor pairs (curated, disease-agnostic). For each gene, from the ATLAS only:
   is_ligand, is_receptor                 member of any ligand-receptor pair (as source / target)
-  lr_n_partners_focus                    log1p number of L-R partners expressed in focus cells (bucket 1)
+  lr_has_focus_partner                   1 if >= 1 L-R partner is expressed in focus cells (bucket 1); yes/no, never a count
   lr_partner_focus_logcpm                max focus-cell expression (log CPM) of its partners
   lr_partner_up_ivh                      max inflamed-vs-healthy DE z of its partners in focus labels (partner switched on)
   lr_partner_up_fib / lr_partner_up_mac  same, restricted to fibroblast / macrophage-monocyte partners (stromal-myeloid circuit)
-No disease evidence is read. The bucket-2 partner rule (TKER-5) uses lr_n_partners_focus at output time.
+No disease evidence is read. The bucket-2 partner rule (TKER-5) uses lr_has_focus_partner + lr_partner_up_ivh at output time.
 Download: curl -o data/external/omnipath/lr.tsv "https://omnipathdb.org/interactions?datasets=ligrecextra&genesymbols=yes&format=tsv"
 """
 from __future__ import annotations
@@ -17,9 +17,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from common import ROOT, load_config, p, symbol_to_ensembl
-
-LR = ROOT / "data/external/omnipath/lr.tsv"
+from common import ensure, load_config, p, symbol_to_ensembl
 
 
 def build(cfg: dict) -> pd.DataFrame:
@@ -28,7 +26,7 @@ def build(cfg: dict) -> pd.DataFrame:
     ex = pd.read_csv(fd / "atlas_expression.csv").set_index("ensembl_id")
     de = pd.read_csv(fd / "atlas_de.csv").set_index("ensembl_id")
     s2e = symbol_to_ensembl(cfg)
-    lr = pd.read_csv(LR, sep="\t")
+    lr = pd.read_csv(ensure(cfg, "omnipath_lr"), sep="\t")
     lr["s"] = lr.source_genesymbol.map(s2e); lr["t"] = lr.target_genesymbol.map(s2e)
     lr = lr.dropna(subset=["s", "t"]); lr = lr[lr.s != lr.t]
     U = u.index
@@ -45,7 +43,8 @@ def build(cfg: dict) -> pd.DataFrame:
     F = pd.DataFrame(index=pd.Index(U, name="ensembl_id"))
     F["is_ligand"] = U.isin(lr.s).astype(float)
     F["is_receptor"] = U.isin(lr.t).astype(float)
-    F["lr_n_partners_focus"] = np.log1p(g.q_b1.sum().reindex(U).fillna(0))
+    # yes/no, not a count: curated partner COUNTS encode how well studied a gene is (Hannah's review, PLAN_EXPLAINED §2a)
+    F["lr_has_focus_partner"] = (g.q_b1.sum().reindex(U).fillna(0) > 0).astype(float)
     F["lr_partner_focus_logcpm"] = g.q_cpm.max().reindex(U).fillna(0)
     for c, col in [("q_up", "lr_partner_up_ivh"), ("q_up_fib", "lr_partner_up_fib"), ("q_up_mac", "lr_partner_up_mac")]:
         F[col] = g[c].max().reindex(U).fillna(0).clip(lower=0)
