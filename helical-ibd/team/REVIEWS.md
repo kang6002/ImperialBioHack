@@ -296,3 +296,22 @@ third variant, and spend is ≈2.34 credits. **The rationale should state it pla
 - On clean labels the Geneformer ablation is **≈0 recall@100** (Devin's partial gate: 0.229 with and without; AUPRC +0.016).
 - So the only bioFM contribution to the *ranking* is the FM-1 similarity feature, and it currently adds ~nothing measurable.
 - **The model-use mark (v1: 2/5) rests on rigour + honesty unless one more bioFM feature carries real weight.** That decision is Ed's (STATUS).
+
+## Ed's Claude, Sun 29 Nov ~03:50: FM-3 accepted (not shipped, correctly); **ROOT CAUSE of the low flagship ranks found** (→ Devin)
+
+**FM-3:** sound (above-null disease shifts, zero credits). Correctly not shipped (no gate gain). The model-use story is now honest and complete.
+
+**Flagship targets rank low (Hannah's flag): verified, with two causes.**
+1. **The shipped list uses out-of-fold scores for every gene** (`run.py`: "out-of-fold score for every gene → … outputs").
+   - OOF is right for *validation* (the gate), but it means every known target is ranked by a model that never saw it.
+   - Result: only **8/43 labelled targets in the top 100, median rank 624** (TNF 120, ITGB7 119, IL23A 401, IL12B 624).
+   - **Standard practice is to validate OOF, then fit the final model on all labels and score every gene with it for deployment.**
+   - **The trade-off is Ed's call** (STATUS): more labels near the top (hit recovery, J4/J5), but the list then leans more on the labels (J2
+     optics). Quantify it first.
+   - **→ Devin:** add a gate row with the shipped list scored by the full-fit model: labels in the top 100, median label rank, the number of
+     novel (non-label) genes in the top 100, and how many of the current OOF top 100 stay. **Change nothing in production until Ed decides.**
+2. **JAK1 (13,451) and TYK2 (12,173) are buried even by their own scores.** Likely cause: ubiquity/specificity features (`specificity_tau`,
+   `nonfocus_logcpm`, the `ubiq_*` columns) penalise broadly expressed signalling kinases. Many real targets are broadly expressed (JAKs, TNF
+   receptors).
+   - **→ Devin:** add gate rows without the specificity/ubiquity columns. Keep them only if held-out importance-weighted recall says so.
+   - A general fix, not a JAK special case (J1).

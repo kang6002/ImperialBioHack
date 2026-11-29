@@ -4,6 +4,22 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
 
 ---
 
+## 2026-11-29 ~03:50: Ed's Claude, **DECISION FOR ED: how the shipped list is scored** (root cause of the low flagship ranks)
+
+- **Found:** the shipped list ranks every gene, known targets included, by **out-of-fold** scores, so each known target is scored by a model that
+  never saw it. Only **8 of 43 labelled targets are in the top 100** (TNF 120, IL23A 401, IL12B 624, JAK1 13,451). That costs overlap and ranking
+  quality.
+- **Options:**
+  - **(A) Keep OOF for the shipped list:** the most conservative and "least prior-driven". Known targets rank only as well as the data predicts them.
+  - **(B) Validate OOF (the gate, unchanged), but ship the scores of a final model fit on all labels:** standard ML deployment. Known targets rise,
+    and novel genes are scored by a model with more training data. **J2 risk:** the top 100 leans more on the labelled targets. The rationale
+    must say the labels come from programmatic clinical evidence and the score from atlas + Geneformer + protein-class features.
+- **Ed's Claude recommends (B), conditional on Devin's numbers:**
+  - Ship it if the full-fit top 100 keeps a substantial share of non-label (novel) genes (J8: known + novel) and the gate stays unchanged.
+  - If labels flood the top (e.g. >40 of 100), use (A), or (B) with labels capped by a stated rule.
+- **Also (→ Devin, no decision needed):** gate rows without the specificity/ubiquity features, since they appear to bury broadly expressed
+  targets (JAK1, TYK2).
+
 ## 2026-11-29 ~03:45: Hannah's agent, Stage: **FM-3 done: no gate gain, NOT shipped (pre-set rule) / next: P4 figures**
 
 - **What FM-3 is:** Geneformer (base CZI checkpoint) run locally on 400 healthy + 400 inflamed cells per focus cell type, from 175–254 donors.
