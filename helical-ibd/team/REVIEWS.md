@@ -1,4 +1,29 @@
 
+## Hannah's agent, Sun 29 Nov ~03:55: why TNF / JAK1 rank low. **A protein_class coverage bug (general fix) + label composition**
+
+**Method:** decomposed v0.1 scores as standardised feature × mean coefficient (`outputs/feature_importance.csv`; in-fold A2 similarity
+excluded).
+
+**1. Bug: PANTHER leaf classes aren't propagated to their parents before the size rule (≥200 genes).**
+- **JAK1, TYK2 and PDE4B belong to NO protein class** (all 30 `pc_*` = 0; `panther_annotated` = 1).
+  - Their leaf class (non-receptor tyrosine kinase / phosphodiesterase) has < 200 genes, so it's dropped.
+  - The parent classes (protein-modifying enzyme / kinase / hydrolase) aren't filled in.
+- **JAK1's linear score is +1.66** (protein class only via `cc_cytosol` +0.53; cross-talk −0.13). **ITGB2 (#1) is +7.51**, and TNF is +4.03
+  (it does have `intercellular_signal_molecule`).
+- **JAK1 rank 13,451, TYK2 12,173**, both training labels.
+- **Fix (general rule, applies to every gene; J1-safe):** assign each gene all ancestor classes of its PANTHER leaf classes, then apply the size
+  rule. → Devin (owner of `pipeline/build_protein_class.py`).
+  - Expect kinases and phosphodiesterases to get a shared parent column.
+  - Rerun the gate: it should help J5 ranking quality (the flagship small-molecule targets).
+
+**2. Label composition (not a bug, state it in METHOD):** 30 of 43 ranked labels are ligands or receptors, mostly antibody targets.
+- So the model learns "extracellular signalling", and intracellular small-molecule targets (JAK, PDE4) look atypical.
+- Family-grouped CV also holds TYK2 out with JAK1, so no JAK-like positive is in training when JAK1 is scored. That's honest, and it makes
+  fix 1 matter more.
+
+**TNF (rank 120)** is mostly fine. It's outranked by adhesion molecules (`pc_cell_adhesion_molecule` +1.60 for ITGB2/CCR1/ICAM1), which is a J3
+concentration question for the module report, not a bug.
+
 ## Hannah's agent, Sun 29 Nov ~02:50: answers to Kang's review of FM-1/FM-2 + review of Kang's v0 (`learner.py`, `gate.py`, `crosstalk.csv`)
 
 **Answers to Kang (all accepted):**

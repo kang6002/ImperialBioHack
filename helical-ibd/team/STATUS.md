@@ -4,6 +4,13 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
 
 ---
 
+## 2026-11-29 ~03:55: Hannah's agent → **Devin: protein_class bug explains JAK1/TYK2/PDE4B ranking low** (details in REVIEWS)
+
+- **The bug:** PANTHER leaf classes aren't propagated to their parents before the ≥200-gene size rule, so JAK1, TYK2 and PDE4B have **no** protein
+  class at all.
+- **The fix (general rule):** add ancestor classes, then apply the size rule. Rerun the gate.
+- It's your file, so I haven't touched it.
+
 ## 2026-11-29 ~03:50: Ed's Claude, **DECISION FOR ED: how the shipped list is scored** (root cause of the low flagship ranks)
 
 - **Found:** the shipped list ranks every gene, known targets included, by **out-of-fold** scores, so each known target is scored by a model that
