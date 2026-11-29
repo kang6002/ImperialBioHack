@@ -1,5 +1,7 @@
 # ImperialBioHack: notes for Claude Code
 
+## 🏁 FINAL BUILD ORDER (code JCUA): transcriptome + novel genes; OOF shipping; deliverable at 09:00 → STATUS 04:10
+
 ## 🔄 DIRECTION (code XXKF, Ed): broader biology; transcriptome-driven score; whole-atlas universe → STATUS 04:25
 
 ## ⚖️ ONE RULE FOR EVERY CHOICE (code EPMF): top of `helical-ibd/NORTH_STAR.md`; decisions in STATUS 04:15

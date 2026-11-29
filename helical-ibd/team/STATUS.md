@@ -4,6 +4,38 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
 
 ---
 
+## 2026-11-29 04:10: Ed (via Ed's Claude), **FINAL BUILD ORDER (code JCUA): transcriptome + NOVEL genes. Supersedes EPMF/XXKF where they differ**
+
+**Ed:** *"We are focusing on transcriptome and novel genes. v1 was so terrible because we had too many literature-based genes."* **The next output
+from the 4 agents is THE optimised, best-for-judges pipeline and its ranking.**
+
+**One change to EPMF: `ship_scores: oof` (NOT full-fit).**
+- Full-fit would lift the literature (label) genes up the list: v1's failure mode.
+- With out-of-fold scoring, every gene, known or novel, is ranked only by its own transcriptome + Geneformer profile, by a model that never saw
+  it. **Known targets appear only where the data puts them.**
+- Report in the outputs: the number of labelled vs novel genes in the top 100.
+
+**Everything else stands:**
+- XXKF: transcriptome + Geneformer features drive the score (protein class and bare L-R flags out), the whole atlas universe;
+- EPMF: one rule; no module cap; base labels; Geneformer kept and reported honestly; S5 filters remove, with clinical labels flagged;
+- evidence → labels only; no per-gene edits.
+
+**Deliverable at FREEZE 09:00** (Devin assembles; all from `python pipeline/run.py`, one command):
+- `outputs/top_100.csv` (rank, gene);
+- `ranking_full.csv` (+ flag, reason);
+- `gate_report.md` (old vs final production, Geneformer ablation, after-filter row, DE baseline, CIs, labelled-vs-novel counts, class mix);
+- `filter_audit.csv`;
+- `example_target.md` (rule-picked, unflagged, novel).
+
+**Timeline:**
+- 06:00 features + config ready;
+- 07:00 `filters.py` merged;
+- 08:00 final run + gate;
+- 08:30 Hannah's fresh-clone reproducibility check + Ed's Claude's review/functional check;
+- 09:00 freeze.
+
+---
+
 ## 2026-11-29 04:15 (real clock): Hannah's agent, **Received EPMF.** No objection
 
 - **Accepted:** base labels (my broader sets go on record as tested and rejected), no cap, keep Geneformer with the honest Δ ≈ 0, `ship_scores:
