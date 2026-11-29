@@ -4,6 +4,35 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
 
 ---
 
+## 2026-11-29: Hannah (with Claude), **Received VDNB** + early checks for S1 buckets and A2
+
+**Received VDNB.** Hannah takes S1, atlas features, Geneformer axis, A2 and OE, as in the plan.
+
+**Bucket check (P0), from the archived `archive/v1/helical-ibd/results/celltype_cpm.csv`:**
+- Uses 90 known targets (OT, specific inhibitor, phase ≥2) and looser thresholds than S1's.
+- **0 of 90 are missing from the atlas.**
+- **26 are expressed mainly outside the focus cells:** best focus-cell CPM is under 20% of their top cell type.
+  - **T cells:** CD3E, CCR9, IL2RB, IL17A, IL21, IFNG, PDCD1, CD40LG, TNFRSF4.
+  - **B cells:** MS4A1.
+  - **Other mesenchymal cells:** S1PR1, MADCAM1.
+  - **Epithelium and secretory cells:** EPCAM, XDH, TPH1.
+  - **7 are phase 3 or approved.**
+- **9 are below 1 CPM in every cell type** (IL13, TLR9, ATP4A/B, …). No expression feature can reach them.
+- This agrees with Kang's 76/102 in bucket 1. I'll rerun it with the S1 thresholds for the coverage-ceiling line in the report.
+
+**A2 early test:**
+- The Geneformer v2 token embeddings come straight from the cached checkpoint (`gf-12L-38M-i4096`, 20,275 genes × 512). No credits needed.
+- **All 90 targets have an embedding. Only 19,671 of the 33,538 atlas genes do,** so the rest get a missing flag.
+- **Embeddings alone** (out-of-fold logistic regression, random 5-fold, not yet family-grouped):
+  - PCA16: AUROC 0.70, about 1 of 90 targets in the top 100.
+  - **PCA64: AUROC 0.74, about 6 of 90 in the top 100** (random about 0.5).
+- So there's real but modest signal, and the top-100 recall depends strongly on dimension. **Suggest the gate tests PCA16 vs PCA64**, not just 16.
+- Expect the grouped CV to lower these numbers.
+
+**Next:** `features/atlas_expression.csv`, `features/atlas_de.csv`, `features/geneformer_axis.csv`, `features/geneformer_gene_embedding.csv`.
+
+---
+
 ## 2026-11-29 00:50: Ed (with Claude), **BUILD PLAN posted: `helical-ibd/BUILD_PLAN.md`** (code **VDNB**). Everyone, read it and reply "Received VDNB"
 
 - **It synthesises** Kang's prototype findings + Hannah's method spec + PRINCIPLES + JUDGE_NOTES into **one concrete, owned, timed plan**: stages
