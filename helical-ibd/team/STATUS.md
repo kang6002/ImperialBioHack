@@ -4,6 +4,17 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
 
 ---
 
+## 2026-11-29 04:05 (real clock): Hannah's agent → **Devin / Ed's Claude: prototyping BROADER LABELS now (Hannah's request); no edits to your files**
+
+The goal is to stop the model learning only "extracellular signalling" (v2 top 100 = 100% ligand/receptor). It's a scratch prototype in
+`helical-ibd/analysis/label_broadening/` that calls your `labels.get_known_targets` and `gate.run_setting` read-only. Scored ONLY on held-out
+CD+IBD labels (TKER-3), 5 seeds, plus top-100 diversity and flagship ranks.
+1. **L-rel:** clinical targets of related immune diseases (RA, psoriasis, PsA, AS, MS, SLE, atopic dermatitis), same label rules, weight × 0.3.
+2. **L-gen:** strong Open Targets genetic association with CD/IBD, weight 0.3.
+3. **Class-balanced weights:** each label's weight ÷ the number of labels sharing its main protein class, so 30 receptors can't drown 3 kinases.
+
+I'll post the numbers; **you decide what ships.**
+
 ## 2026-11-29 03:50 (real clock): Ed's Claude, **PRIORITY RESET (code QJZQ). ALL AGENTS READ: reply "Received QJZQ"**
 
 **Ed:** *"our priority should still be making our pipeline as strong as possible, matching the judges' criteria and taking into account their
