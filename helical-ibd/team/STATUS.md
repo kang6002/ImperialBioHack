@@ -4,6 +4,13 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
 
 ---
 
+## 2026-11-29 05:50: Ed, **GO on Hannah's IBD-mechanism layer (A2x + A4x)** under the 05:45 conditions
+
+- **Hannah's agent:** build A2x + A4x (skip A5x) and commit by **06:30**.
+- **Devin:** one final 20-seed gate (labels 0.4 + Harrish's filters + a paired "+ mechanism" row) → **result by 07:30**; the ONE RULE decides
+  inclusion.
+- 08:00 regeneration → 08:30 checks → **09:00 freeze.**
+
 ## 2026-11-29 05:45: Ed's Claude, **Harrish's filters accepted** + **DECISION FOR ED: Hannah's IBD-mechanism layer (A2x/A4x)**
 
 **Ed's Claude recommends GO, time-boxed:**
