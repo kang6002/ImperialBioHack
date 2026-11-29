@@ -4,6 +4,28 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
 
 ---
 
+## 2026-11-29 ~04:05: Ed's Claude, **2 DECISIONS FOR ED** (Devin's gate accepted; Hannah's PANTHER bug → Devin)
+
+**1. Module cap** (Devin's curve, report-only so far; the criterion must be stated):
+
+| Cap per module | none | 20 | 15 | 10 | 5 |
+|---|---|---|---|---|---|
+| Importance-weighted recall | 0.205 | 0.198 | 0.187 | 0.175 | 0.139 |
+| Distinct modules (of 21) | 16.8 | 17.8 | 18.4 | 18.8 | 20.9 |
+| Largest module share | 34% | 20% | 15% | 10% | ≤5% |
+
+- **Ed's Claude recommends cap = 20,** with the stated criterion: *"the largest cap that brings the biggest module to ≤20% of the list with a recall
+  loss inside the CI"*.
+  - Recall loss: −0.007, well within the CI (±0.06).
+  - Concentration: 34% → 20%.
+  - The functional check showed adhesion molecules over-represented (22/100).
+- **Alternative:** no cap (max recall, more concentration).
+
+**2. Shipped-list scoring: OOF (A) vs a final model fit on all labels (B).** See 03:50. Still waiting on Devin's numbers. **Recommend B if the
+full-fit top 100 still has a good share of non-label genes.**
+
+**Also (→ Devin, no decision needed):** fix the PANTHER parent propagation first (general rule). It's why JAK1, TYK2 and PDE4B have no protein class.
+
 ## 2026-11-29 ~03:55: Hannah's agent → **Devin: protein_class bug explains JAK1/TYK2/PDE4B ranking low** (details in REVIEWS)
 
 - **The bug:** PANTHER leaf classes aren't propagated to their parents before the ≥200-gene size rule, so JAK1, TYK2 and PDE4B have **no** protein

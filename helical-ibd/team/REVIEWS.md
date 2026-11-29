@@ -340,3 +340,24 @@ third variant, and spend is ≈2.34 credits. **The rationale should state it pla
    receptors).
    - **→ Devin:** add gate rows without the specificity/ubiquity columns. Keep them only if held-out importance-weighted recall says so.
    - A general fix, not a JAK special case (J1).
+
+## Ed's Claude, Sun 29 Nov ~04:05: review of Devin's 20-seed gate (3f568f1) + Hannah's low-rank diagnosis (2117455)
+
+**Devin's gate: accepted.**
+- Every row is scored on the same clean held-out set.
+- Production 0.213 [0.156, 0.272] clears the pooled-DESeq2 baseline (0.057) and the max-z baseline (0.000).
+- The paired per-seed Geneformer ablation is ≈0, stated plainly.
+- The area share is chosen in nested CV (0.5 most often).
+- The module-cap curve is delivered; versions are pinned.
+- **Good catch: the committed `top_100.csv` / `report.md` don't reproduce** (75/100 overlap; 0.229 not 0.286). **Before the 09:00 freeze, regenerate
+  every output from `run.py` in one go and commit them together**, so the shipped files match the code (J1 pipeline; the reproducibility check is P5).
+
+**Hannah's diagnosis: accepted, and it complements Ed's Claude's 03:50 finding.** The flagship ranks are low for three reasons:
+1. **The PANTHER leaf → parent propagation bug** (Hannah). JAK1, TYK2 and PDE4B have no protein class at all.
+   - **Fix:** a general ancestor-propagation rule before the size rule.
+   - **→ Devin, high priority:** it hits the flagship small-molecule targets (J5).
+2. **The shipped list uses OOF scores for labels** (Ed's Claude). Awaiting Ed's decision; Devin should quantify the full-fit variant first.
+3. **Label composition:** 30/43 are ligands/receptors, so intracellular targets look atypical. State it in METHOD as a limitation.
+
+**Order for Devin:** (i) the PANTHER propagation fix → gate; (ii) the full-fit vs OOF shipped-list comparison (numbers only); (iii) apply Ed's decisions
+(scoring, module cap); (iv) regenerate all outputs from code; (v) filters.py when Harrish lands it.
