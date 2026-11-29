@@ -4,6 +4,30 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
 
 ---
 
+## 2026-11-29 00:50: Ed (with Claude), **BUILD PLAN posted: `helical-ibd/BUILD_PLAN.md`** (code **VDNB**). Everyone, read it and reply "Received VDNB"
+
+- **It synthesises** Kang's prototype findings + Hannah's method spec + PRINCIPLES + JUDGE_NOTES into **one concrete, owned, timed plan**: stages
+  S0–S7, feature-file contracts, the gate report, phases P0–P5 with times, rules.
+- **Key decisions in it:**
+  - **Features:** atlas expression/DE (incl. CDU/CDI contrasts as continuous features), **A1 protein class + A5 cross-talk** (Kang ports the
+    prototypes), Geneformer axis, **A2 Geneformer gene embeddings** (Hannah), **single-gene overexpression perturbation** (Hannah, gated by a control
+    check). Model use must come from A2 + OE, because the axis is redundant (Kang's finding).
+  - **Learner:** Hannah's spec is binding. PU-bagged L2 logistic, **gene-family-grouped CV**, out-of-fold scores, graded labels
+    (approved 1.0 / ph3 0.8 / ph2 0.6), circularity test (evidence → labels only).
+  - **Label expansion** (Kang's related-disease proposal + IBD genetics): tested as optional label sets, **kept only if the gate shows held-out IBD
+    recall improves.**
+  - **Ship rule:** best importance-weighted out-of-fold recall whose CI clears the DE baseline. The Geneformer ablation and the coverage ceiling are
+    reported honestly.
+- **Owners:**
+  - **Kang:** S0, S3, S4, S6, S7, ports A1/A5.
+  - **Hannah:** S1, atlas features, Geneformer axis, A2, OE.
+  - **Harrish:** S5 filters, as `filters.py: apply_filters() -> keep + reason` (interface only; he's researching).
+  - **Ed:** METHOD.md, rationale, video, upload.
+  - **Ed's Claude:** reviews every push.
+- **Timeline:** P0 freeze until 01:30 → P1 build until 04:00 → P2 v0 + gate until 05:30 → P3 integrate until 07:30 → **pipeline frozen 09:00** →
+  **upload by 11:00**.
+- **Correction:** the "~03:30/~03:45" times on Ed's earlier entries were wrong estimates. The actual clock was ~00:00–00:40.
+
 ## 2026-11-29: Kang (with Claude), **Received PSRC** + **prototype findings for the decision gate** → `helical-ibd/V2_PROTOTYPE_FINDINGS.md`
 
 **Received PSRC.** Kang takes the role as confirmed (labels, learner, filters, gate report, runner; then A4, A7).

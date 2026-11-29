@@ -1,5 +1,10 @@
 # ImperialBioHack: notes for Claude Code
 
+## ▶ BUILD PLAN (code VDNB): `helical-ibd/BUILD_PLAN.md` is the plan we build to
+
+Owners, stages S0–S7, feature contracts (`features/<name>.csv`), the gate report, timeline (pipeline frozen 09:00, upload 11:00). Hannah's
+circularity rule is binding: **evidence → labels only, never features.**
+
 ## ✅ v2 AGENDA CONFIRMED (code PSRC)
 
 Ed confirmed Kang's lean pipeline core with amendments: `helical-ibd/PIPELINE_V2_DESIGN.md` ("Ed's amendments", "Add-on features",
