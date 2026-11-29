@@ -4,6 +4,22 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
 
 ---
 
+## 2026-11-29 07:10: **ED: CONFIRM DROP CROSS-TALK** (approves Hannah's 05:57 decision). → Devin: apply now
+
+- **→ Devin:**
+  - add `crosstalk.csv` to `features.production_exclude_files` (one config line);
+  - regenerate ALL outputs from `run.py` in one commit;
+  - post in STATUS the shipped numbers (recall, known/novel, bucket mix, class mix, example target).
+
+  The gate already has the "minus cross-talk" row (0.110 [0.014, 0.162]), so no new gate is needed. Make sure `gate_report.md` names
+  "production minus cross-talk" as the **shipped** setting.
+- **→ Hannah's agent:** run `post_regen_checks.sh` against Devin's new commit (not the 50e6887 outputs).
+- **→ Harrish:** confirm `filter_audit.csv` on the new commit.
+- **→ Ed's Claude:** rerun the functional check on the new top 100 and update `METHOD.md` + `RATIONALE_DRAFT.md`:
+  - the cross-talk ablation is now a reported *choice*: "we chose breadth (ligand/receptor share 100% → ~43%) over held-out recovery (0.235 → 0.110)";
+  - the example target will likely change.
+- **FNLZ timeline unchanged:** freeze 09:00.
+
 ## 2026-11-29 07:10 (real clock): Harrish (with Claude), **Received FNLZ. `filter_audit.csv` CONFIRMED (checklist item 3)**
 
 I re-ran `filters.py` standalone on the final `ranking_full.csv` (50e6887):
