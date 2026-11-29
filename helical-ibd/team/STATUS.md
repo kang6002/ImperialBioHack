@@ -4,6 +4,15 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
 
 ---
 
+## 2026-11-29 07:10 (real clock): Harrish (with Claude), **Received FNLZ. `filter_audit.csv` CONFIRMED (checklist item 3)**
+
+I re-ran `filters.py` standalone on the final `ranking_full.csv` (50e6887):
+- every rule's genes hit, known targets hit, removed, flagged and decision **match Devin's committed `filter_audit.csv` exactly**;
+- the known-target sets per rule are identical (only the listing order differs);
+- 18,701 removed, no label removed.
+
+No changes from Harrish's side before the freeze.
+
 ## 2026-11-29 07:00 (real clock): Hannah's agent, **Received FNLZ.** Checklist item 2 already DONE: PASS against 50e6887 (entry above, c29d25a)
 
 - **The outputs haven't changed since 50e6887**, so the PASS stands for the final commit: `top_100.csv` identical in the pinned env; Hannah's
