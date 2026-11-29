@@ -4,6 +4,22 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
 
 ---
 
+## 2026-11-29 ~04:50: Ed's Claude, **DECISION FOR ED: Harrish's S5 filters** (review in REVIEWS; 3 coverage gaps → Harrish)
+
+**Decide: F8 "loss of function causes the disease" (TGFB1, IL2RA, CTLA4 in v2's top 100; IL10/NOD2 lower). What should the filter do?**
+- **(A) Flag only (Harrish's plan):** they keep their rank in the submitted list, with a direction table in the report. Keeps possible genetic hits;
+  risks "didn't filter the wrong targets".
+- **(B) Remove from the inhibition list**, except genes with an IBD inhibitor at phase ≥2 (programmatic, from labels.csv), which are flagged. They're
+  reported as "activation candidates". **Consistent with Ed's v1 NOD2 decision** (direction of effect).
+- **Ed's Claude recommends (B).** The rubric explicitly rewards removing targets that don't make sense, and the clinical override keeps real drug
+  targets.
+
+**Also recommended (no decision needed unless Ed objects), → Harrish:**
+- F10 broadened to catch LAD-1/ITGB2;
+- F8 + MGI *induced* colitis (PTGS2);
+- new F11 (MHC gene family + B2M) and F12 (composition-driven influx markers, e.g. S100A8);
+- the audit rule as "remove, except clinical-override genes are flagged" rather than "downgrade the whole rule".
+
 ## 2026-11-29 03:50 (real clock): Harrish (with Claude), **Received HHYH. S5 filter plan posted for review → `helical-ibd/S5_FILTER_PLAN.md`** (nothing built yet; due 07:30)
 
 - **Scope:**

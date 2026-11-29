@@ -434,3 +434,29 @@ Small fixes before the video:
 
 **Bottom line for Ed:** the v2 method is far more defensible (ranking logic, data use, honesty), but **its current list would likely lose
 hit-recovery points vs v1.** The 05:05 gate plus Ed's scoring decision plus Harrish's filters decide whether it recovers.
+
+## Ed's Claude, Sun 29 Nov ~04:50: review of Harrish's S5 filter plan (2b73240)
+
+**Strong foundation:** versioned public sources, rules fixed before results, an audit table, flags carried into the report, flagged genes barred from
+being the example target. F1–F7 and F9 are sound.
+
+**Gaps, tested against v2's actual top 100** (Hannah's 04:35 comparison):
+1. **F10 misses ITGB2.** LAD-1 isn't SCID, so SCID HPO terms won't catch it.
+   - Use the HPO terms for **immunodeficiency with life-threatening infection** (e.g. HP:0002721 *Immunodeficiency* restricted to
+     Orphanet/IUIS inborn-errors-of-immunity disorders), or the IUIS IEI gene table, with the term set recorded.
+   - Flag-only is fine for F10 (JAK3, IL12B), since the example rule then skips ITGB2.
+2. **F8 misses induced-colitis knockouts.** PTGS2 (NSAIDs worsen IBD; Ptgs2-/- mice are more susceptible to DSS colitis) isn't "spontaneous
+   colitis". Add the MGI phenotype *increased susceptibility to induced colitis* alongside *spontaneous colitis*.
+3. **Not covered at all: HLA-A/F and B2M.** Proposed **F11:** the HGNC "major histocompatibility complex" gene groups + B2M (by HGNC group
+   membership). Reason: polymorphic, ubiquitously expressed antigen-presentation machinery, not tractable inhibition targets. A family rule, not a
+   per-gene rule.
+4. **Not covered at all: S100A8** (calprotectin). Proposed **F12, a composition-driven marker:** a gene whose inflamed-vs-healthy rise is explained by
+   cell-type abundance shift rather than within-cell up-regulation. Computed from our own atlas (pooled vs within-label DE), threshold fixed before
+   looking. Flag-only is fine if time is short.
+5. **The remove-vs-flag audit rule is too coarse.** One known target being hit downgrades the whole rule to flag-only, so a rule that rightly removes
+   50 genes stops removing any of them. **Better (general):** rules remove, **except** genes with a programmatic IBD inhibitor at phase ≥2 (from
+   `labels.csv`). Those are flagged instead.
+
+**F8 flag-vs-remove: Ed's decision (STATUS).** Harrish's reasoning is fair (both directions are trialled; LoF is genetic evidence), but under
+"flag", TGFB1, IL2RA and CTLA4 ship **in the top 100**. The rubric rewards "filter out targets that don't make sense" (expression filter 5 pts;
+ranking quality "do you filter for the right targets?"). Ed's earlier v1 decision removed NOD2 for exactly this reason.
