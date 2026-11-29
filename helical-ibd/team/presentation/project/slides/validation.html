@@ -1,0 +1,23 @@
+<section id="validation" class="dark" data-transition="fade">
+<div style="display:flex; flex-direction:column; gap:12px;">
+<p class="eyebrow">VALIDATION</p>
+<h2>It finds targets it was never shown</h2>
+</div>
+<div class="row">
+<div class="col" style="flex:0 0 640px; gap:48px;">
+<div class="stat anim" style="--i:0;"><p class="big">0.235</p><p class="lbl"><b>Held-out recall@100</b>: 8 of 34 hidden known targets. DE baseline 0.059, random 0.007</p></div>
+<div class="stat anim" style="--i:1;"><p class="big">30</p><p class="lbl"><b>Helical benchmark targets</b> in our top 100 (Crohn’s). DE baseline 18, random 5</p></div>
+</div>
+<div class="col" style="gap:40px;">
+<h3>Controls built into every run</h3>
+<div class="stat anim" style="--i:2;"><p class="big" style="font-size:96px;">0.97 vs 0.77</p><p class="lbl"><b>Median percentile</b> of known targets vs highly expressed ribosomal genes, the negative control</p></div>
+<div class="stat anim" style="--i:3;"><p class="big" style="font-size:96px;">17 / 20</p><p class="lbl"><b>Top-20 genes</b> in the top 100 of every random seed</p></div>
+</div>
+</div>
+<aside>VALIDATION (about 1 minute)
+- This is our ranking logic in numbers. We hide each known target, score it with a model that never saw it, and ask: is it in our top 100?
+- 0.235 recall at 100: 8 of 34 hidden targets. The differential expression baseline gets 0.059 and random 0.007. So about 4 times DE, and 30 times random.
+- We also ran Helical’s own benchmark definition from their blog: the top 5% of Open Targets associations with RNA evidence removed. We recover 30 in our top 100, against 18 for DE and 5 for random.
+- Controls: highly expressed ribosomal genes are not targets. They sit at a median percentile of 0.77, against 0.97 for known targets, so the model isn’t just rewarding expression.
+- Stability: 17 of our top 20 genes are in the top 100 of every random seed, so the ranking isn’t a lucky draw.</aside>
+</section>

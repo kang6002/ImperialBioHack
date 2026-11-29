@@ -1,0 +1,23 @@
+<section id="data" data-transition="fade">
+<div style="display:flex; flex-direction:column; gap:12px;">
+<p class="eyebrow">DATA USE AND MODEL USE</p>
+<h2>Atlas and Geneformer describe every gene</h2>
+</div>
+<div class="row">
+<div class="col" style="gap:36px;">
+<div class="block anim" style="--i:0;"><p class="bh">Partner expression</p><p class="bt">Each gene gets the focus-cell expression of its <b>OmniPath ligand–receptor partners</b>, because a target often acts on a neighbouring cell.</p></div>
+<div class="block anim" style="--i:1;"><p class="bh">48 known targets, as labels</p><p class="bt">One <b>Open Targets query</b> (Crohn’s + IBD): drugs at phase ≥ 2 that hit ≤ 3 targets, are non-agonists and are developed mainly for this disease area. Weighted <b>1.0 / 0.8 / 0.6</b> for approved, phase 3 and phase 2.</p></div>
+</div>
+<div class="col" style="gap:20px;">
+<div class="callout tight anim" style="--i:2;"><p class="ctitle">Disease axis</p><p class="ctxt">Geneformer embeds every focus cell. A healthy→inflamed axis per cell type classifies held-out donors (AUC 0.815–0.834).</p></div>
+<div class="callout tight anim" style="--i:3;"><p class="ctitle">Gene embeddings</p><p class="ctxt">Pretrained gene embeddings (16 PCs) add an in-fold similarity to the training targets.</p></div>
+<div class="callout tight anim" style="--i:4;"><p class="ctitle">Perturbation and rewiring</p><p class="ctxt">In-silico overexpression with fine-tuned Geneformer (AUROC 0.73–0.89), and each gene’s disease “rewiring”.</p></div>
+</div>
+</div>
+<aside>DATA USE AND MODEL USE (about 1 minute)
+- Data use: every gene gets the expression of its OmniPath ligand–receptor partners in our focus cells, because a drug target often acts on a neighbouring cell.
+- Labels: one Open Targets query for Crohn’s and IBD. A known target is hit by a drug at phase 2 or later, that hits no more than 3 targets, isn’t an agonist, and is developed mainly for this disease area. That gives 48 known targets, weighted 1.0, 0.8 and 0.6 for approved, phase 3 and phase 2.
+- Model use, part one: Geneformer embeds every focus cell. In each cell type we draw a healthy-to-inflamed axis between donor centroids, and it classifies donors it has never seen with AUC 0.82 to 0.83.
+- Part two: Geneformer’s pretrained gene embeddings, reduced to 16 components, give each gene a similarity to the training targets, computed inside each fold so a gene’s own label never helps it.
+- We also ran in-silico overexpression with a fine-tuned Geneformer, which separates healthy from inflamed cells with AUROC 0.73 to 0.89, and measured each gene’s disease “rewiring”: how much its contextual embedding changes between healthy and inflamed cells.</aside>
+</section>

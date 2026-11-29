@@ -1,0 +1,33 @@
+<section id="ranking" class="mist" data-transition="fade">
+<div style="display:flex; flex-direction:column; gap:12px;">
+<p class="eyebrow">RANKING LOGIC</p>
+<h2>Each gene becomes a row of 55 features</h2>
+</div>
+<div class="cards">
+<div class="card anim" style="--i:0;"><p class="num">11</p><h3>Expression and specificity</h3></div>
+<div class="card anim" style="--i:1;"><p class="num">11</p><h3>Differential expression, replicated</h3></div>
+<div class="card anim" style="--i:2;"><p class="num">5</p><h3>Ligand–receptor partner expression</h3></div>
+<div class="card anim" style="--i:3;"><p class="num">28</p><h3>Geneformer features</h3></div>
+</div>
+<div class="row" style="gap:48px;">
+<div class="col" style="gap:16px;">
+<p class="rules">A <b>positive-unlabelled bagged logistic regression</b> learns which combination of features distinguishes the 34 trainable known targets. Each of 50 bags holds the fold’s training targets plus 10× as many unlabelled genes, which may include undiscovered targets.</p>
+<p class="rules">Novel genes rank highly when they look like known targets but are not yet labelled. CV grouped by <b>PANTHER gene family</b> measures discovery of new families. Evidence is used only as labels.</p>
+</div>
+<div class="vbox anim" style="--i:4; flex:0 0 620px;">
+<p class="vh">Held-out recall@100 · 34 targets · 20 seeds</p>
+<div class="vrow">
+<div class="vstat"><p class="vn hi">0.235</p><p class="vl">this pipeline</p></div>
+<div class="vstat"><p class="vn">0.059</p><p class="vl">DE baseline</p></div>
+<div class="vstat"><p class="vn">0.007</p><p class="vl">random</p></div>
+</div>
+</div>
+</div>
+<aside>RANKING LOGIC (about 1 minute 15 seconds)
+- Each gene in the atlas subset becomes a row of 55 features: 11 for expression and specificity, 11 for differential expression and its replication across cohorts, 5 for its ligand–receptor partners’ expression, and 28 Geneformer features.
+- Evidence is used only as labels: a circularity check stops the run if it ever becomes a feature.
+- A positive-unlabelled bagged logistic regression learns which combination of the 55 features distinguishes the 34 trainable known targets. Each of its 50 bags holds the fold’s training targets plus ten times as many sampled unlabelled genes, since unlabelled genes include undiscovered targets.
+- Every gene is then scored by how closely its profile resembles that of known targets. Novel genes rank highly when they look like known targets in our data but are not yet labelled.
+- Cross-validation is grouped by PANTHER gene family, so recall measures discovery of new gene families, not recognition of paralogues seen in training.
+- Validation, on 34 held-out targets among 14,262 genes over 20 seeds: recall at 100 is 0.235 for our pipeline, against 0.059 for the differential expression baseline and 0.007 for random. About four times DE.</aside>
+</section>

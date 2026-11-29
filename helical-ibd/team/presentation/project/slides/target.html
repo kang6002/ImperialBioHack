@@ -1,0 +1,30 @@
+<section id="target" data-transition="fade">
+<div style="display:flex; flex-direction:column; gap:12px;">
+<p class="eyebrow">EXAMPLE TARGET</p>
+<h2>LILRB2: a fibroblast-to-macrophage brake</h2>
+</div>
+<div class="row">
+<div class="col" style="gap:32px;">
+<div class="ev anim" style="--i:0;"><p class="evh">Atlas and biology</p><p class="evt">Its ligand HLA-F rises in inflamed fibroblasts while LILRB2 is expressed in macrophages. This suggests a fibroblast-to-macrophage inhibitory signal, a hypothesis to test.</p></div>
+<div class="ev anim" style="--i:1;"><p class="evh">Geneformer</p><p class="evt">Its embedding is similar to those of known IBD drug targets.</p></div>
+<div class="ev anim" style="--i:2;"><p class="evh">Direction</p><p class="evt">LILRB2 is an inhibitory receptor, so the therapeutic direction is agonism, not blockade.</p></div>
+</div>
+<div class="panel" style="flex:0 0 620px;">
+<p class="ph">How it was chosen</p>
+<p class="pt">The highest-ranked gene that:</p>
+<p class="pt">· is not a known IBD drug target<br>· passes every filter check<br>· has above-median support from both our atlas data and Geneformer</p>
+<div class="stat"><p class="big">Rank 7</p><p class="lbl">of 100, picked by a rule in code, not by hand</p></div>
+</div>
+</div>
+<aside>EXAMPLE TARGET (about 1 minute)
+- Our example target is LILRB2. We didn’t hand-pick it: it is the highest-ranked gene that is not a known IBD drug target, passes every filter check, and has above-median support from both our atlas data and Geneformer. That puts it at rank 7.
+- Atlas and biology: its ligand HLA-F rises in inflamed fibroblasts, while LILRB2 itself is expressed in macrophages. That suggests fibroblasts sending an inhibitory signal to macrophages. It is a hypothesis to test, not a proven interaction.
+- Geneformer: its embedding is similar to those of known IBD drug targets.
+- Direction: LILRB2 is an inhibitory receptor, a brake on macrophages. So the therapeutic direction is agonism, activating the brake to calm inflammation, not blocking it.
+- Close: a general pipeline that learns from the disease’s own cells, validated on held-out targets. Thank you.
+
+Q&A PREP (honest answers)
+- “Does Geneformer actually help?” The disease axis and gene embeddings are in the ranking. Removing them changes held-out recall by +0.01, which is not significant, and we report that. The overexpression and rewiring analyses were run but did not pass our pre-registered controls, so they are not in the ranking.
+- “Where did the labels come from?” Only the Open Targets query. Scores are out of fold, and a circularity check stops the run if evidence becomes a feature.
+- “What are the limitations?” Features are measured in myeloid and stromal cells, so gut-specific mechanisms (epithelial barrier, gut-homing integrins) and intracellular kinases are under-represented.</aside>
+</section>

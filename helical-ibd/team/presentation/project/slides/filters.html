@@ -1,0 +1,18 @@
+<section id="filters" data-transition="fade">
+<div style="display:flex; flex-direction:column; gap:12px;">
+<p class="eyebrow">EXPRESSION FILTERING</p>
+<h2>General rules that calibrate themselves</h2>
+</div>
+<div class="cards">
+<div class="card anim" style="--i:0;"><p class="step">SELF-CALIBRATING</p><h3>Checked against each disease’s known targets</h3><p class="txt">A rule whose hits are enriched for known targets only flags genes instead of removing them, so it suits any dataset.</p></div>
+<div class="card anim" style="--i:1;"><p class="step">EXPRESSION</p><h3>Seen in disease-relevant cells</h3><p class="txt">Genes below 10 CPM and 5% detection in every focus cell type are removed.</p></div>
+<div class="card anim" style="--i:2;"><p class="step">ARTEFACTS AND SAFETY</p><h3>Removed by class</h3><p class="txt">Non-coding, mitochondrial, ribosomal, Ig/TCR, Y-chromosome, MHC and common-essential genes.</p></div>
+</div>
+<div class="band anim" style="--i:3;"><p class="bandt">Most known IBD drug targets are extracellular signalling proteins (cytokines, receptors, integrins), so the model learned to favour them: our top 100 is dominated by ligands and receptors.</p></div>
+<aside>EXPRESSION FILTERING (about 45 seconds)
+- Our filters are general rules, and they calibrate themselves on each disease’s known targets, so they suit any dataset run through the pipeline.
+- How: if a rule’s hits are enriched for known targets, it only flags those genes instead of removing them. A rule can never quietly throw away real targets.
+- Expression: genes below 10 CPM and 5% detection in every one of our focus cell types are removed. A target we can’t see in disease-relevant cells has no evidence behind it.
+- We also remove non-coding, mitochondrial, ribosomal, Ig/TCR, Y-chromosome, MHC and common-essential genes: artefacts, or genes unsafe to target.
+- One consequence: most known IBD drug targets are extracellular signalling proteins, cytokines, receptors and integrins. The model learned to favour that class, so our top 100 is dominated by ligands and receptors, which antibodies and other biologics can reach.</aside>
+</section>
