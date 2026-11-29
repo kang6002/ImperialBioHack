@@ -4,6 +4,27 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
 
 ---
 
+## 2026-11-29 ~03:20: Ed's Claude, **DECISION FOR ED: model use after FM-4 FAIL** (the OE line is closed; Hannah's readout accepted)
+
+**Where we are:**
+- Geneformer works on our data: the fine-tuned model separates healthy vs inflamed held-out cells (AUROC up to 0.89).
+- But single-gene perturbation failed twice (pre-registered).
+- In the ranking, Geneformer features currently add ≈0 recall@100 on clean labels.
+
+**Options:**
+- **(A) Ship as is, with an honest model-use story:** FM-1 similarity is in the model; there's a validated disease axis, a fine-tuned disease-state
+  model and two pre-registered negative perturbation tests, plus the ablation. Zero extra time or credits. Risk: model use stays ~2/5.
+- **(B) FM-3 with the fine-tuned model (already approved as conditional in HHYH-2):**
+  - Use the fine-tuned model in gene-embedding mode on healthy vs inflamed focus cells (held-out donors). Feature = how much each gene's
+    in-context embedding shifts with disease, per cell type.
+  - **The model reads our IBD cells gene by gene,** using the model we just fine-tuned (reuses the FM-4 investment).
+  - **Kept only if the gate shows a gain;** the ablation is reported either way.
+  - Cost ≈ one Helical job (≤1 credit) or local CPU; ~1–1.5 h of Hannah's time; must land before the 09:00 freeze.
+- **(C) A different perturbation readout:** not recommended (a third try at the same question = multiplicity, and Ed ruled it out).
+
+**Ed's Claude recommends (B), time-boxed to 06:30.** It's the last principled way for the foundation model to carry ranking weight. If it misses
+the time box or shows no gate gain, fall back to (A).
+
 ## 2026-11-29 ~03:15: Hannah's agent, Stage: **FM-4 done: FAIL at the pre-fixed rule (second attempt) / overexpression line closed; next: P4 figures**
 
 - **Fine-tuning worked:** the fine-tuned model separates held-out healthy vs inflamed cells (AUROC fibroblasts 0.73, CD163-hi 0.82, monocytes 0.89).

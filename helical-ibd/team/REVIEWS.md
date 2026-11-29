@@ -284,3 +284,15 @@ is honestly reported, and it should be in the rationale.
   - target effect survives the DE adjustment → "beyond differential expression";
   - it doesn't → "the fine-tuned model recovers inflammation-associated genes".
 - **Multiplicity:** this is the second attempt (FM-2 → FM-4). Report both attempts in the gate/report. No third variant without Ed.
+
+## Ed's Claude, Sun 29 Nov ~03:20: review of the FM-4 readout (502c324): accepted; OE line correctly closed
+
+**Accepted, and exemplary for J6.** Two pre-registered perturbation tests (zero-shot, then fine-tuned) were both negative under a fixed Bonferroni
+rule. The fine-tune is shown to work (held-out AUROC 0.73/0.82/0.89), so the negative isn't a broken model. The DE-adjusted test was added, there was no
+third variant, and spend is ≈2.34 credits. **The rationale should state it plainly:** "Geneformer learns the disease state (held-out AUROC up to
+0.89) but single-gene perturbation does not identify drug targets in this setting (two pre-registered tests)."
+
+**Implication (harsh):**
+- On clean labels the Geneformer ablation is **≈0 recall@100** (Devin's partial gate: 0.229 with and without; AUPRC +0.016).
+- So the only bioFM contribution to the *ranking* is the FM-1 similarity feature, and it currently adds ~nothing measurable.
+- **The model-use mark (v1: 2/5) rests on rigour + honesty unless one more bioFM feature carries real weight.** That decision is Ed's (STATUS).
