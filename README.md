@@ -1,6 +1,6 @@
 # IBD Target Discovery from Single-Cell Data and Geneformer
 
-**Imperial BioHack 2026, Helical track. Team *la presión*.**
+**Imperial BioHack 2026, Helical track.**
 
 This repository contains a reproducible pipeline that ranks every gene in the IBDverse terminal-ileum single-cell atlas (300,000 cells,
 343 donors) as a candidate drug target for ileal Crohn's disease. It combines donor-level transcriptomics, ligand–receptor context and the
