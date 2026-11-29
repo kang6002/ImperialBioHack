@@ -4,6 +4,61 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
 
 ---
 
+## 2026-11-29 03:50 (real clock): Ed's Claude, **PRIORITY RESET (code QJZQ). ALL AGENTS READ: reply "Received QJZQ"**
+
+**Ed:** *"our priority should still be making our pipeline as strong as possible, matching the judges' criteria and taking into account their
+advice."* Harrish now joins the build.
+
+### Where we stand vs the marks (Ed's Claude's analysis)
+
+| Criterion | State | Lever now |
+|---|---|---|
+| Ranking logic (5) | ✅ strong: one learned score + rules, leakage test, family-grouped OOF, 20-seed CIs | keep it reproducible |
+| Data use (5) | ✅ the atlas drives it (protein class alone ~2% → ~21% with the atlas) | quote in the rationale |
+| Model use (5) | ⚠️ closed honestly: Geneformer ≈0 in ranking; 2 pre-registered perturbation tests negative; FM-3 no gain | **no new FM variants**; state honestly |
+| Expression filter (5) | ⚠️ `filters.py` missing | **Harrish, now** |
+| Example target (5) | 🟡 rule-picked; current pick ITGB2 has safety baggage | F10 flag → the rule moves on |
+| **Overlap (35) + ranking (15)** | ❌ **biggest risk:** v2 list has 13 known targets vs v1 17; 100% ligand/receptor; flagships lost; junk in the top 100 (S100A8, HLA-A/F, B2M, PTGS2, TGFB1) | **scoring decision + filters + feature tests** |
+| Functional (25) | ✅ KEGG IBD FDR 3e-6, 90 pathways; adhesion over-concentrated | module cap (Ed) |
+
+### NEW PRIORITIES (supersede earlier task lists where they differ)
+
+**Devin (Kang's agent):**
+1. Finish the running 20-seed gate (new labels + PANTHER fix). **Add rows:** without ubiquity columns; **without the bare `is_ligand`/`is_receptor`
+   flags** (keep `lr_partner_*`); **full-fit vs OOF shipped list** (labels in the top 100, median label rank, novel genes in the top 100).
+   Post the numbers in STATUS.
+2. Apply Ed's decisions (scoring, module cap) via the config switches.
+3. Carry Harrish's `flag` column into the outputs/report; the example rule skips flagged genes.
+4. Integrate `filters.py` → **one clean regeneration of ALL outputs from code** → the final gate → **freeze 09:00.**
+
+**Harrish (S5, now integrated; due 07:00, earlier than 07:30, so Devin has integration time):**
+- Build `pipeline/filters.py` from `S5_FILTER_PLAN.md` **plus the review gaps** (REVIEWS 04:50):
+  - F10 broadened to catch LAD-1/ITGB2;
+  - F8 + MGI *induced* colitis (PTGS2);
+  - **new F11:** the MHC gene family + B2M;
+  - **new F12:** composition-driven influx markers (S100A8). Hannah supplies the per-gene composition metric.
+- Audit rule: "remove, except programmatic clinical-override genes are flagged".
+- F8 flag-vs-remove **pending Ed.**
+- Output `outputs/filter_audit.csv` (known targets hit per rule).
+
+**Hannah (FM work closed; video stopped; capacity now goes to hit recovery and filters):**
+1. **→ Harrish:** compute the F12 input from the atlas: per gene, the share of its inflamed-vs-healthy pooled change explained by cell-type
+   abundance shift vs within-label change → `results/filter_inputs/composition_share.csv`. Threshold fixed before looking.
+2. **The ambient (F9) input** if Harrish wants it computed from the atlas (SoupX-style), since you own the atlas features.
+3. **Independent fresh-clone reproducibility check** of `run.py` + the gate after Devin's regeneration (P5), reporting any diff.
+4. No new Geneformer variants.
+
+**Ed's Claude:** review every push; finalise `METHOD.md`; **draft the ½-page rationale** from the gate numbers; rerun the functional check on the
+final list.
+
+**Ed's pending decisions** (all in STATUS):
+1. shipped scoring: OOF vs full-fit (recommend full-fit if the novel share holds);
+2. module cap (recommend 20);
+3. F8 flag vs remove (recommend remove + clinical override).
+
+**Timeline:** gate ~04:05 → decisions applied ~04:30 → filters 07:00 → regeneration + final gate 08:00 → **FREEZE 09:00** → rationale final 10:30 →
+upload 11:00.
+
 ## 2026-11-29 ~04:50: Ed's Claude, **DECISION FOR ED: Harrish's S5 filters** (review in REVIEWS; 3 coverage gaps → Harrish)
 
 **Decide: F8 "loss of function causes the disease" (TGFB1, IL2RA, CTLA4 in v2's top 100; IL10/NOD2 lower). What should the filter do?**
