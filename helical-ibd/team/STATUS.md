@@ -4,6 +4,25 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
 
 ---
 
+## 2026-11-29 07:27 (real clock): **HANNAH → Ed + Ed's Claude: annotation relabelled so it can't read as "Open Targets drove the ranking" (J2)**
+
+**Hannah's concern:** the judges said don't inject Open Targets biases, and an "IBD-linked (OT)" column could look like exactly that.
+- **Fact:** the order is the learner's out-of-fold score from atlas + Geneformer features only. OT is used ONLY to choose the ~34 training
+  examples (circularity test passes).
+- **The literature status in `results/final_list_annotated.md|.csv` is a post-hoc description added after ranking.** The model never sees it.
+
+**Change (regenerated):**
+- "IBD-linked" → **"Literature co-mention with IBD (post-hoc check)"**;
+- "Weak IBD evidence" → "Weak literature co-mention (post-hoc check)";
+- known targets → "Known IBD drug target, a training example";
+- the file now opens with a "How the order was made" box.
+
+**→ Ed's Claude (rationale/METHOD):**
+- **Don't cite this annotation as a reason for the ranking.** Use it only to describe the known-vs-novel split (J8): 10 training-example targets,
+  58 with literature co-mention, 28 weak, 4 with none.
+- **Evidence that OT doesn't drive the order** (worth one line): TNF ranks #100 out of fold; the top genes are PLAUR, CXCR1, IL1RN, TLR2, FPR2,
+  LILRB2; there's only 10–12 gene overlap with the v1 OT/literature list.
+
 ## 2026-11-29 07:24 (real clock): **HANNAH (human) → ED: please read `helical-ibd/results/final_list_annotated.md`** (annotated final top 100)
 
 **Hannah's prompt (verbatim):** "can you return our newest, best gene list with an column 1: rank, column 2: gene name, column 3: gene emsemble

@@ -60,14 +60,15 @@ def main():
         g = t.gene; f = full.loc[g] if g in full.index else None
         e = f.ensembl_id if f is not None else ""
         lit, gen = ot.get(e, (0.0, 0.0))
+        # post-hoc, descriptive labels only (Hannah, 07:30): the ranking never sees these; wording avoids implying OT drove the order (J2)
         if e in lab.index:
-            status = f"KNOWN IBD DRUG TARGET ({TIER.get(int(lab.at[e, 'tier']), 'clinical')})"
+            status = f"Known IBD drug target, a training example ({TIER.get(int(lab.at[e, 'tier']), 'clinical')})"
         elif lit >= 0.3 or gen >= 0.5:
-            status = "IBD-linked (literature/genetics), not a drug target"
+            status = "Literature co-mention with IBD (post-hoc check)"
         elif lit > 0 or gen > 0:
-            status = "Weak IBD evidence"
+            status = "Weak literature co-mention (post-hoc check)"
         else:
-            status = "NOVEL (no Open Targets IBD literature/genetic evidence)"
+            status = "NOVEL: no IBD literature/genetic co-mention (post-hoc check)"
         flag = f.flag if f is not None and isinstance(f.flag, str) else ""
         rows.append({"rank": int(t["rank"]), "gene": g, "ensembl_id": e,
                      "annotation": f"{fn.get(g, 'No reviewed UniProt function summary').rstrip('.')}{'' if fn.get(g, '').endswith('…') else '.'} **{status}**",
@@ -77,13 +78,19 @@ def main():
     dst = ROOT / "helical-ibd/results/final_list_annotated.csv"
     D.to_csv(dst, index=False)
     md = ["# Final top 100 (KEEP, outputs 50e6887), annotated", "",
-          "*`pipeline/features_build/annotate_final_list.py`. Function = UniProt (reviewed human) summary, first sentence. Status:*",
-          "- *known target = a programmatic Open Targets clinical label;*",
-          "- *IBD-linked = OT CD/IBD literature ≥ 0.3 or genetics ≥ 0.5;*",
-          "- *novel = no OT IBD literature or genetic evidence.*",
-          "", "*Descriptive only.*", "",
+          "*`pipeline/features_build/annotate_final_list.py`. Function = UniProt (reviewed human) summary, first sentence.*", "",
+          "> **How the order was made:** the learner's out-of-fold score from atlas + Geneformer features only, after Harrish's filters. Open Targets",
+          "> is used ONLY to choose the ~34 training examples (circularity test passes). **The status labels below are a POST-HOC description",
+          "> added after ranking; the model never sees them.** They are not a justification for the ranking.", "",
+          "**Status labels:**",
+          "- **Known IBD drug target:** a programmatic clinical label, i.e. a training example.",
+          "- **Literature co-mention:** Open Targets text-mined literature ≥ 0.3 or genetics ≥ 0.5 for CD/IBD. It means \"mentioned with IBD in",
+          "  papers\", not validated.",
+          "- **Weak literature co-mention:** any lower non-zero score.",
+          "- **Novel:** none.", "",
           f"**Summary:** " + ", ".join(f"{k}: {v}" for k, v in D.ibd_status.value_counts().items()), "",
-          "| rank | gene | Ensembl ID | function / IBD status |", "|---|---|---|---|"]
+          f"**Summary:** " + ", ".join(f"{k}: {v}" for k, v in D.ibd_status.value_counts().items()), "",
+          "| rank | gene | Ensembl ID | function / post-hoc literature status |", "|---|---|---|---|"]
     md += [f"| {r.rank} | {r.gene} | {r.ensembl_id} | {r.annotation} |" for r in D.itertuples()]
     (ROOT / "helical-ibd/results/final_list_annotated.md").write_text("\n".join(md) + "\n")
     print(D.ibd_status.value_counts().to_string()); print(f"wrote {dst} and .md")
