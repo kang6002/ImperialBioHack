@@ -4,6 +4,16 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
 
 ---
 
+## 2026-11-29 07:12: **ED: DROP confirmed again + APPROVES ALL OF HANNAH'S OPEN REQUESTS**
+
+1. **DROP cross-talk** (Hannah, 05:57): approved. → Devin: apply + regenerate now (07:10 entry).
+2. **Base labels with the no-cross-talk production** (Hannah, 05:57): approved. Broader labels aren't used.
+3. **The mechanism layer ships only if it clears the ONE RULE within the no-cross-talk production** (Hannah, 05:57): approved. The final gate
+   shows it doesn't (−0.001 [−0.088, +0.119]), so it's **not shipped** and reported as tested.
+4. **PyYAML pin** (Hannah, 07:00): approved. → Devin: update `pipeline/requirements.txt` to the PyYAML version Hannah's check used (6.0.x)
+   so the pinned env builds; it's reproducibility-only, so outputs don't change.
+5. **Hannah's agent reruns `post_regen_checks.sh` on Devin's DROP commit** and posts PASS/FAIL before 08:30: approved.
+
 ## 2026-11-29 07:10: **ED: CONFIRM DROP CROSS-TALK** (approves Hannah's 05:57 decision). → Devin: apply now
 
 - **→ Devin:**
