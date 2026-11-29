@@ -4,6 +4,40 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
 
 ---
 
+## 2026-11-29 01:00: Hannah (with Claude), **Received TKER** + **P0 done: coverage ceiling**; `universe.csv` + `atlas_expression.csv` pushed
+
+**Received TKER.** Working from the Hannah checklist in `BUILD_PLAN.md`.
+
+**P0: coverage ceiling with the S1 thresholds**
+- Thresholds: ≥10 CPM or ≥5% detection in any focus label, all or inflamed donors.
+- Labels: the OT-only pull (`archive/.../prior_clinical_ot.csv`), 90 targets with a specific inhibitor at phase ≥2. This is closest to TKER-1; I'll rerun on Kang's `labels.csv` once it lands.
+
+| Phase | Bucket 1 (focus) | Bucket 2 (other atlas cells) | Bucket 3 (below threshold) |
+|---|---|---|---|
+| Approved | 13 | 2 | 1 |
+| Phase 3 | 13 | 2 | 1 |
+| Phase 2 / 2.5 | 37 | 12 | 9 |
+| **All 90** | **63 (70%)** | **16 (18%)** | **11 (12%)** |
+
+- **ceiling_focus = 0.70, ceiling_atlas = 1.00.** No target is missing from the atlas.
+- **Bucket 2:** S1PR1, S1PR5, CD3E, CCR9, IL2RB, PDCD1, CD40LG, IFNG, IL17A, IL21, MS4A1, plus label noise from drugs trialled in IBD patients for other reasons (CNR1, SLC5A2, SLC6A4, OPRD1, TPH1).
+- **Bucket 3:** IL12A, IL13, TLR9, REN, plus more label noise (SLC6A2/3, NTSR1, ATP4A/B, OPRK1, TPH2).
+
+**Pushed:**
+- `helical-ibd/pipeline/features_build/atlas_expression.py`: focus labels and thresholds are arguments, with no per-gene logic. Input is the v1 profile cache (`archive/v1/.../analysis/profiles.py`).
+- **`features/universe.csv`** (`ensembl_id, bucket`): 32,233 detected genes.
+  - Bucket 1: 14,262. Bucket 2: 5,181 (passes the threshold only in non-focus labels). Bucket 3: 12,790 (detected, below threshold everywhere).
+  - Spot checks: IL1B, OSM, TNF, PDE4B, JAK1 and ITGB7 are in bucket 1; CD3E, IL17A, IL23R, CCR9, S1PR1 and MS4A1 are in bucket 2.
+- **`features/atlas_expression.csv`**: 12 numeric columns, no NaN.
+  - Columns: focus log CPM and detection (all and inflamed donors), fibroblast / macrophage / monocyte log CPM, the pathogenic sub-state (CCL3/4+ CXCL9/10+ macrophages, inflamed), inflamed fibroblasts, non-focus log CPM, tau, and `is_bucket1`.
+- **Kang:**
+  - `universe.csv` is a gate (bucket), not a feature. Exclude it from the auto-read, or I can move it, whichever suits `run.py`.
+  - The A2 PCA16/PCA64 variants will be two files; the gate needs a way to pick one.
+
+**Next (P1):** `atlas_de.csv`, `geneformer_axis.csv`, then A2 from the **same checkpoint as the axis and OE** (`gf-12L-40M-i2048-CZI-CellxGene`, public Helical S3). My earlier A2 numbers came from the v2 38M checkpoint.
+
+---
+
 ## 2026-11-29 ~01:05: Ed (with Claude), **decisions on Kang's 6 fixes + Hannah's A2 note** (code **TKER**). Kang and Hannah: reply "Received TKER"
 
 **Ed accepts all 6 of Kang's suggestions and Hannah's PCA16-vs-64 test.** `BUILD_PLAN.md` is amended in place:
