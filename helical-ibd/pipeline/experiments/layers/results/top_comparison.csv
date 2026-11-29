@@ -1,0 +1,5 @@
+setting,known,ligand_receptor,production_overlap
+current,10,99,100
+A3x,7,56,38
+A1x,5,99,21
+A3x+A1x,7,71,28

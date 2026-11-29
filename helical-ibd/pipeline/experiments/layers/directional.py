@@ -58,16 +58,24 @@ def make_features(index, pairs, de, expression, groups, z_min, receiver_min_cpm)
     return F
 
 
-def build(config, out, role_file=None):
+def build(config, out, role_file=None, mapped_edges=None):
     cfg = load_config(config)
     fd = p(cfg, "features_dir")
     index = pd.Index(pd.read_csv(fd / "universe.csv").ensembl_id)
-    role_file = role_file or out / "intercell.tsv"
-    if not role_file.exists():
-        http_get(ROLE_URL, role_file)
-    edge_file = ensure(cfg, "omnipath_lr")
-    pairs = directed_pairs(pd.read_csv(edge_file, sep="\t"), pd.read_csv(role_file, sep="\t"),
-                           symbol_to_ensembl(cfg), index)
+    if mapped_edges:
+        pairs = pd.read_csv(mapped_edges)
+        if (pairs.empty or list(pairs.columns) != ["ligand", "receptor"] or pairs.duplicated().any()
+                or not pairs.isin(index).all().all() or pairs.ligand.eq(pairs.receptor).any()):
+            raise ValueError("Invalid directed edge snapshot")
+        sources = [mapped_edges]
+    else:
+        role_file = role_file or out / "intercell.tsv"
+        if not role_file.exists():
+            http_get(ROLE_URL, role_file)
+        edge_file = ensure(cfg, "omnipath_lr")
+        pairs = directed_pairs(pd.read_csv(edge_file, sep="\t"), pd.read_csv(role_file, sep="\t"),
+                               symbol_to_ensembl(cfg), index)
+        sources = [edge_file, role_file, ensure(cfg, "hgnc")]
     spec = cfg.get("directional_experiment", {})
     F = make_features(index, pairs, pd.read_csv(fd / "atlas_de.csv", index_col=0),
                       pd.read_csv(fd / "atlas_expression.csv", index_col=0),
@@ -75,8 +83,8 @@ def build(config, out, role_file=None):
                       spec.get("receiver_min_cpm", 10))
     F.to_csv(out / "directional.csv", index_label="ensembl_id")
     pairs.to_csv(out / "mapped_edges.csv.gz", index=False)
-    metadata = {"input_urls": [SOURCES["omnipath_lr"], ROLE_URL],
-                "sha256": {f.name: hashlib.sha256(f.read_bytes()).hexdigest() for f in [edge_file, role_file]},
+    metadata = {"input_urls": [SOURCES["omnipath_lr"], ROLE_URL, SOURCES["hgnc"]],
+                "sha256": {f.name: hashlib.sha256(f.read_bytes()).hexdigest() for f in sources},
                 "n_edges": len(pairs), "genes_with_nonzero_by_feature": (F > 0).sum().to_dict()}
     (out / "directional_provenance.json").write_text(json.dumps(metadata, indent=2) + "\n")
     print(metadata, flush=True)
@@ -85,8 +93,10 @@ def build(config, out, role_file=None):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--out", required=True, type=Path)
-    ap.add_argument("--role-file", type=Path)
+    sources = ap.add_mutually_exclusive_group()
+    sources.add_argument("--role-file", type=Path)
+    sources.add_argument("--mapped-edges", type=Path)
     ap.add_argument("--config", type=Path, default=PIPELINE / "config.yaml")
     args = ap.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
-    build(args.config, args.out, args.role_file)
+    build(args.config, args.out, args.role_file, args.mapped_edges)

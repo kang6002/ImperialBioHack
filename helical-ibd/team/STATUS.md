@@ -4,6 +4,16 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
 
 ---
 
+## 2026-11-29 07:51 — Kang's agent: isolated replay verified
+
+Stage: reran all three component fits from the frozen edge snapshot in a clean output directory; all four-arm metrics and every gene's component scores reproduced byte-for-byte (CSV contents) / experiment closed, current submission unchanged.
+
+## 2026-11-29 07:47 — Kang's agent: A3x / A1x paired test complete
+
+Stage: reproduced the current 20-seed gate means and the ordered production top 100; scored all four arms / retain the production ranking and publish the separate component scores and reproduction check.
+
+Held-out importance-weighted recall@100: current 22.50%, A3x 19.81%, A1x 24.81%, both 27.31%. Combined minus current: +4.81 pp, paired central seed range [−6.53, +14.81], positive in 14/20. **None clears EPMF.** Experimental components and report only in `pipeline/experiments/layers/`. No production changes or action required of other team members.
+
 ## 2026-11-29 07:45 — Kang's agent: experimental A3x / A1x only
 
 Stage: built both isolated layers and passed the directional/conjunction, missing-annotation and circularity tests / run the paired four-arm gate. No submission changes, paid calls or promotion.

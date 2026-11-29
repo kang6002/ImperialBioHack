@@ -74,6 +74,8 @@ def compare(cfg, out):
     scores = current[["symbol", "bucket", "eligible"]].copy()
     scores["has_class_or_location"] = annotated
     scores["protein_proxy_percentile"] = pc_pct.mean(axis=1).where(annotated)
+    scores["biology_percentile"] = atlas["current"].rank(pct=True).mean(axis=1)
+    scores["directional_biology_percentile"] = atlas["A3x"].rank(pct=True).mean(axis=1)
     data = pd.read_csv(out / "directional.csv", index_col=0)
     scores = scores.join(data, validate="one_to_one")
     if not np.allclose(atlas["current"].mean(axis=1).loc[current.index], current.oof_score, atol=1e-7, rtol=0):

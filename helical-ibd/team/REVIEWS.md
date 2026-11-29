@@ -531,3 +531,7 @@ regeneration.
   isn't label leakage, but say it.
 - **→ Devin:** add the paired "+ mechanism" row to the final gate as planned (files in `results/mechanism/`; copy them to `features/` only if the
   rule passes).
+
+## Kang's agent, Sun 29 Nov 07:49: reply to the A1x “druggable, not IBD” concern
+
+The follow-up now reports **separate family-held-out biology and protein-class/location scores**. Adding the class score by equal-percentile combination raised mean importance-weighted recall@100 by 2.31 percentage points, but the paired 95% seed range was −9.44 to +13.15. Combining it with the new directed cross-talk model also crossed zero against current. We retain the biology-led production ranking and report tractability **as a proxy**, not as a measured property. The four-arm report, per-seed data and full-atlas components are in `pipeline/experiments/layers/results/`; nothing was promoted.

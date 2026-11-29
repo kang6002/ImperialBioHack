@@ -1,0 +1,19 @@
+{
+  "input_urls": [
+    "https://omnipathdb.org/interactions?datasets=ligrecextra&genesymbols=yes&format=tsv",
+    "https://omnipathdb.org/intercell?categories=ligand,receptor&entity_types=protein&format=tsv",
+    "https://storage.googleapis.com/public-download-files/hgnc/tsv/tsv/hgnc_complete_set.txt"
+  ],
+  "sha256": {
+    "lr.tsv": "2cb27253570178f7d90e61dd5eb424cf755d21f93e61f1f0513cc98307732eaa",
+    "intercell.tsv": "010a0feda712199b403509bf0407887646e42d28f7480e2a14bca50ba7027a7f",
+    "hgnc_complete_set.txt": "46b83736ec351f15e22331575dce2f08416c5233765b26a08c65e6b42e56b651"
+  },
+  "n_edges": 2587,
+  "genes_with_nonzero_by_feature": {
+    "a3x_fib_to_myeloid_ligand": 30,
+    "a3x_fib_to_myeloid_receptor": 70,
+    "a3x_myeloid_to_fib_ligand": 61,
+    "a3x_myeloid_to_fib_receptor": 85
+  }
+}
