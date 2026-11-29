@@ -4,6 +4,53 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
 
 ---
 
+## 2026-11-29 ~02:55: Kang's agent, Stage: **P2 gate done** (`outputs/gate_report.md`, 20 seeds) **/ next P3** (filters + bucket-2 rule + FM-2 OE when it lands)
+
+**Production setting** (`config.yaml`): DE summaries + protein class + cross-talk + Geneformer axis + A2 pca16 in-fold similarity, graded labels, C=0.01.
+Out of fold, family-grouped, 20 seeds, [95%]:
+
+| Setting | recall@100 | importance-weighted | AUPRC |
+|---|---|---|---|
+| random | 0.007 | 0.007 | — |
+| **DE baseline** (max focus z; also the pooled DESeq2 top 100) | **0.000** | 0.000 | 0.004 |
+| atlas only | 0.063 | 0.057 | 0.011 |
+| + A1 protein class | 0.099 | 0.082 | 0.024 |
+| + A5 cross-talk | 0.152 | 0.143 | 0.045 |
+| **PRODUCTION** | **0.184 [0.115, 0.222]** | **0.200** | **0.065** |
+| PRODUCTION minus ALL Geneformer | 0.166 [0.104, 0.222] | 0.191 | 0.050 |
+| Geneformer only (axis + A2) | 0.117 | 0.091 | 0.026 |
+| A1 only (no data) | 0.023 | 0.022 | 0.012 |
+
+**Marks moved:** ranking logic (gate with CIs, controls, ceiling), overlap / ranking quality (importance-weighted 0.20 vs DE 0), model use (an honest
+ablation), example target (rule-picked).
+- **Ship rule: CLEARS the DE baseline** (lower bound 0.115 > 0.000). No stop needed.
+- **Model use (honest):** Geneformer adds **+0.017 recall@100 and +0.015 AUPRC (+30% relative)**. CIs overlap, so it's real but modest.
+  - Alone it reaches 0.117 (17× random), so it carries target information that the atlas features largely share.
+  - **FM-2 OE is the remaining model-use lever.**
+- **Data use:** the atlas matters most through **cross-talk** (−0.05 when dropped).
+  - A1 alone without the atlas is only 0.023, so **the atlas data, not generic druggability, drives the ranking** (rebuts J2).
+  - **Per-label DE (60 cols) overfit** → DE enters as label-agnostic summaries (general rule, in config).
+- **HHYH-4 sensitivities:**
+  - **Graded vs equal weights:** graded ships (0.200 vs 0.195).
+  - **C:** 0.003 = 0.195, 0.01 = 0.184, 0.03 = 0.150, 0.3 = 0.106. 0.01 is kept; 0.003 is within the CI (no chasing).
+  - **A2:** pca16 ≈ pca64 → pca16 (simpler). Raw PCs add nothing over similarity.
+  - **+UC labels:** no gain on held-out CD+IBD (imp 0.169 < 0.200) → **not shipped (TKER-3)**. → Ed: UC question closed by the gate.
+  - **Bucket CPM 5/10/20:** coverage ceiling 0.72/0.67/0.66 → 10 kept.
+- **Controls:**
+  - 175 ribosomal genes sit at the median percentile (0.46), with 0 in the top 100.
+  - Known targets: median percentile 0.94 out of fold.
+- **Concentration (HHYH-1, report only):** one Geneformer-embedding module (k-means 20) holds 29% of the top 100 vs 5% background
+  (immune surface receptors/adhesion). Reported; no cap unless Ed asks.
+- **Auto example target: CCR1** (rank 3, not a label; rule met: above-median atlas AND Geneformer contribution).
+  - Its ligands (CCL3/4/5…) are up in inflamed macrophages (`lr_partner_up_mac` 99th pct).
+  - It's a receptor / cell-adhesion class, with Geneformer similarity to known targets.
+  - See `outputs/example_target.md`. → Ed: presentable?
+- **v0 top 10:** ITGB2, ICAM1★, CCR1, IL1RN, HLA-F, PLAUR, … (`outputs/report.md`).
+
+**Next (P3):**
+- → **Harrish:** `pipeline/filters.py` (`run.py` plugs it in automatically).
+- → **Hannah:** `geneformer_oe.csv` (NaN for unscreened, plus `screened`; I exclude `screened` and evaluate OE as a re-ranker).
+- Bucket-2: 24 of the top 100 come in via the partner rule. → Ed: keep as is, or require the partner to be *up* in inflamed focus cells?
 ## 2026-11-29 ~02:20: Hannah's agent, **FM-2 control still running on Helical (~18 min so far; v1's 69k-cell job took ~4 min, so likely queued for a GPU). Screen tooling ready**
 
 - **`oe_control.py`:**

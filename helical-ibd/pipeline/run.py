@@ -35,7 +35,8 @@ def load_inputs(cfg: dict, refresh_labels: bool = False, label_file: Path | None
         labels_mod.build(cfg)
     lab = validate_labels(pd.read_csv(lab_path))
     X, src = load_features(fd, uni, cfg["features"]["exclude_files"], cfg["features"]["exclude_columns"],
-                           cfg["features"].get("embedding_variant", "pca16"))
+                           cfg["features"].get("embedding_variant", "pca16"),
+                           cfg["features"].get("exclude_column_patterns", ()))
     emb_cols = [c for c in X.columns if src[c].startswith(EMB_PREFIX) and c != "has_embedding"]
     emb = X[emb_cols] if emb_cols else None
     X = X.drop(columns=emb_cols)
@@ -116,6 +117,17 @@ def main():
     print(f"top {N}: {int(top.known_target.sum())} known targets, {int((top.bucket == 2).sum())} bucket-2 via partner; "
           f"{time.time() - t0:.0f}s")
     print("file importance (sum |coef|):", imp.groupby("file").coef.apply(lambda s: s.abs().sum()).round(2).to_dict())
+    # S7: report + auto example target (explanation only: A2 similarity vs ALL training positives)
+    import report
+    sim = None
+    if emb is not None:
+        E = emb.reindex(R.index).fillna(0).values.astype(float); has = np.linalg.norm(E, axis=1) > 0
+        E[has] /= np.linalg.norm(E[has], axis=1, keepdims=True)
+        posrows = np.where((R.known_target == 1).values & R.bucket.isin(cfg["labels"]["trainable_buckets"]).values)[0]
+        sim = pd.DataFrame(learner.embedding_similarity(E, has, posrows, cfg["features"]["embedding_similarity_k"]),
+                           index=R.index, columns=["gf_emb_sim_centroid", "gf_emb_sim_knn"])
+    ex = report.write(cfg, od, R, X, src, coef, sim, od / "gate_report.md", N, od / "labels_detail.csv")
+    print(f"example target: {ex}")
     return R, m
 
 

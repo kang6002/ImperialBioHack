@@ -72,6 +72,8 @@ def main():
     G = cfg["gate"]; seeds = list(range(a.seeds or G["seeds"])); nb = G["n_bags"]
     od = p(cfg, "outputs_dir")
     variants = {}
+    prod_patterns = cfg["features"].get("exclude_column_patterns", [])
+    cfg["features"]["exclude_column_patterns"] = []          # load everything; production column set is rebuilt below
     for v in ("pca16", "pca64"):
         cfg["features"]["embedding_variant"] = v
         variants[v] = load_inputs(cfg)
@@ -112,6 +114,14 @@ def main():
     nongf = cols(lambda f: not is_gf(f))
     add("NO GENEFORMER: atlas + A1 + A5", X[nongf])   # same as above unless more non-GF files exist
     add("+ Geneformer axis", X[nongf + cols(lambda f: f == "geneformer_axis")])
+    import re as _re
+    prod = [c for c in X.columns if not any(_re.search(pt, c) for pt in prod_patterns)]
+    add("PRODUCTION (config): DE summaries + A1 + A5 + axis + A2 pca16 sim", X[prod], emb16)
+    add("PRODUCTION minus ALL Geneformer (axis, A2)", X[[c for c in prod if not is_gf(src[c])]])
+    for C in (0.03, 0.003):
+        add(f"PRODUCTION, C={C}", X[prod], emb16, C=C)
+    add("PRODUCTION, equal label weights", X[prod], emb16, weighting="equal")
+    add("PRODUCTION, labels + UC (eval on CD+IBD only)", X[prod], emb16, lab_train=lab_uc)
     full = list(X.columns)
     add("FULL: + axis + A2 pca16 (in-fold similarity)", X[full], emb16)
     if not a.quick:
@@ -124,10 +134,9 @@ def main():
         for f in files:
             add(f"FULL minus {f}", X[[c for c in full if src[c] != f]], emb16)
         add("FULL minus A2 similarity", X[full])
-        for C in (0.3, 0.05, 0.003):
+        for C in (0.3, 0.05):
             add(f"FULL, C={C}", X[full], emb16, C=C)
-        add("FULL, equal label weights", X[full], emb16, weighting="equal")
-        add("FULL, labels + UC (eval on CD+IBD only)", X[full], emb16, lab_train=lab_uc)
+
     R = pd.DataFrame(rows)
     R.to_csv(od / "gate_results.csv", index=False)
     write_report(cfg, R, scores, bucket, lab, X, src, emb16, seeds, nb, t0)
@@ -154,7 +163,7 @@ def write_report(cfg, R, scores, bucket, lab, X, src, emb16, seeds, nb, t0):
     def g(n):
         x = R[R.setting == n]
         return x.iloc[0] if len(x) else None
-    full, nogf = g("FULL: + axis + A2 pca16 (in-fold similarity)"), g("NO GENEFORMER: atlas + A1 + A5")
+    full, nogf = g("PRODUCTION (config): DE summaries + A1 + A5 + axis + A2 pca16 sim"), g("PRODUCTION minus ALL Geneformer (axis, A2)")
     de = g("DE baseline: max focus inflamed-vs-healthy Wald z")
     L += ["\n## Model-use ablation (with vs without all Geneformer features), reported whatever it shows\n"]
     if full is not None and nogf is not None:
@@ -167,7 +176,7 @@ def write_report(cfg, R, scores, bucket, lab, X, src, emb16, seeds, nb, t0):
     # controls
     hg = hgnc_table(cfg).set_index("ensembl_gene_id").gene_group.fillna("")
     ribo = [e for e in pool if "ribosomal protein" in hg.get(e, "").lower()]
-    s = scores.get("FULL: + axis + A2 pca16 (in-fold similarity)")
+    s = scores.get("PRODUCTION (config): DE summaries + A1 + A5 + axis + A2 pca16 sim")
     L += ["\n## Controls\n"]
     if s is not None:
         pct = s.reindex(pool).rank(pct=True)
@@ -175,7 +184,7 @@ def write_report(cfg, R, scores, bucket, lab, X, src, emb16, seeds, nb, t0):
                  f"{pct.reindex(ribo).median():.2f} (1 = top); {int((s.reindex(pool).rank(ascending=False).reindex(ribo) <= 100).sum())} in the top 100.")
         L.append(f"- **Known targets' median percentile:** {pct.reindex(lab.ensembl_id).median():.2f} (out of fold).")
     if de is not None and full is not None:
-        L.append(f"- **Ship-rule check vs DE baseline:** full model recall@100 lower 95% bound {full.recall_at_k_lo:.3f} "
+        L.append(f"- **Ship-rule check vs DE baseline:** production model recall@100 lower 95% bound {full.recall_at_k_lo:.3f} "
                  f"vs DE baseline {de.recall_at_k:.3f} → {'CLEARS' if full.recall_at_k_lo > de.recall_at_k else 'DOES NOT CLEAR'}.")
     # module concentration (HHYH-1): k-means on Geneformer embeddings, data-derived modules
     if s is not None and emb16 is not None:
@@ -201,7 +210,7 @@ def write_report(cfg, R, scores, bucket, lab, X, src, emb16, seeds, nb, t0):
     # top genes of the full setting
     if s is not None:
         top = s.reindex(pool).sort_values(ascending=False).head(30)
-        L += ["\n## Full setting: top 30 (out of fold; ★ = known target, scored by a model that never saw its label)\n",
+        L += ["\n## Production setting: top 30 (out of fold; ★ = known target, scored by a model that never saw its label)\n",
               ", ".join(f"{e2s.get(e, e)}{'★' if e in set(lab.ensembl_id) else ''}" for e in top.index)]
     (od / "gate_report.md").write_text("\n".join(L) + "\n")
     print(f"wrote {od / 'gate_report.md'}")

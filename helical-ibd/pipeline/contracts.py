@@ -34,7 +34,7 @@ class ContractError(Exception):
 
 
 def load_features(features_dir: Path, universe: pd.DataFrame, exclude_files=(), exclude_columns=(),
-                  embedding_variant: str = "pca16") -> tuple[pd.DataFrame, dict[str, str]]:
+                  embedding_variant: str = "pca16", exclude_patterns=()) -> tuple[pd.DataFrame, dict[str, str]]:
     """Join every features/*.csv on ensembl_id (universe index). Returns (X, column -> source file stem)."""
     X = pd.DataFrame(index=pd.Index(universe.ensembl_id, name="ensembl_id"))
     src: dict[str, str] = {}
@@ -49,7 +49,8 @@ def load_features(features_dir: Path, universe: pd.DataFrame, exclude_files=(), 
             raise ContractError(f"{f.name}: no ensembl_id column")
         if d.ensembl_id.duplicated().any():
             raise ContractError(f"{f.name}: duplicate ensembl_id")
-        d = d.set_index("ensembl_id").drop(columns=[c for c in exclude_columns if c in d.columns])
+        d = d.set_index("ensembl_id").drop(columns=[c for c in d.columns if c in exclude_columns
+                                                    or any(re.search(pt, c) for pt in exclude_patterns)])
         bad = [c for c in d.columns if not pd.api.types.is_numeric_dtype(d[c])]
         if bad:
             raise ContractError(f"{f.name}: non-numeric columns {bad}")
