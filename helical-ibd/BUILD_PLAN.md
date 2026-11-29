@@ -40,7 +40,9 @@
 - [ ] **P1:** `features/atlas_de.csv`: signed DE per focus label for inflamed vs healthy, inflamed vs uninflamed, uninflamed vs healthy (continuous) + soft replication.
 - [ ] **P1:** `features/geneformer_axis.csv`; `features/geneformer_gene_embedding_pca16.csv` and `_pca64.csv` + `has_embedding`.
 - [ ] **P2 (by 05:30):** **OE control check:** single-gene overexpression in healthy focus cells, known positives vs random genes (≤0.1 Helical credit). Post pass/fail.
-- [ ] **P3 (by 07:30, if pass):** OE on the top 300 of run v0 + 100 random (≈0.5 credit) → `features/geneformer_oe.csv` (missing for unscreened genes, plus a `screened` flag).
+- [ ] **P3 (by 07:30, if pass):** OE on the top 300 of run v0 + 100 random (≈0.5 credit), **scored per focus cell type (§3b FM-2)** → `features/geneformer_oe.csv` (missing for unscreened genes, plus a `screened` flag).
+- [ ] **Conditional (§3b FM-3):** once A2 is pushed, start the disease-context gene embeddings locally → `features/geneformer_context_shift.csv`.
+- [ ] **Only if the OE control fails (§3b FM-4):** propose fine-tune + perturb to Ed, with a credit quote.
 - [ ] **P4:** figures for the video (feature importances, Geneformer ablation, axis/UMAP).
 
 ### HARRISH: S5 filters (researching now)
@@ -100,17 +102,43 @@ Genes that are removed stay in the report with their reason.
 | `protein_class.csv` (A1) | **Systematic (Ed TKER-2):** one binary column per major HGNC gene group (or a fixed GO-slim set), ~30–50 columns chosen by a size rule (e.g. groups with ≥20 genes), **not** hand-picked classes; plus secreted/surface location and ubiquity (tau) | HGNC + location | **Kang** (port + systematise) | P1 |
 | `crosstalk.csv` (A5) | is_ligand / is_receptor, partner expression and DE in focus cells | OmniPath | **Kang** (port prototype) | P1 |
 | `geneformer_axis.csv` | donor-level axis association per label | v1 A2 | Hannah | P1 |
-| `geneformer_gene_embedding.csv` (A2) | Geneformer **token (input) embeddings** for each gene; **two variants, PCA16 and PCA64 (the gate picks; Ed TKER-7)**, plus `has_embedding` flag (19,671 of 33,538 genes have one). The learner computes in-fold similarity to positives | Geneformer checkpoint (same model as the axis) | Hannah | P1 |
-| `geneformer_oe.csv` | single-gene **overexpression** shift toward the inflamed state (healthy focus cells), for the top-K genes from run v0 | Helical, one batched job | Hannah | P2 (gated) |
+| `geneformer_gene_embedding.csv` (A2) | Geneformer **token (input) embeddings** for each gene; **two variants, PCA16 and PCA64 (the gate picks; Ed TKER-7)**, plus `has_embedding` flag. The learner computes in-fold similarity to positives. **Checkpoint: `gf-12L-40M-i2048-CZI-CellxGene`**, the same as the axis and OE: 512 numbers per gene, 25,426-gene vocabulary. The earlier "19,671 of 33,538" coverage came from a different checkpoint and will be recounted | Geneformer checkpoint (same model as the axis) | Hannah | P1 |
+| `geneformer_oe.csv` | single-gene **overexpression** shift toward the inflamed state, **one column per focus cell type** (fibroblasts, macrophages, monocytes; see §3b, FM-2), for the top-K genes from run v0, plus a `screened` flag | Helical, one batched job | Hannah | P2 (gated) |
+| `geneformer_context_shift.csv` (§3b, FM-3) | per gene and focus cell type: how much the gene's **in-context** Geneformer embedding moves between healthy and inflamed cells | Geneformer run on our cells (local CPU or one Helical job) | Hannah | P2–P3 (conditional) |
 
 **Circularity test (Kang, S4):** fail the run if any feature column comes from the evidence loader (OT scores, phases, literature counts, drug flags).
+
+## 3b. Foundation-model workstream (added by Hannah from the team discussion; **pending Ed's confirmation**)
+
+**Why:**
+- Model use scored 2/5 in v1.
+- In Kang's prototype, the Geneformer disease axis adds about 0, and the static embeddings (A2) are modest (AUROC 0.70–0.74 alone).
+- For A2 the model never runs on our cells.
+- If nothing more is done, the model-use ablation (§4) may show almost no contribution.
+
+So Geneformer is treated as a **pillar of the pipeline with its own staged plan**, not a side feature. All of it uses one model,
+`gf-12L-40M-i2048-CZI-CellxGene`, the same as the disease axis, so the rationale can say "one foundation model throughout".
+
+| Step | What it does | Why it's model use | When it runs | Cost |
+|---|---|---|---|---|
+| **FM-1** A2 static embeddings | Pretrained gene vectors → PCA16 / PCA64 → in-fold similarity to known targets | What Geneformer learned about genes across ~30M cells | **Core, P1** | Free (local) |
+| **FM-2** OE in every focus cell type | The OE control, then single-gene overexpression in healthy fibroblasts, macrophages and monocytes **separately**. Score = shift toward the inflamed state per cell type | The only causal-style test: does switching the gene on push healthy cells toward disease? | **Core, P2–P3**, if the OE control passes | ≤0.6 credit (control ≤0.1 + screen) |
+| **FM-3** Disease-context gene embeddings | Run Geneformer in gene-embedding mode on a few thousand healthy and inflamed cells per focus cell type. Feature = how far each gene's context embedding moves with disease | The model **reads our IBD cells**, gene by gene | **Conditional:** start locally (torch + `helical`) as soon as FM-1 is pushed, or as one Helical job if there are credits | Free locally (~1 h CPU) or ~1 credit |
+| **FM-4** Fine-tune, then perturb | Fine-tune on healthy vs inflamed (Stage A of `METHOD_SPEC_SUPERVISED.md`), then rerun the perturbation. The likely fix for v1's failed zero-shot deletion (Theodoris et al. 2023) | A disease-aware model makes the perturbation readout sensitive | **Only if the OE control fails** | Most credits and time |
+| **FM-5** Second foundation model | Check that the disease axis and perturbation hits agree with another single-cell model on the Helical platform | Robustness across models | **Only if credits remain** after FM-2/3 | Credits |
+
+**Rules:**
+- Each step writes one `features/` file and is **kept only if the gate shows a gain** (§4).
+- The model-use ablation covers **all** Geneformer files together and **is reported whatever it shows**.
+- Every paid job needs a quote, a STATUS log entry and an explicit yes, and the Helical connection must be authorised in the session that submits it.
+- Caveat for the rationale: single-cell foundation models often don't beat simple baselines zero-shot (Kedzierska et al. 2025, *Genome Biol*; Ahlmann-Eltze et al. 2025, *Nat Methods*). That's why the ablation decides, not assumption.
 
 ## 4. Gate report: decides what ships (the "ranking logic" evidence)
 
 All out-of-fold, gene-family-grouped CV, mean ± 95% CI over 20 seeds:
 - **Metrics:** recall@100 of held-out positives; **importance-weighted recall** (approved 3×, ph3 2×, ph2 1×; J5); AUPRC.
-- **Settings:** random · DE baseline (reproduced) · atlas-only · +A1 · +A5 · +A2 · +OE · (+L-gen / +L-rel label sets).
-- **Model-use ablation:** with vs without all Geneformer features (A2, OE, axis). **Report it honestly whatever it shows.**
+- **Settings:** random · DE baseline (reproduced) · atlas-only · +A1 · +A5 · +A2 (PCA16 vs 64) · +OE (per cell type) · +context shift (FM-3, if built) · (+L-gen / +L-rel label sets).
+- **Model-use ablation:** with vs without all Geneformer features (A2, OE, axis, context shift). **Report it honestly whatever it shows.**
 - **Controls:** negative controls (housekeeping/ribosomal ≈ 0); rank stability of the top 20 (bootstrap); **coverage ceiling** (share of labels in bucket 1).
 - **Functional coherence (J3):** pathway enrichment of the top 100 (reported, not tuned).
 - **Optional label sets (Ed TKER-3):** L-gen / L-rel / the hand-mapped sensitivity set are scored **only on held-out IBD clinical targets from the
@@ -132,7 +160,9 @@ All out-of-fold, gene-family-grouped CV, mean ± 95% CI over 20 seeds:
 | **P4 freeze + outputs** | 07:30–09:00 | **Pipeline frozen at 09:00.** Final run, report, auto example target | Figures for the video (feature importances, ablation, UMAP/axis) | Rationale from the report (≤½ page: data, bioFM, filters, ranking logic with numbers, example target) |
 | **P5 deliver** | 09:00–11:00 | Reproducibility check (fresh clone, one command) | Demo-video assets | Demo video; final review; **upload by 11:00** (1 h buffer) |
 
-**Credits:** Helical ≤0.6 (OE only); Amass 0 (rationale citations via the free connector only).
+**Credits:**
+- Helical: ≤0.6 for OE (FM-2). If there's budget left (≈3.3 total), FM-3 as a platform job (~1), then FM-4 or FM-5 only by Ed's decision.
+- Amass: 0 (rationale citations via the free connector only).
 
 ## 6. Rules (non-negotiable)
 

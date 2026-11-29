@@ -41,6 +41,9 @@ enough, and (3) how to raise hit recovery.*
 
 ## B. Use the foundation model more
 
+> **Moved into the main plan:** these options are now `BUILD_PLAN.md` §3b, steps FM-2 to FM-5, with FM-2 as part of the core OE work (pending Ed's
+> confirmation). The table below is kept for reference.
+
 **Credits:** about 3.3 Helical left. The core OE budget is ≤0.6. Every paid job still needs a quote, a STATUS log entry and an explicit yes. The
 Helical connection must be authorised in the session that submits jobs.
 
