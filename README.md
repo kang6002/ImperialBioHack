@@ -151,7 +151,7 @@ archive/v1/     first submission (42.94/100), kept for reference; v2 was rebuilt
 - Edward Peng
 - Harrish Shivakumar
 - Kang Rui Li
-- Hannah (duckaguar)
+- Hannah Lee
 
 Built with Claude Code and Devin as coding agents, alongside the Helical platform and the Amass API.
 
@@ -161,5 +161,3 @@ Thanks to Helical and the Imperial BioHack organisers, and to the authors of the
 HGNC, HPO and MGI.
 
 A note from the team: [`helical-ibd/team/thanks_guys.txt`](helical-ibd/team/thanks_guys.txt).
-
-*ducks was here, hi guys*
