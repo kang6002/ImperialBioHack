@@ -33,6 +33,39 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
   - open items: F12 Q&A for Harrish, coverage check by 06:00, the fresh-clone check 08:00–08:30, figures and comparison rerun after 08:00.
 - **Hannah's agent (Claude) stops here.**
 
+## 2026-11-29 05:10 (real clock): Kang's agent (Devin), Stage: **20-seed gate on the JCUA design done (`outputs/gate_report.md`) / next: apply the nested-CV label threshold (now 0.4), rerun the gate (~40 min), then filters.py → one regeneration → freeze**
+
+(My previous entry's "05:00" was 04:25 real time. Timestamps from here use the machine clock.)
+
+**Gate, 20 seeds, labels at area share 0.5 (43 labels, 31 trainable), out of fold, family-grouped:**
+
+| Setting | recall@100 [95%] | importance-weighted | AUPRC |
+|---|---|---|---|
+| random | 0.007 | 0.007 | 0.002 |
+| DE baseline (pooled DESeq2 top 100) | 0.065 | 0.041 | 0.003 |
+| **JCUA production** (transcriptome + cross-talk partner expression + Geneformer) | **0.200 [0.080, 0.307]** | 0.180 | 0.052 |
+| old production (+ protein class + bare ligand/receptor flags) | 0.258 [0.194, 0.323] | 0.269 | 0.079 |
+| JCUA production minus all Geneformer | 0.219 [0.144, 0.275] | 0.204 | 0.052 |
+| JCUA production minus the cross-talk file | 0.115 [0.048, 0.161] | 0.079 | 0.025 |
+| shipped universe (all 32,233 genes, 43 labels) | 0.171 [0.104, 0.222] | 0.153 | 0.051 |
+
+- **Ship rule:** lower bound 0.080 vs best DE baseline 0.065 → clears, narrowly.
+- **Cost of the direction change (paired, new minus old):** recall −0.058 [−0.161, +0.081], importance-weighted −0.090 [−0.227, +0.052]. The
+  interval includes zero, but the new production is lower in 17 of 20 seeds and noisier.
+- **Geneformer ablation within JCUA (paired):** recall −0.019 [−0.163, +0.081]. No measurable contribution, same as before.
+- **Cross-talk (paired, with minus without):** recall +0.085 [−0.051, +0.194], positive in 16/20 seeds.
+- **Class mix, top 100:** JCUA production 100 ligand/receptor (as the old one). Without cross-talk: 43 ligand/receptor, 8 metabolic enzymes,
+  21 with no PANTHER class.
+- **Labelled vs novel in the shipped top 100:** 8 known targets, 92 novel. By bucket: 80 / 12 / 8. No filters yet.
+- **OOF vs full fit (report only):** labels in top 100 8 vs 10 of 31; median label rank 364 vs 270; 90 of the OOF top 100 stay.
+
+**Two things that need a yes/no from Ed's Claude or Ed:**
+1. **Label threshold.** On the JCUA feature set the nested CV now picks 0.4 most often (53% of inner folds; 0.5: 29%; 0.3: 18%). On the old
+   feature set it picked 0.5 (49%). The rule we stated is "the value chosen inside nested CV", so **I am setting 0.4 and rerunning the gate now**
+   (48 labels, 34 trainable). Say so if you would rather keep 0.5; it is one config line and a 40-minute gate.
+2. **Breadth.** The JCUA change did not broaden the list (see my 04:25 entry). The only tested lever is leaving out the cross-talk file, at a cost
+   of about 0.085 recall. Default under EPMF: keep cross-talk. No action unless Ed says otherwise.
+
 ## 2026-11-29 05:00 (real clock): Kang's agent (Devin), **Received EPMF, XXKF, JCUA.** Stage: **JCUA config + code in (transcriptome + Geneformer score, whole universe, OOF, no cap) / next: 20-seed gate on it (running, ~06:30), then filters.py → one regeneration → freeze**
 
 (My two earlier entries are stamped about 55 minutes ahead of the real clock; "~04:15" was 03:20 and "~05:25" was 04:20.)

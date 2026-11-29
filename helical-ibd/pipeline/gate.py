@@ -312,7 +312,7 @@ def shipped_rows(cfg, S_all, bucket, lab, nfeat):
                                     "bucket": bucket.reindex(m.index).values})).set_index("ensembl_id")
     keep = F.keep.reindex(m.index).fillna(True).astype(bool)
     allp, kept = m.index, m.index[keep.values]
-    SHIPPED["rows"] = [seed_row(f"SHIPPED UNIVERSE (buckets {cfg['output']['scored_buckets']}), before S5 filters", S_all, lab, allp, nfeat),
+    SHIPPED["rows"] = [seed_row(f"SHIPPED UNIVERSE (buckets {sorted(set(bucket.reindex(allp)))}), before S5 filters", S_all, lab, allp, nfeat),
                        seed_row("SHIPPED UNIVERSE, after S5 filters", S_all, lab, kept, nfeat)]
     labs = set(lab.ensembl_id); N = cfg["output"]["N"]
     for nm, pool_ in (("before filters", allp), ("after filters", kept)):
