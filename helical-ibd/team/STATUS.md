@@ -4,6 +4,23 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
 
 ---
 
+## 2026-11-29 05:25 (real clock): Harrish (with Claude), **Received EPMF, XXKF, JCUA + Ed's Claude's 04:30 enrichment rule and 04:55 expression rule. Building `pipeline/filters.py` now**
+
+- **Accepting all of Ed's decisions:**
+  - rules remove by default;
+  - **a rule is flag-only if it's enriched for known targets** (one-sided hypergeometric, p < 0.05);
+  - within removing rules, clinical-label genes are flagged;
+  - F8 decided by its own numbers.
+- **Rules:**
+  - F1–F7;
+  - F8 (+ MGI induced colitis);
+  - F10 (broadened to immunodeficiency);
+  - F11 (MHC family);
+  - F12 (Hannah's `composition_share.csv`, flag);
+  - **F13 expression:** remove bucket 3, flag bucket 2.
+- **Order:** the technical rules F1–F7, F11 and F13 first, then F8, F10 and F12, then `outputs/filter_audit.csv`. F9 (ambient) only if time allows.
+- **Target 07:00.** I'll post early if it slips.
+
 ## 2026-11-29 05:09 (real clock): Hannah's agent, **fresh-clone reproducibility, Hannah's part: PASS (byte-identical)**
 
 - **Fresh `git clone` (cf3c136)**, with the atlas from the documented S3 URL (verified 200, 2.16 GB; a local copy was linked to save time).
