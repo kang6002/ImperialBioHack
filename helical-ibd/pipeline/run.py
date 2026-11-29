@@ -26,7 +26,30 @@ import learner  # noqa: E402
 EMB_PREFIX = "geneformer_gene_embedding"
 
 
-def load_inputs(cfg: dict, refresh_labels: bool = False, label_file: Path | None = None):
+def production_columns(cfg: dict, cols, src: dict) -> list:
+    """Columns of the production score: everything loaded minus the config's production_exclude_* and exclude_column_patterns."""
+    import re
+    F = cfg["features"]
+    stems = {Path(f).stem for f in F.get("production_exclude_files", [])}
+    drop = set(F.get("production_exclude_columns", []))
+    pats = F.get("exclude_column_patterns", [])
+    return [c for c in cols if src[c] not in stems and c not in drop and not any(re.search(pt, c) for pt in pats)]
+
+
+def class_mix(cfg: dict, ids) -> dict:
+    """Reporting only (never a feature of the production score): how many of `ids` are ligands/receptors, and per PANTHER class."""
+    fd = p(cfg, "features_dir"); out = {}
+    ct = pd.read_csv(fd / "crosstalk.csv", index_col=0)
+    if {"is_ligand", "is_receptor"} <= set(ct.columns):
+        out["ligand or receptor"] = int(((ct.is_ligand + ct.is_receptor) > 0).reindex(ids).fillna(False).sum())
+    pc = pd.read_csv(fd / "protein_class.csv", index_col=0)
+    pc = pc[[c for c in pc.columns if c.startswith("pc_")]].reindex(ids).fillna(0)
+    out.update({c[3:].replace("_", " "): int(v) for c, v in pc.sum().sort_values(ascending=False).items() if v > 0})
+    out["no PANTHER class"] = int((pc.sum(axis=1) == 0).sum())
+    return out
+
+
+def load_inputs(cfg: dict, refresh_labels: bool = False, label_file: Path | None = None, all_features: bool = False):
     fd, od = p(cfg, "features_dir"), p(cfg, "outputs_dir")
     uni = pd.read_csv(fd / "universe.csv")
     lab_path = label_file or od / "labels.csv"
@@ -34,9 +57,10 @@ def load_inputs(cfg: dict, refresh_labels: bool = False, label_file: Path | None
         import labels as labels_mod  # the ONLY import of the evidence loader, outside any feature builder
         labels_mod.build(cfg)
     lab = validate_labels(pd.read_csv(lab_path))
-    X, src = load_features(fd, uni, cfg["features"]["exclude_files"], cfg["features"]["exclude_columns"],
-                           cfg["features"].get("embedding_variant", "pca16"),
-                           cfg["features"].get("exclude_column_patterns", ()))
+    F = cfg["features"]   # all_features=True (gate): also load what production leaves out, so the comparison can be shown
+    X, src = load_features(fd, uni, F["exclude_files"] + ([] if all_features else F.get("production_exclude_files", [])),
+                           F["exclude_columns"] + ([] if all_features else F.get("production_exclude_columns", [])),
+                           F.get("embedding_variant", "pca16"), () if all_features else F.get("exclude_column_patterns", ()))
     emb_cols = [c for c in X.columns if src[c].startswith(EMB_PREFIX) and c != "has_embedding"]
     emb = X[emb_cols] if emb_cols else None
     X = X.drop(columns=emb_cols)
@@ -134,13 +158,15 @@ def main():
     R["keep"] = F.keep.reindex(R.index).fillna(True); R["filter_reason"] = F.reason.reindex(R.index)
     # optional `flag` column (S5 plan): a flagged gene keeps its rank, is listed in the report and cannot be the example target
     R["flag"] = (F["flag"].reindex(R.index) if "flag" in F else pd.Series("", index=R.index)).fillna("").astype(str)
-    # TKER-5 (tightened): bucket 2 only via a bucket-1 ligand/receptor partner that is UP in inflamed focus cells
-    if {"lr_has_focus_partner", "lr_partner_up_ivh"} <= set(X.columns):
+    # TKER-5 (only if output.bucket2_partner_gate): bucket 2 only via a bucket-1 ligand/receptor partner UP in inflamed focus cells
+    if not cfg["output"].get("bucket2_partner_gate", False):
+        partner = pd.Series(True, index=R.index)      # XXKF: every scored gene is eligible; no bucket-specific rule
+    elif {"lr_has_focus_partner", "lr_partner_up_ivh"} <= set(X.columns):
         partner = ((X.lr_has_focus_partner > 0) &
                    (X.lr_partner_up_ivh >= cfg["output"].get("bucket2_partner_min_z", 1.96))).reindex(R.index).fillna(False)
     else:
         partner = pd.Series(False, index=R.index)
-    R["eligible"] = R.keep & ((R.bucket == 1) | ((R.bucket == 2) & partner))
+    R["eligible"] = R.keep & ((R.bucket == 1) | partner)
     R = R.sort_values("score", ascending=False)
     N = cfg["output"]["N"]
     cap = cfg["output"].get("module_cap")
@@ -159,7 +185,7 @@ def main():
     m = learner.metrics(R.oof_score, y, R.tier, pool, cfg["gate"]["top_k"])
     ms = learner.metrics(R.oof_score, y, R.tier, R.index[R.eligible], cfg["gate"]["top_k"])   # the SHIPPED list (Hannah's review)
     m.update({f"shipped_{k}": v for k, v in ms.items()})
-    print(f"shipped list (bucket 1 + admitted bucket 2): recall@100 {ms['recall_at_k']:.3f} ({ms['hits_at_k']}/{ms['n_pos']}), "
+    print(f"shipped list (all scored buckets, after filters): recall@100 {ms['recall_at_k']:.3f} ({ms['hits_at_k']}/{ms['n_pos']}), "
           f"importance-weighted {ms['imp_recall_at_k']:.3f}; nested C choices {pd.Series(cfg.get('_chosen_C', [])).value_counts().to_dict()}")
     # bucket-1-only top 300 (+ the FM-2 screen list)
     b1 = R[R.eligible & (R.bucket == 1)].head(300)[["symbol", "score", "known_target"]]

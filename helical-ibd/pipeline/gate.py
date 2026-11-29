@@ -21,7 +21,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from common import ROOT, ensembl_to_symbol, hgnc_table, load_config, p  # noqa: E402
 from contracts import circularity_check  # noqa: E402
 import learner  # noqa: E402
-from run import capped_top, gene_modules, load_inputs, score  # noqa: E402
+from run import apply_filters, capped_top, class_mix, gene_modules, load_inputs, production_columns, score  # noqa: E402
 
 GF_FILES = ("geneformer_axis", "geneformer_gene_embedding", "geneformer_oe", "geneformer_context_shift")
 
@@ -169,15 +169,15 @@ def main():
     ap.add_argument("--quick", action="store_true", help="core settings only")
     a = ap.parse_args()
     cfg = load_config(a.config); t0 = time.time()
+    ship_buckets = cfg["output"]["scored_buckets"]
     cfg["output"]["scored_buckets"] = [1]            # the gate evaluates within bucket 1 (where labels are trainable)
     G = cfg["gate"]; seeds = list(range(a.seeds or G["seeds"])); nb = G["n_bags"]
     od = p(cfg, "outputs_dir")
     variants = {}
     prod_patterns = cfg["features"].get("exclude_column_patterns", [])
-    cfg["features"]["exclude_column_patterns"] = []          # load everything; production column set is rebuilt below
     for v in ("pca16", "pca64"):
         cfg["features"]["embedding_variant"] = v
-        variants[v] = load_inputs(cfg)
+        variants[v] = load_inputs(cfg, all_features=True)   # load everything; the production column set is rebuilt below
     bucket, lab, X, src, emb16 = variants["pca16"]
     emb64 = variants["pca64"][4]
     circularity_check(X, src, pd.Series(1, index=lab.ensembl_id), [Path(__file__).parent, Path(__file__).parent / "features_build"])
@@ -229,14 +229,15 @@ def main():
     add("NO GENEFORMER: atlas + A1 + A5", X[nongf])   # same as above unless more non-GF files exist
     add("+ Geneformer axis", X[nongf + cols(lambda f: f == "geneformer_axis")])
     import re as _re
-    prod = [c for c in X.columns if not any(_re.search(pt, c) for pt in prod_patterns)]
+    old_prod = [c for c in X.columns if not any(_re.search(pt, c) for pt in prod_patterns)]
+    prod = production_columns(cfg, X.columns, src)
     cfg["learner"]["C"] = C_prod
-    add("PRODUCTION (config): DE summaries + A1 + A5 + axis + A2 pca16 sim, nested C", X[prod], emb16)
+    add(PROD_NAME, X[prod], emb16)
+    add(OLD_NAME, X[old_prod], emb16)
     add("PRODUCTION minus ALL Geneformer (axis, A2), nested C", X[[c for c in prod if not is_gf(src[c])]])
     ubiq = [c for c in prod if c in ("specificity_tau", "nonfocus_logcpm") or c.startswith("ubiq_")]
     add(f"PRODUCTION minus specificity/ubiquity columns ({', '.join(ubiq)}), nested C", X[[c for c in prod if c not in ubiq]], emb16)
-    lrflag = [c for c in prod if c in ("is_ligand", "is_receptor")]
-    add(f"PRODUCTION minus bare ligand/receptor flags ({', '.join(lrflag)}; lr_partner_* kept), nested C", X[[c for c in prod if c not in lrflag]], emb16)
+    add(NOXT_NAME, X[[c for c in prod if src[c] != "crosstalk"]], emb16)
     for C in (0.01, 0.003):
         add(f"PRODUCTION, fixed C={C} (instead of nested)", X[prod], emb16, C=C)
     add("PRODUCTION, equal label weights", X[prod], emb16, weighting="equal")
@@ -290,10 +291,36 @@ def main():
         rk = sc_.rank(ascending=False); top = set(rk.index[rk <= 100])
         FULLFIT[nm] = dict(labels_top100=len(top & set(labs_in)), median_label_rank=float(rk.reindex(labs_in).median()),
                            novel_top100=len(top - set(labs_in)), top=top)
+    # --- the shipped universe: production scored over every configured bucket, before and after the S5 filters
+    cfg["output"]["scored_buckets"] = ship_buckets
+    S_all, _, _, _ = score(cfg, X[prod], emb16, bucket, lab, seeds, n_bags=nb)
+    cfg["output"]["scored_buckets"] = [1]
+    S_all.to_pickle(p(cfg, "cache_dir") / "gate_shipped_scores.pkl")
+    shipped_rows(cfg, S_all, bucket, lab, len(prod) + 2)
+    rows += SHIPPED["rows"]
     R = pd.DataFrame(rows)
     R.to_csv(od / "gate_results.csv", index=False)
-    oe_lines = oe_reranker(cfg, scores["PRODUCTION (config): DE summaries + A1 + A5 + axis + A2 pca16 sim, nested C"], lab, groups, seeds)
+    oe_lines = oe_reranker(cfg, scores[PROD_NAME], lab, groups, seeds)
     write_report(cfg, R, scores, bucket, lab, X, src, emb16, seeds, nb, t0, oe_lines, area)
+
+
+def shipped_rows(cfg, S_all, bucket, lab, nfeat):
+    """Recall of the list as shipped: all scored buckets, with and without the S5 filters (filters only remove genes, the
+    scores are untouched). Also label vs novel counts and the class mix of the mean-score top 100."""
+    e2s = ensembl_to_symbol(cfg); m = S_all.mean(axis=1)
+    F = apply_filters(pd.DataFrame({"ensembl_id": m.index, "symbol": [e2s.get(e, e) for e in m.index], "score": m.values,
+                                    "bucket": bucket.reindex(m.index).values})).set_index("ensembl_id")
+    keep = F.keep.reindex(m.index).fillna(True).astype(bool)
+    allp, kept = m.index, m.index[keep.values]
+    SHIPPED["rows"] = [seed_row(f"SHIPPED UNIVERSE (buckets {cfg['output']['scored_buckets']}), before S5 filters", S_all, lab, allp, nfeat),
+                       seed_row("SHIPPED UNIVERSE, after S5 filters", S_all, lab, kept, nfeat)]
+    labs = set(lab.ensembl_id); N = cfg["output"]["N"]
+    for nm, pool_ in (("before filters", allp), ("after filters", kept)):
+        top = m.reindex(pool_).sort_values(ascending=False).index[:N]
+        SHIPPED[nm] = dict(n_pool=len(pool_), labels=len(set(top) & labs), novel=len(set(top) - labs), mix=class_mix(cfg, top),
+                           buckets=bucket.reindex(top).value_counts().sort_index().to_dict())
+    SHIPPED["removed"] = int((~keep).sum()); SHIPPED["labels_removed"] = len(labs & set(m.index[~keep.values]))
+    SHIPPED["reasons"] = F.reason[~keep].value_counts().to_dict() if SHIPPED["removed"] else {}
 
 
 def write_report(cfg, R, scores, bucket, lab, X, src, emb16, seeds, nb, t0, oe_lines=(), area=None):
@@ -318,7 +345,7 @@ def write_report(cfg, R, scores, bucket, lab, X, src, emb16, seeds, nb, t0, oe_l
     def g(n):
         x = R[R.setting == n]
         return x.iloc[0] if len(x) else None
-    full, nogf = g("PRODUCTION (config): DE summaries + A1 + A5 + axis + A2 pca16 sim, nested C"), g("PRODUCTION minus ALL Geneformer (axis, A2), nested C")
+    full, nogf = g(PROD_NAME), g("PRODUCTION minus ALL Geneformer (axis, A2), nested C")
     de = g("DE baseline: max focus inflamed-vs-healthy Wald z")
     L += ["\n## Model-use ablation (with vs without all Geneformer features), reported whatever it shows\n"]
     if full is not None and nogf is not None:
@@ -342,11 +369,50 @@ def write_report(cfg, R, scores, bucket, lab, X, src, emb16, seeds, nb, t0, oe_l
                  + ("do not measurably change held-out recovery of known targets: every interval above includes zero."
                     if not gain else "change only " + ", ".join(gain) + " beyond seed noise; the other intervals include zero.")
                  + " They stay in the model as features; we do not claim more than this.")
+    A, B = PER_SEED.get(PROD_NAME), PER_SEED.get(OLD_NAME)
+    if A is not None and B is not None:
+        yy_ = pd.Series(1, index=lab.ensembl_id); tt_ = lab.set_index("ensembl_id").tier
+        L += ["\n## Old production vs the transcriptome-driven production (Ed's direction XXKF/JCUA), reported whatever it shows\n",
+              "The production score now uses transcriptome and Geneformer features only. The old production also used PANTHER protein class "
+              "and the bare ligand/receptor flags. Paired difference per seed (same folds; new minus old), mean [2.5%, 97.5%]:\n"]
+        for k, nm in (("recall_at_k", "recall@100"), ("imp_recall_at_k", "importance-weighted recall@100"), ("auprc", "AUPRC")):
+            d = np.array([learner.metrics(A.iloc[:, i], yy_, tt_, pool)[k] - learner.metrics(B.iloc[:, i], yy_, tt_, pool)[k]
+                          for i in range(A.shape[1])])
+            L.append(f"- Δ {nm} = {d.mean():+.3f} [{np.percentile(d, 2.5):+.3f}, {np.percentile(d, 97.5):+.3f}]; positive in {int((d > 0).sum())}/{len(d)} seeds.")
+        for nm_, key in (("new", PROD_NAME), ("old", OLD_NAME)):
+            top_ = scores[key].reindex(pool).sort_values(ascending=False).index[:100]
+            mx = class_mix(cfg, top_)
+            L.append(f"- Class mix of the {nm_} bucket-1 top 100: " + ", ".join(f"{k} {v}" for k, v in list(mx.items())[:8])
+                     + f", no PANTHER class {mx['no PANTHER class']}.")
+    A, B = PER_SEED.get(PROD_NAME), PER_SEED.get(NOXT_NAME)
+    if A is not None and B is not None:
+        L += ["\n## Cross-talk partner columns: effect on recovery and on the class mix\n",
+              "The `lr_partner_*` columns are measured expression of a gene's ligand/receptor partner, so they are non-zero only for "
+              "ligands and receptors. Paired difference per seed (production minus production-without-cross-talk):\n"]
+        for k, nm in (("recall_at_k", "recall@100"), ("imp_recall_at_k", "importance-weighted recall@100"), ("auprc", "AUPRC")):
+            d = np.array([learner.metrics(A.iloc[:, i], yy_, tt_, pool)[k] - learner.metrics(B.iloc[:, i], yy_, tt_, pool)[k]
+                          for i in range(A.shape[1])])
+            L.append(f"- Δ {nm} = {d.mean():+.3f} [{np.percentile(d, 2.5):+.3f}, {np.percentile(d, 97.5):+.3f}]; positive in {int((d > 0).sum())}/{len(d)} seeds.")
+        mx = class_mix(cfg, scores[NOXT_NAME].reindex(pool).sort_values(ascending=False).index[:100])
+        L.append("- Class mix of the bucket-1 top 100 without cross-talk: " + ", ".join(f"{k} {v}" for k, v in list(mx.items())[:8])
+                 + f", no PANTHER class {mx['no PANTHER class']}.")
+    if SHIPPED:
+        L += ["\n## The list as shipped: whole scored universe, before and after the S5 filters\n",
+              f"Same production model, scored over every configured bucket ({SHIPPED['before filters']['n_pool']:,} genes; labels still train on "
+              "bucket 1). Filters only remove genes, they do not change a score. Recall rows are in the table above (SHIPPED UNIVERSE).\n",
+              f"- Filters removed {SHIPPED['removed']:,} genes ({SHIPPED['labels_removed']} of them labels)"
+              + (": " + ", ".join(f"{k} ({v})" for k, v in list(SHIPPED['reasons'].items())[:12]) if SHIPPED["reasons"] else "") + ".",
+              "\n| Top 100 of the mean out-of-fold score | labelled known targets | novel (non-label) genes | by bucket | class mix (reporting only) |",
+              "|---|---|---|---|---|"]
+        for nm_ in ("before filters", "after filters"):
+            d = SHIPPED[nm_]
+            L.append(f"| {nm_} | {d['labels']} | {d['novel']} | " + ", ".join(f"{int(k)}: {v}" for k, v in d["buckets"].items()) + " | "
+                     + ", ".join(f"{k} {v}" for k, v in list(d["mix"].items())[:8]) + f", no PANTHER class {d['mix']['no PANTHER class']} |")
     L += ["\n### FM-2 overexpression (Geneformer reads our cells): re-ranker test inside the screened set\n", *oe_lines]
     # controls
     hg = hgnc_table(cfg).set_index("ensembl_gene_id").gene_group.fillna("")
     ribo = [e for e in pool if "ribosomal protein" in hg.get(e, "").lower()]
-    s = scores.get("PRODUCTION (config): DE summaries + A1 + A5 + axis + A2 pca16 sim, nested C")
+    s = scores.get(PROD_NAME)
     L += ["\n## Controls\n"]
     if s is not None:
         pct = s.reindex(pool).rank(pct=True)
@@ -393,7 +459,7 @@ def write_report(cfg, R, scores, bucket, lab, X, src, emb16, seeds, nb, t0, oe_l
                      f"recovery is {best[2] - b[2]:+.3f}.")
     if FULLFIT:
         a_, b_ = FULLFIT["out-of-fold (current production)"], FULLFIT["full fit on all labels"]
-        L += ["\n## Shipped ranking: out-of-fold vs a final model fit on all labels (report only, → Ed decides; production is unchanged)\n",
+        L += ["\n## Out-of-fold ranking vs a final model fit on all labels (report only; Ed's decision JCUA: out of fold ships)\n",
               f"Bucket 1 only, {FULLFIT['n_lab']} trainable labels. The full-fit model uses C = {FULLFIT['C']} (the most frequent nested choice), "
               "5 seeds of bags. In the full-fit column every label is scored by a model that was trained on it, so its label counts "
               "are NOT a validation result; the out-of-fold rows above remain the only performance estimate.\n",
@@ -438,7 +504,10 @@ def write_report(cfg, R, scores, bucket, lab, X, src, emb16, seeds, nb, t0, oe_l
     print(f"wrote {od / 'gate_report.md'}")
 
 
-PROD_NAME = "PRODUCTION (config): DE summaries + A1 + A5 + axis + A2 pca16 sim, nested C"
+PROD_NAME = "PRODUCTION (config): transcriptome (atlas + cross-talk partner expression) + Geneformer (axis + A2 pca16 sim), nested C"
+OLD_NAME = "OLD PRODUCTION (before XXKF): production + protein class + bare ligand/receptor flags, nested C"
+NOXT_NAME = "PRODUCTION minus the cross-talk file (atlas expression + DE + Geneformer only), nested C"
+SHIPPED: dict = {}           # whole-universe production scores: before/after S5 filters, label vs novel counts, class mix
 
 
 if __name__ == "__main__":

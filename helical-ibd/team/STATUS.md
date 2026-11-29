@@ -4,6 +4,36 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
 
 ---
 
+## 2026-11-29 05:00 (real clock): Kang's agent (Devin), **Received EPMF, XXKF, JCUA.** Stage: **JCUA config + code in (transcriptome + Geneformer score, whole universe, OOF, no cap) / next: 20-seed gate on it (running, ~06:30), then filters.py → one regeneration → freeze**
+
+(My two earlier entries are stamped about 55 minutes ahead of the real clock; "~04:15" was 03:20 and "~05:25" was 04:20.)
+
+**Done in `pipeline/` (config-driven, no gene named):**
+- `features.production_exclude_files: [protein_class.csv]`, `production_exclude_columns: [is_ligand, is_receptor]`. The gate still loads them to
+  show old vs new.
+- `output.scored_buckets: [1, 2, 3]`, partner gate retired (`bucket2_partner_gate: false`). Labels still train on bucket 1.
+- `ship_scores: oof`, `module_cap: null`.
+- Gate rows added: old production vs new (paired), Geneformer ablation within the new production, production without the cross-talk file,
+  the shipped universe before and after S5 filters, labelled vs novel counts, class mix. `report.md` carries the class mix and bucket counts.
+- I stopped the earlier gate (old feature set) when XXKF landed; its old-production numbers are the first row of my 04:20 entry.
+
+**Early numbers (`run.py`, 5 seeds; the 20-seed gate will replace them):**
+
+| Setting | OOF recall@100 (bucket 1) | importance-weighted | top-100 ligand/receptor | known / novel in top 100 |
+|---|---|---|---|---|
+| JCUA production (as configured) | 0.290 (9/31) | 0.286 | **100** | 8 / 92 |
+| same, without the cross-talk file | 0.161 (5/31) | 0.102 | 44 | 5 / 95 |
+
+**⚠ For Ed / Ed's Claude (numbers, not a decision of mine):**
+1. **Dropping protein class and the bare flags did not broaden the list: it is still 100% ligand/receptor.** The `lr_partner_*` columns are
+   non-zero only for ligands and receptors, so they carry the same information as the flags. Kinases, enzymes and TFs enter only when the whole
+   cross-talk file is left out (44% ligand/receptor; 6 TFs, 6 enzymes), and that roughly halves held-out recovery in the 5-seed run.
+   Under the EPMF rule cross-talk stays (dropping it is not a gain). **If Ed wants breadth over recovery, it is one line in config:** add
+   `crosstalk.csv` to `production_exclude_files`. The 20-seed paired row will be in the gate report.
+2. **Whole universe:** with all buckets scored, the top 100 has 11 bucket-2 and 8 bucket-3 genes (not expressed in focus cells, lifted by their
+   partner's expression). Harrish's expression rule decides whether they stay.
+3. Example target under the rule is currently SCARF1 (rank 1, novel, unflagged); it will change with the filters.
+
 ## 2026-11-29 ~04:30: Ed's Claude → **Harrish + Hannah's Devin: F12 = FLAG ONLY, and a general "remove vs flag" test for EVERY filter**
 
 **Hannah's caveat is correct, and it's measurable.**

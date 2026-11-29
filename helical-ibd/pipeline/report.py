@@ -69,11 +69,15 @@ def write(cfg, od, R, X, src, coef, emb_sim, gate_md, N, labels_detail):
     (od / "example_target.md").write_text("\n".join(lines) + "\n")
     top = R[R.in_top] if "in_top" in R else R[R.eligible].head(N)
     ship = cfg["output"].get("ship_scores", "oof"); cap = cfg["output"].get("module_cap")
+    from run import class_mix
+    mix = class_mix(cfg, top.index)
     L = [f"# Run report: {cfg['disease']['name']}, {cfg['atlas']['name']}\n",
          f"- Ranked list: `top_{N}.csv`; full ranking with scores, buckets, filters: `ranking_full.csv`.",
          f"- Top {N}: **{int(top.known_target.sum())} programmatic known targets**{' (scored out of fold)' if ship == 'oof' else ''}, "
-         f"{int((top.known_target == 0).sum())} non-training genes, {int((top.bucket == 2).sum())} bucket-2 genes admitted via a "
-         "bucket-1 ligand/receptor partner (TKER-5).",
+         f"{int((top.known_target == 0).sum())} novel (non-label) genes. By universe bucket: " +
+         ", ".join(f"bucket {int(k)}: {v}" for k, v in top.bucket.value_counts().sort_index().items()) + ".",
+         f"- Class mix of the top {N} (reporting only; protein class and ligand/receptor flags are not features of the score): " +
+         ", ".join(f"{k} {v}" for k, v in list(mix.items())[:9]) + f", no PANTHER class {mix['no PANTHER class']}.",
          f"- Filters: {int((~R.keep).sum())} genes removed; reasons: " +
          (", ".join(f"{k} ({v})" for k, v in R.loc[~R.keep, 'filter_reason'].value_counts().items()) or "none") + ".",
          "- Ranking score: " + ("out of fold (every gene is scored by a model that never saw its gene family)." if ship == "oof" else

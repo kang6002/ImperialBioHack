@@ -18,7 +18,7 @@ CFG = load_config(Path(__file__).with_name("config.yaml"))
 def _load():
     u = pd.read_csv(p(CFG, "features_dir") / "universe.csv")
     X, src = load_features(p(CFG, "features_dir"), u, CFG["features"]["exclude_files"],
-                           CFG["features"]["exclude_columns"], CFG["features"]["embedding_variant"])
+                           CFG["features"]["exclude_columns"], CFG["features"]["embedding_variant"])   # incl. columns production leaves out
     lab = pd.read_csv(p(CFG, "outputs_dir") / "labels.csv")
     y = pd.Series(1, index=lab.ensembl_id)
     return X, src, y

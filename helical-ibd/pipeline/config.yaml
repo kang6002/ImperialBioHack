@@ -46,6 +46,10 @@ features:
   # The learner reads every *.csv in features_dir except these (universe = gene index + bucket, not a feature).
   exclude_files: [universe.csv, geneformer_oe.csv]   # OE has NaN for unscreened genes: used only as a re-ranker in the screened set (gate)
   exclude_columns: [is_bucket1, screened]   # bucket-gate copy; FM-2 `screened` encodes v0 rank (selection, not biology)
+  # Ed's direction (STATUS codes XXKF / JCUA): the score is driven by the transcriptome (atlas) and Geneformer only.
+  # Annotation-type columns are left out of the score and kept for reporting; the gate still loads them to show the comparison.
+  production_exclude_files: [protein_class.csv]
+  production_exclude_columns: [is_ligand, is_receptor]   # bare flags; the expression-based lr_partner_* columns stay
   # Gate (20 seeds): the 60 per-label x contrast DE columns overfit at ~43 positives (FULL 0.159 vs DE-summary 0.184 recall@100);
   # DE enters as label-agnostic summaries (max z per contrast, n replicated, tested flags). General rule, no gene named.
   exclude_column_patterns: ['^lfc_', '^z_', '^rep_']
@@ -69,8 +73,9 @@ gate:
 
 output:
   N: 100
-  ship_scores: oof              # oof | full_fit. oof = every gene ranked by a model that never saw its family (validated score);
-                                # full_fit = same validation, ranking by one model fit on all labels. Ed decides; gate_report.md has both.
-  module_cap: null              # null = no cap (HHYH-1). An integer = at most that many top-N genes per Geneformer-embedding module. Ed decides.
-  scored_buckets: [1, 2]        # bucket 2 enters the output only via a bucket-1 ligand/receptor partner (TKER-5)
+  ship_scores: oof              # oof | full_fit. oof = every gene ranked by a model that never saw its family (validated score). Ed (JCUA): oof.
+                                # full_fit = same validation, ranking by one model fit on all labels (lifts label genes; gate_report.md shows both).
+  module_cap: null              # null = no cap (HHYH-1). An integer = at most that many top-N genes per Geneformer-embedding module. Ed (EPMF): no cap.
+  scored_buckets: [1, 2, 3]     # the whole atlas universe is scored by the same model (XXKF); labels train on bucket 1 (measured rows)
+  bucket2_partner_gate: false   # TKER-5 partner admission retired (XXKF): no bucket-specific eligibility rule
   bucket2_partner_min_z: 1.96   # TKER-5 tightened (Ed's Claude): the partner must be UP in inflamed focus cells (z >= 1.96, nominal p < 0.05)
