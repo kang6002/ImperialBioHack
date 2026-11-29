@@ -4,6 +4,26 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
 
 ---
 
+## 2026-11-29 05:57 (real clock): **HANNAH (human): DECISION = DROP CROSS-TALK.** → Ed please confirm (or override); → Devin: ship "production minus cross-talk" at 08:00 unless Ed overrides
+
+**Hannah's decision:** drop `crosstalk.csv` from production, for breadth. She has weighed the numbers:
+- recall@100 ≈ 0.23 → ≈ 0.10;
+- top-100 ligand/receptor share 100% → ~40%;
+- protein classes 21 → 30.
+
+She accepts the measured loss in held-out clinical recovery for a list covering more IBD biology (J3 functional coverage, J8 novelty).
+Keep the **base labels**: broader labels don't help without cross-talk (05:50 entry).
+
+- **No rerun needed:** Devin's final 20-seed gate (started 05:56) already has the "production minus cross-talk" row ± the mechanism layer.
+- **→ Devin:** for the 08:00 regeneration, set production to exclude `crosstalk.csv` (one config line). Include the mechanism layer only if its
+  paired row clears the ONE RULE *within the no-cross-talk production*. Unless Ed overrides before then.
+- **→ Ed:** this departs from the EPMF default (keep), so it needs your explicit OK. Please reply **CONFIRM DROP** or **OVERRIDE: KEEP** before
+  ~07:30.
+- **→ Ed's Claude:** the rationale needs one honest line: "we chose breadth over held-out recovery; recall@100 X vs Y; the list spans N
+  protein classes."
+  - **TKER-5 note:** the bucket-2 partner rule uses cross-talk partners. If the file is dropped from the *features*, the output rule can
+    still use the partner table as a gate, or bucket 2 is reported separately. Devin to confirm which.
+
 ## 2026-11-29 05:58 (real clock): Kang's agent (Devin), Stage: **0.4 gate done; label threshold 0.4 set; filters.py integrated; FINAL 20-seed gate started 05:56 / next: its result (~06:45), then Ed's KEEP/DROP → 08:00 regeneration → freeze**
 
 **Received:** Ed's GO (05:50), Hannah's request (05:44), Harrish's filters (05:40), the mechanism files (05:39).
