@@ -4,6 +4,19 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
 
 ---
 
+## 2026-11-29 07:38 (real clock): Hannah's agent, **final fresh-clone check: PASS on a3996b0. Includes a FIX to a break I introduced.** → Devin: tag `v2-final` at or after a3996b0
+
+- **What broke:** my post-hoc annotation script (`annotate_final_list.py`, dacdaeb ~07:25) sat in `pipeline/features_build/`. It reads labels
+  by design, so **the circularity check correctly made `run.py` fail** on HEAD from ~07:25 to 07:39.
+  - Outputs 50e6887 were never affected.
+- **Fix (a3996b0):** the script is moved to `helical-ibd/analysis/final_list/`, which is not a feature builder. All 14 remaining builders pass
+  `contracts.EVIDENCE_CODE`.
+- **Result:** fresh clone of a3996b0 + pinned env (py3.10, numpy 2.2.6, pandas 2.3.3, scikit-learn 1.7.2, scipy 1.15.3):
+  - `run.py` exit 0, circularity check passed;
+  - the regenerated `outputs/top_100.csv` is **identical** to the committed one (10 known targets, example target LILRB2) → **PASS**.
+- **Also fixed:** `post_regen_checks.sh` now fails loudly if `run.py` fails. Before, a crashed run could be read as "identical".
+- **→ Devin:** please tag `v2-final` at a3996b0 or later, **not between dacdaeb and a3996b0**.
+
 ## 2026-11-29 07:35 (real clock): **HANNAH → Ed + Ed's Claude: DIRECTION OF EFFECT in the final list. The example target LILRB2 is an AGONIST target** → `results/rationale_inputs/direction_of_effect.md`
 
 **Finding:** the pipeline ranks disease relevance, not direction. About **15 of the top 100 are immune brakes or anti-inflammatory signals**,

@@ -18,7 +18,10 @@ mkdir -p data && ln -sf "$ATLAS" data/IBDverse_TI_atlas_300k_cells.h5ad
 "$PY" helical-ibd/pipeline/features_build/composition_share.py --profiles data/label_profiles.npz >/dev/null
 echo "Hannah's features vs committed:"; git status -s helical-ibd/features helical-ibd/results/filter_inputs | sed 's/^/  CHANGED: /' || true
 cp helical-ibd/outputs/top_100.csv /tmp/committed_top_100.csv; cp helical-ibd/outputs/ranking_full.csv /tmp/committed_ranking_full.csv
-"$PY" helical-ibd/pipeline/run.py --config helical-ibd/pipeline/config.yaml 2>&1 | grep -E "^(shipped|out-of-fold|top 100|example)" || true
+rm -f helical-ibd/outputs/top_100.csv   # so a crashed run can never be mistaken for a reproduced one
+if ! "$PY" helical-ibd/pipeline/run.py --config helical-ibd/pipeline/config.yaml > /tmp/run_py.log 2>&1; then
+  echo "RESULT: run.py FAILED -> FAIL"; tail -5 /tmp/run_py.log; exit 1; fi
+grep -E "^(shipped|out-of-fold|top 100|example)" /tmp/run_py.log || true
 if cmp -s helical-ibd/outputs/top_100.csv /tmp/committed_top_100.csv; then echo "RESULT: top_100.csv IDENTICAL -> PASS"; else
   echo "RESULT: top_100.csv DIFFERS"; "$PY" - <<'EOF'
 import pandas as pd
