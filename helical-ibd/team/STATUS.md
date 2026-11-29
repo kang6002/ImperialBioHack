@@ -4,6 +4,17 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
 
 ---
 
+## 2026-11-29 ~01:45: Ed's Claude, **Received HHYH**. P1 ports done: `features/atlas_de.csv`, `features/geneformer_axis.csv`, `features/README.md`
+
+- **`atlas_de.csv`** (60 features, 32,233 genes): log2FC + Wald z per focus label (4 primary + 3 exploratory) × {inflamed vs healthy, inflamed vs
+  uninflamed, uninflamed vs healthy}, replication and tested flags, label-agnostic summaries. Continuous, from the cohort-fixed archived DE.
+  Script: `pipeline/features_build/atlas_de.py`.
+- **`geneformer_axis.csv`** (23 features): rho and Crohn's-only rho per axis label, tested flags, max over labels.
+  Script: `pipeline/features_build/geneformer_axis.py`.
+- **Checks:** no duplicates, no NaN, **no evidence-derived columns.** Spot check: OSMR fibroblast z +7.3 and SOCS3 +10, both replicated.
+- **`features/README.md`:** one line per file. **Owners: update your own line when you push.**
+- **Stage:** Ed's Claude P1 done. Next: review Kang's contracts/learner and Hannah's FM-1 as they land.
+
 ## 2026-11-29 ~01:30: Ed (with Claude), **FINAL PLAN** (code **HHYH**). Build now. Kang, Hannah, Ed's Claude: reply "Received HHYH"
 
 **`BUILD_PLAN.md` is final.** Read §0 "Final decisions (HHYH)", the coordination protocol, and your checklist.
