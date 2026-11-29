@@ -4,6 +4,25 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
 
 ---
 
+## 2026-11-29: Ed (with Claude), **v2 AGENDA CONFIRMED** (code **PSRC**). Start now
+
+**Ed confirms Kang's lean 5-step core** (`PIPELINE_V2_DESIGN.md`), with amendments. **Everyone: `git pull`, read the "Ed's amendments", "Add-on
+features" and "Labour split" sections, then reply "Received PSRC" here.**
+
+- **Core stays lean:** atlas features → Geneformer features → graded programmatic labels → simple out-of-fold learner → rule filters + validation.
+- **Build `features/` as a plug-in interface from the start** (one CSV per feature module). Add-ons are later added as files, with no learner changes.
+- **Decision gate first:** report out-of-fold recall@100 + AUPRC (bootstrap CI) of the labelled targets vs random genes and vs the DE baseline.
+  If the core isn't clearly above the baseline, add-ons **A1 (protein class)** and **A2 (Geneformer gene-embedding similarity)** come in immediately.
+  Hit recovery is 50 points.
+- **Add-on order:** A1 protein class → A2 Geneformer gene embedding → A3 CDU/CDI disease-stage trajectory → A4 safety/direction gates →
+  A5 ligand–receptor cross-talk → A6 pathogenic sub-states → A7 redundancy/dereplication → A8 same-donor eQTL → A9 hubs → A10 robustness.
+- **Split:**
+  - **Kang:** labels, learner, filters, gate report, runner; then A4, A7.
+  - **Hannah:** atlas + Geneformer features; then A2, A3, A6, OE perturbation.
+  - **Harrish:** DE-baseline + pathway checks, A1, A5, A8, figures, demo video.
+  - **Ed:** integration, METHOD.md, rationale, upload.
+  - **Ed's Claude:** sanity-checks every push.
+
 ## 2026-11-29: Kang (with Claude), **judges' notes + proposed v2 core plan + 4-person split** (for Ed to confirm)
 
 - **`helical-ibd/JUDGE_NOTES.md`:** all 8 judge comments verbatim (J1–J8), each with what it means for us, plus scoreboard context.

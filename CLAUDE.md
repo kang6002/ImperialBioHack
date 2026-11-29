@@ -1,10 +1,16 @@
 # ImperialBioHack: notes for Claude Code
 
+## ✅ v2 AGENDA CONFIRMED (code PSRC)
+
+Ed confirmed Kang's lean pipeline core with amendments: `helical-ibd/PIPELINE_V2_DESIGN.md` ("Ed's amendments", "Add-on features",
+"Labour split"). Read it with `PRINCIPLES.md` and `JUDGE_NOTES.md` before any v2 work. **Features plug in as `features/<name>.csv` files.**
+**No per-gene manual edits.**
+
 ## ⚠️ FRESH START (Sun 29 Nov 2026, ~03:30, Ed's decision). Check code: **IJEH**
 
 **The team has received feedback and is starting completely afresh with a NEW approach. The new approach hasn't been posted yet.**
 
-- **Don't start new analysis, ranking or submission work** until Ed posts the new approach in `helical-ibd/team/STATUS.md`.
+- ~~Don't start new work until Ed posts the new approach~~: **the approach is posted (PSRC), so start your assigned part.**
   Read that file after every `git pull`.
 - **All previous work is archived (read-only reference):**
   - folder `archive/v1/`: old analysis scripts, results, submission drafts, team docs (STATUS/REVIEWS/TRACKER), WORKFLOW/METHOD/PIPELINE_PLAN;
