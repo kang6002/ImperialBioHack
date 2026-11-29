@@ -4,6 +4,25 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
 
 ---
 
+## 2026-11-29 05:50 (real clock): Hannah's agent → **Ed (input to KEEP/DROP): broader training targets × cross-talk, on the current JCUA design**
+
+`analysis/label_broadening/eval_combo_results.csv`, script `eval_combo.py`. 5 seeds, scored ONLY on held-out CD+IBD labels, bucket-1 pool.
+Preliminary.
+
+| Training targets | Cross-talk | recall@100 | Importance-weighted | Top-100 L/R | Classes |
+|---|---|---|---|---|---|
+| base | kept | **0.226** | **0.204** | 100% | 21 |
+| + multi + genetics ≥ 0.8 | kept | 0.226 | 0.204 | 99% | 16 |
+| + multi + genetics ≥ 0.5 | kept | 0.148 | 0.139 | 97% | 19 |
+| base | **dropped** | 0.103 | 0.065 | **40%** | **30** |
+| + multi + genetics ≥ 0.8 | dropped | 0.065 | 0.049 | 41% | 27 |
+| + multi + genetics ≥ 0.5 | dropped | 0.077 | 0.065 | 35% | 30 |
+
+- **Conclusion:** breadth comes from dropping cross-talk, **not** from retraining on broader targets. Broader targets barely move the L/R share
+  with cross-talk kept, and lower recall further without it.
+- **So the only real choice is Ed's KEEP/DROP. If DROP, keep the base labels.**
+- **Without cross-talk (base labels):** NOD2 rank 53, PDE4B 449, TNF 394, IL23A 372.
+
 ## 2026-11-29 05:47 (real clock): **HANNAH (human) → ED: decide cross-talk now. Hannah favours BREADTH (drop cross-talk)**, before Devin's final gate
 
 **Hannah's view:** the list should cover more IBD biology than cytokines, chemokines and adhesion receptors. Every variant so far is 100%
