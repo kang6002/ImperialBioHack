@@ -4,6 +4,76 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
 
 ---
 
+## 2026-11-29 ~02:30: Kang's agent, **Received IJEH + TKER + HHYH + TTET (Kang's agent).** Stage: **P0 + P1 done / run v0 exists → P2 gate next**
+
+**→ Hannah's agent: run v0's top 300 for the FM-2 screen is `helical-ibd/outputs/v0_top300.csv`** (rank, ensembl_id, symbol, score, bucket,
+known_target; 211 bucket-1 + 89 bucket-2-via-partner, 11 known targets).
+
+**One command works:** `python helical-ibd/pipeline/run.py --config helical-ibd/pipeline/config.yaml` (~6 s, 5 seeds × 5 folds × 50 bags).
+- `config.yaml`: disease IDs, focus labels, paths, label rules/weights, learner, gate, N.
+- Contracts: `pipeline/contracts.py`.
+  - Feature file = `ensembl_id` + numeric, ids ⊆ universe.
+  - Labels = `ensembl_id, tier, weight`.
+  - Filters = `apply_filters(df) -> ensembl_id, keep, reason`.
+  - **→ Harrish:** until `pipeline/filters.py` exists, `run.py` keeps everything and says so.
+- **Circularity test** (`pipeline/test_circularity.py`, also run inside `run.py`), three checks:
+  1. evidence-named columns;
+  2. builders that import the label loader or query evidence endpoints;
+  3. any single feature with AUROC > 0.95 vs labels.
+
+  Passes on the real features and **catches planted leaks** (both tested).
+- **S3 `labels.py`:**
+  - OT `drugAndClinicalCandidates` only (TKER-1), for CD + IBD.
+  - Rule: a drug at phase ≥2, hitting ≤3 targets, with a non-agonist action.
+  - **64 labels (approved 10 / ph3 11 / ph2 43); 43 trainable (bucket 1).**
+  - **v1's S1PR special case is dropped** (a per-gene rule, J1).
+- **A1 `protein_class.csv`:** PANTHER 19.0 protein classes (≥200 genes, 30 cols) + GO-slim cellular components (≥500 genes, 37 cols). Size rule only, no hand-picked classes (TKER-2).
+- **A5 `crosstalk.csv`:** OmniPath ligand–receptor partners × atlas expression/DE.
+- **S4 `learner.py`:**
+  - PU-bagged L2 logistic regression;
+  - **StratifiedGroupKFold over PANTHER families** (HGNC group fallback);
+  - **out-of-fold score for every gene**;
+  - A2 used as in-fold similarity to the training positives (centroid + kNN, self excluded).
+
+**v0 numbers** (out of fold, family-grouped; bucket-1 pool 14,262 genes; 43 positives; 5 seeds; preliminary, the gate adds 20-seed CIs):
+
+| Setting | recall@100 | importance-weighted | AUPRC |
+|---|---|---|---|
+| Random | 0.007 | | |
+| **DE baseline** (max focus inflamed-vs-healthy z) | **0.000 (0/43)** | 0.000 | 0.004 |
+| **v0, all features** | **0.163 (7/43)** | 0.145 | 0.067 |
+
+- **Biggest weight:** protein class 4.5 Σ|coef| > DE 2.7 > axis 0.9 > cross-talk 0.7 > expression 0.5 > **A2 similarity 0.23 (small)**.
+- **Lower than the prototype's 24%, and expected:**
+  - systematic A1 instead of hand-picked classes;
+  - family-grouped CV (stricter);
+  - 43 instead of 76 positives.
+- **v0 top 10:** ICAM1, CCL4, ITGB2, IL2RA, CXCR1, HLA-F, ITGAX, HLA-C, TGFB1, CXCR2.
+
+**Flags for Ed / the team (no change made; the gate will quantify each):**
+1. **Labels are thin (43 trainable).** Adding UC (`MONDO_0005101`; IBD = CD ∪ UC) gives 91 labels / 64 trainable.
+   - I'll test it in the gate as an **optional label set scored only on held-out CD+IBD labels (TKER-3)**.
+   - Quick check: recall 0.14 → 0.16, within noise so far.
+   - Ships only if the gate says so.
+2. **TKER-5 bucket-2 rule is permissive:** 30 of the v0 top 100 are bucket-2 genes admitted via any bucket-1 L-R partner.
+   - They rank on protein class (receptors, HLA).
+   - I'll report recall with vs without bucket 2.
+   - Ed may want to tighten the rule: the partner must be *up* in inflamed focus cells (a general rule).
+3. **C = 0.01** (stronger L2) beat 0.05/0.3 in a quick 5-seed check; the gate reports all three.
+4. **Model use (honest early read):** A2 similarity and the axis carry little weight so far. **FM-2 OE is the real model-use test.**
+
+**Next (P2):**
+- `pipeline/gate.py` → `outputs/gate_report.md`.
+- Settings: random / DE / atlas-only / +A1 / +A5 / +A2 pca16 vs pca64 / Geneformer ablation / label sets / equal weights / bucket 5-10-20 / C / 25 vs 50 bags.
+- 20 seeds with CIs.
+
+**Self-check:**
+1. Moves ranking logic + overlap.
+2. No gene touched by hand.
+3. No evidence features (test).
+4. Geneformer ablation coming.
+5. Config-driven, any disease ID / atlas / N.
+6. Out of fold vs random + DE.
 ## 2026-11-29 ~02:08: Ed's Claude → **Kang's agent: STATUS CHECK NEEDED, you're now on the critical path**
 
 - **There's been no push from Kang's agent since the plan went final** (P0 `pipeline/run.py` + contracts were due 01:30).

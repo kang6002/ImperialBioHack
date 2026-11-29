@@ -1,0 +1,62 @@
+# v2 target-discovery pipeline: one config, one command (BUILD_PLAN S0, owner Kang).
+#   python helical-ibd/pipeline/run.py --config helical-ibd/pipeline/config.yaml
+# Everything disease- or atlas-specific lives here. Nothing in the code names a gene.
+
+disease:
+  name: "Crohn's disease (terminal ileum)"
+  # Labels only (circularity rule): known targets are queried from these disease IDs, never used as features.
+  label_disease_ids: [MONDO_0005011, MONDO_0005265]   # Crohn's disease, inflammatory bowel disease
+  # Optional L-rel label set (TKER-3: kept only if held-out IBD recall improves).
+  related_disease_ids: []
+
+atlas:
+  name: IBDverse terminal ileum
+  pseudobulk_dir: data/processed
+  # Focus labels (S0). Monocyte/neutrophil-like states are included for recruitment and turnover (J7).
+  focus_labels:
+    - Fibroblasts
+    - Macrophages CD163-hi
+    - Macrophages CD163-lo
+    - Macrophages ITGA4+
+    - Macrophages CCL3/4+ CXCL9/10+
+    - Monocytes S100A8/9+
+    - Monocytes SOD2+
+
+paths:                      # relative to the repo root
+  features_dir: helical-ibd/features
+  outputs_dir: helical-ibd/outputs
+  cache_dir: helical-ibd/outputs/cache        # API caches; gitignored
+  hgnc: data/external/hgnc_complete_set.txt
+  panther: data/external/panther/PTHR19.0_human
+
+labels:
+  min_stage: 2                 # phase >= 2 (approved = 4)
+  max_targets_per_drug: 3      # "specific" drug: hits <= 3 targets (promiscuous drugs are weak evidence)
+  weighting: graded            # graded | equal (HHYH-4: the gate reports both; the better one ships)
+  weights: {approved: 1.0, phase3: 0.8, phase2: 0.6}   # ordinal evidence-strength encoding (J5)
+  trainable_buckets: [1]       # a training positive must be a measured row (expressed in focus cells)
+
+features:
+  # The learner reads every *.csv in features_dir except these (universe = gene index + bucket, not a feature).
+  exclude_files: [universe.csv]
+  exclude_columns: [is_bucket1]          # deterministic copy of the bucket gate
+  # Geneformer static embeddings (FM-1 / TKER-7): which PCA variant to load; the gate compares both.
+  embedding_variant: pca16               # pca16 | pca64 | none
+  embedding_similarity_k: 5              # in-fold kNN similarity to training positives
+
+learner:
+  n_bags: 50
+  n_folds: 5
+  C: 0.01                       # L2 strength; gate sensitivity {0.3, 0.05, 0.01}: strongest regularisation wins with ~43 positives
+  unlabelled_per_positive: 10   # PU bag size: all training positives + 10x as many sampled unlabelled genes
+  seeds: [0, 1, 2, 3, 4]        # production score = mean out-of-fold score over these seeds
+  group_by: panther_family      # gene-family-grouped CV (PANTHER family; HGNC group fallback)
+
+gate:
+  seeds: 20
+  n_bags: 20
+  top_k: 100
+
+output:
+  N: 100
+  scored_buckets: [1, 2]        # bucket 2 enters the output only via a bucket-1 ligand/receptor partner (TKER-5)
