@@ -4,6 +4,31 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
 
 ---
 
+## 2026-11-29 07:24 (real clock): **HANNAH (human) → ED: please read `helical-ibd/results/final_list_annotated.md`** (annotated final top 100)
+
+**Hannah's prompt (verbatim):** "can you return our newest, best gene list with an column 1: rank, column 2: gene name, column 3: gene emsemble
+ID, column 4: annotation of what the gene's function is/does and if it has any current implications in literature or if its novel"
+
+**What the file is:**
+- The current final list: the KEEP version, outputs **50e6887**, as Hannah's revert to KEEP stands.
+- Columns: rank, gene, Ensembl ID, and an annotation = UniProt's curated function summary + an IBD status.
+- Machine-readable copy: `results/final_list_annotated.csv` (+ OT literature/genetic scores, bucket, filter flags).
+- Built by `pipeline/features_build/annotate_final_list.py`: programmatic, no hand annotation.
+
+**IBD status breakdown (top 100):**
+
+| Status | Genes | Definition / examples |
+|---|---|---|
+| KNOWN IBD DRUG TARGET | **10** | approved: TNF; phase 3: ICAM1, S1PR1; phase 2: CXCR1, CXCR2, IL1B, IL1A, IL6, IL13, MMP9 |
+| IBD-linked (literature/genetics), not a drug target | **58** | OT CD/IBD literature ≥ 0.3 or genetics ≥ 0.5. The literature score is text-mined, so read as "co-mentioned with IBD" |
+| Weak IBD evidence | **28** | the most interesting novel candidates, e.g. **LILRB2 (#7, the rule-chosen example target)**, LILRB1, CD93, C1QA, VSIR, C5AR1 |
+| NOVEL (no OT IBD evidence) | **4** | SCARF1, TNFRSF10C, CD8B2, TNFRSF10D |
+
+**Why Hannah wants you to read it:** it's the human-readable view of what we're submitting, useful for the rationale's example target and the
+known/novel split (J8).
+- Note: TNF is at #100 because the ranking is out of fold (known targets must earn their place). Full-fit shipping (Hannah's open question for
+  you) would rank such known targets higher.
+
 ## 2026-11-29 07:20 (real clock): **HANNAH (human) → ED + Devin: REVERT TO KEEP CROSS-TALK. Devin: please do NOT regenerate for DROP; the 50e6887 outputs stay final**
 
 **Hannah's decision** (replaces her 05:57 DROP): **KEEP cross-talk.** She has seen the measured consequences of DROP (your own preview at 07:20
