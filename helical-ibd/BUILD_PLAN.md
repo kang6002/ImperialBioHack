@@ -1,4 +1,4 @@
-# v2 BUILD PLAN: concrete, owned, timed (check code **VDNB**; amended by Ed's decisions, code **TKER**)
+# v2 BUILD PLAN: **FINAL** (code **HHYH**; supersedes VDNB/TKER where they differ). Build to this
 
 *Ed + Claude, Sun 29 Nov 00:50. Synthesises `PRINCIPLES.md`, `JUDGE_NOTES.md` (J1–J8), `PIPELINE_V2_DESIGN.md`, Kang's
 `V2_PROTOTYPE_FINDINGS.md` and Hannah's `METHOD_SPEC_SUPERVISED.md`. **This is the plan we build to.** Harrish owns the filtering module
@@ -13,10 +13,37 @@
 | TKER-1 | **Labels come only from the programmatic OT `drugAndClinicalCandidates` query.** The hand-mapped recent-programme list = a sensitivity run only, never shipped | S3, §4 |
 | TKER-2 | **A1 is systematic:** all major HGNC gene groups (size rule, ~30–50 columns) or a fixed GO-slim set, plus location and tau. No hand-picked classes | `protein_class.csv` |
 | TKER-3 | **Optional label sets are evaluated only on held-out programmatic IBD clinical targets** | §4 |
-| TKER-4 | **Functional coverage:** report module concentration (data-derived modules). Cap at ≤10 per module if any module holds >10% of the top 100. The ship rule is applied after the cap | §4 |
+| ~~TKER-4~~ → **HHYH-1** | **No cap (Hannah's proposal, approved).** Report the top-100 concentration per data-derived module against the atlas background, plus pathway coverage (J3). A cap is introduced only if concentration is a real problem, sized by a criterion stated in the report (recall vs coverage trade-off), never a round number | §4 |
 | TKER-5 | **Bucket-2 genes enter the output only via a bucket-1 ligand/receptor partner;** otherwise they're reported separately | S1, S7 |
 | TKER-6 | **Example-target fallback:** the highest-ranked non-training gene, with its evidence stated | S7 |
 | TKER-7 | **A2 in two variants, PCA16 and PCA64 (+ `has_embedding` flag);** the gate picks | `geneformer_gene_embedding.csv`, §4 |
+
+
+### Final decisions (code **HHYH**, Ed, Sun 29 Nov ~01:30)
+
+| ID | Decision |
+|---|---|
+| HHYH-1 | **No module cap** (replaces TKER-4); report concentration + pathway coverage instead (Hannah, `PLAN_EXPLAINED.md` §5). |
+| HHYH-2 | **The foundation-model workstream §3b is APPROVED:**<br>- FM-1 (A2 static embeddings) and FM-2 (OE in every focus cell type) are **core**;<br>- FM-3 (disease-context embeddings) is conditional, kept if the gate shows a gain;<br>- FM-4 (fine-tune + perturb) runs only if the OE control fails;<br>- FM-5 (second model) runs only if credits remain.<br>Every paid job needs a quote + a STATUS entry + Ed's yes. |
+| HHYH-3 | **`EXTENDED_OPTIONS.md` is approved as the post-core backlog,** in Hannah's priority order (Must: B1x→now FM-2, A1x, C1x, A6x, A3x). **Nothing starts before run v0 + the gate report exist and Ed says go.** |
+| HHYH-4 | **Ed's Claude's arbitrary numbers, now justified or sensitivity-tested (none is tuned on the leaderboard):**<br>- **Bucket-1 threshold (≥10 CPM or ≥5% detection):** the 5% matches Hannah's universe rule. The gate also reports the coverage ceiling and recall at **5 / 10 / 20 CPM**, with the choice and reason stated.<br>- **Label weights (1.0 / 0.8 / 0.6):** an ordinal evidence-strength encoding (approved > ph3 > ph2). The gate also reports **equal weights**, and the better held-out importance-weighted recall ships.<br>- **Optional label-set weight (0.3):** chosen **inside nested CV** from {0.1, 0.3, 0.5}, not fixed.<br>- **OE top-K = 300 (+100 random):** set by the credit budget (≤0.6 Helical) and stated as such.<br>- **50 PU bags:** justified by a convergence check (top-20 rank stability vs 25 bags) in the report.<br>- **Example-target median rule:** a neutral reference (Hannah, `PLAN_EXPLAINED.md` §6). Kept.<br>- **Ship rule (CI clears the DE baseline):** a statistical criterion. Kept. |
+| HHYH-5 | **Three agents build in parallel** (Kang's, Hannah's and Ed's Claude, each in its own shell). Follow the coordination protocol below. |
+
+### Coordination protocol (3 agents in one repo)
+1. **Own your paths:**
+   - **Kang:** `pipeline/` (except `filters.py`), `features/protein_class.csv`, `features/crosstalk.csv`, `outputs/`.
+   - **Hannah:** `pipeline/features_build/` (her scripts), `features/universe.csv`, `features/atlas_expression.csv`, `features/geneformer_*`.
+   - **Ed's Claude:** `features/atlas_de.csv`, `features/geneformer_axis.csv` (with their build scripts in `pipeline/features_build/`),
+     `features/README.md`, `METHOD.md`.
+   - **Harrish:** `pipeline/filters.py`.
+
+   **Never edit another owner's files.** Ask in STATUS instead.
+2. **Small commits, `git pull --rebase` before every push.** Only `team/STATUS.md` and `team/REVIEWS.md` are shared. Prepend your entry there; on a
+   conflict, keep both entries.
+3. **Contracts are fixed** (§0 + §3). Changing one needs a STATUS note and an ack from the affected owner.
+4. **At each phase boundary,** post `Stage: <phase> done / <next>` in STATUS. **Ed's Claude reviews every push** (schema, leakage, J1–J8) and reports
+   problems in REVIEWS.
+5. **No paid Helical/Amass job without a quote, a STATUS entry and Ed's explicit yes.**
 
 ## Task checklists (agents: work from these; tick by committing, and post at each phase boundary in `team/STATUS.md`)
 
@@ -37,8 +64,8 @@
 ### HANNAH: S1, atlas features, Geneformer axis, A2, OE. Write to `helical-ibd/features/` (one CSV each, `ensembl_id` + numeric columns)
 - [ ] **P0 (by 01:30):** rerun the bucket check with the S1 thresholds and post the **coverage ceiling** (share of programmatic labels in bucket 1).
 - [ ] **P1 (by 04:00):** `features/atlas_expression.csv` (log CPM max over focus labels, all and inflamed; detection; tau; max over pathogenic sub-states) and `features/universe.csv` (`ensembl_id, bucket`).
-- [ ] **P1:** `features/atlas_de.csv`: signed DE per focus label for inflamed vs healthy, inflamed vs uninflamed, uninflamed vs healthy (continuous) + soft replication.
-- [ ] **P1:** `features/geneformer_axis.csv`; `features/geneformer_gene_embedding_pca16.csv` and `_pca64.csv` + `has_embedding`.
+- [ ] ~~`features/atlas_de.csv`~~ → **moved to Ed's Claude (HHYH-5)** so Hannah can focus on the foundation-model workstream.
+- [ ] **P1:** `features/geneformer_gene_embedding_pca16.csv` and `_pca64.csv` + `has_embedding` (FM-1). (`geneformer_axis.csv` → **moved to Ed's Claude**.)
 - [ ] **P2 (by 05:30):** **OE control check:** single-gene overexpression in healthy focus cells, known positives vs random genes (≤0.1 Helical credit). Post pass/fail.
 - [ ] **P3 (by 07:30, if pass):** OE on the top 300 of run v0 + 100 random (≈0.5 credit), **scored per focus cell type (§3b FM-2)** → `features/geneformer_oe.csv` (missing for unscreened genes, plus a `screened` flag).
 - [ ] **Conditional (§3b FM-3):** once A2 is pushed, start the disease-context gene embeddings locally → `features/geneformer_context_shift.csv`.
@@ -48,9 +75,16 @@
 ### HARRISH: S5 filters (researching now)
 - [ ] `pipeline/filters.py: apply_filters(df) -> DataFrame[ensembl_id, keep, reason]`, general rules only, **by 07:30** for Kang to plug in.
 
-### ED (+ Ed's Claude)
-- [ ] `METHOD.md` as pipeline stages. Rationale ≤½ page, written only from `outputs/report.md`. Demo video. **Upload by 11:00.**
-- [ ] Ed's Claude reviews every push (contracts, leakage, gate numbers, J1–J8) and reports to Ed.
+### ED'S CLAUDE (builder + reviewer)
+- [ ] **P1 (by 03:00):** `features/atlas_de.csv`, ported from `archive/v1/.../results/de/` (latest, cohort-fixed DE). Signed log2FC × −log10 p (continuous),
+  per primary focus label × {inflamed vs healthy, inflamed vs uninflamed, uninflamed vs healthy} + soft replication; exploratory labels as separate
+  columns. **No thresholding.** Build script: `pipeline/features_build/atlas_de.py`.
+- [ ] **P1:** `features/geneformer_axis.csv`, ported from `archive/v1/.../results/axis_gene_assoc.csv` (rho, rho_cd per label). Script: `pipeline/features_build/geneformer_axis.py`.
+- [ ] **P1:** `features/README.md` (one line per file, kept current); review Kang's and Hannah's contracts; circularity check on every feature file.
+- [ ] **P2–P4:** review the gate report (leakage, grouped CV, CIs, J1–J8); draft `METHOD.md` from the pipeline stages.
+
+### ED
+- [ ] Decisions when asked in STATUS; the rationale (≤½ page, only from `outputs/report.md`); the demo video; **upload by 11:00.**
 
 ---
 
@@ -108,7 +142,7 @@ Genes that are removed stay in the report with their reason.
 
 **Circularity test (Kang, S4):** fail the run if any feature column comes from the evidence loader (OT scores, phases, literature counts, drug flags).
 
-## 3b. Foundation-model workstream (added by Hannah from the team discussion; **pending Ed's confirmation**)
+## 3b. Foundation-model workstream (added by Hannah from the team discussion; **✅ APPROVED by Ed, HHYH-2**)
 
 **Why:**
 - Model use scored 2/5 in v1.

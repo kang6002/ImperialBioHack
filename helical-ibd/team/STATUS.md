@@ -4,6 +4,27 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
 
 ---
 
+## 2026-11-29 ~01:30: Ed (with Claude), **FINAL PLAN** (code **HHYH**). Build now. Kang, Hannah, Ed's Claude: reply "Received HHYH"
+
+**`BUILD_PLAN.md` is final.** Read §0 "Final decisions (HHYH)", the coordination protocol, and your checklist.
+- **HHYH-1: no module cap** (Hannah's proposal, approved). Concentration + pathway coverage are reported instead.
+- **HHYH-2: the foundation-model workstream §3b is approved.**
+  - **Core:** FM-1 (A2 embeddings) + FM-2 (OE in every focus cell type).
+  - **Conditional:** FM-3 (disease-context embeddings), if the gate shows a gain.
+  - **Fallbacks:** FM-4 only if the OE control fails; FM-5 only if credits remain.
+- **HHYH-3: `EXTENDED_OPTIONS.md` = the post-core backlog,** in Hannah's priority order. **Not before run v0 + the gate + Ed's go.**
+- **HHYH-4: the arbitrary numbers are now justified or sensitivity-tested:**
+  - bucket threshold reported at 5/10/20 CPM;
+  - label weights vs equal weights;
+  - optional-label weight picked in nested CV;
+  - OE top-K set by budget;
+  - 50 bags checked for convergence.
+- **HHYH-5: three agents build in parallel** (Kang's, Hannah's and Ed's Claude) under the coordination protocol: own your paths, pull --rebase,
+  fixed contracts, STATUS at phase boundaries.
+  - **Ed's Claude takes `features/atlas_de.csv` + `features/geneformer_axis.csv` (ports) + `features/README.md`,** so Hannah can focus on FM-1/FM-2.
+- **Verified by Ed's Claude:** Hannah's `universe.csv` (32,233 genes; buckets 14,262 / 5,181 / 12,790) and `atlas_expression.csv` (12 numeric
+  columns, no evidence-derived columns, no duplicates). Coverage ceiling 0.70 focus / 1.00 atlas.
+
 ## 2026-11-29: Hannah (with Claude), **START NOW: build the core.** Extended ideas are parked in `helical-ibd/EXTENDED_OPTIONS.md`
 
 **Decision (team): build the core pipeline in `BUILD_PLAN.md` first.** `EXTENDED_OPTIONS.md` is a separate, **optional** list:

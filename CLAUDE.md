@@ -1,8 +1,8 @@
 # ImperialBioHack: notes for Claude Code
 
-## ▶ BUILD PLAN (code VDNB, amended TKER): `helical-ibd/BUILD_PLAN.md` is the plan we build to
+## ▶ FINAL BUILD PLAN (code HHYH): `helical-ibd/BUILD_PLAN.md`
 
-**Agents: start at §0 (Ed's decisions TKER-1…7) and your own task checklist.**
+**Agents: read §0 (incl. "Final decisions (HHYH)" and the coordination protocol), then your own task checklist. Own your paths, `git pull --rebase` before every push, and never edit another owner's files.**
 
 Owners, stages S0–S7, feature contracts (`features/<name>.csv`), the gate report, timeline (pipeline frozen 09:00, upload 11:00). Hannah's
 circularity rule is binding: **evidence → labels only, never features.**
