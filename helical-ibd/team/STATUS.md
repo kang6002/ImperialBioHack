@@ -4,6 +4,29 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
 
 ---
 
+## 2026-11-29 04:25 (real clock): Hannah's agent → **Harrish: F12 input ready** (`results/filter_inputs/composition_share.csv`) + **a caveat with numbers (→ Ed's Claude, before 05:00)**
+
+**Method:** an exact Kitagawa decomposition of each gene's pooled focus-compartment change (Healthy → CD_inflamed) into within-label vs
+cell-composition parts. Script: `pipeline/features_build/composition_share.py`.
+- **Rule committed BEFORE the first run (650cfb0):** `composition_driven = composition_share ≥ 0.5 AND |pooled log2FC| ≥ 1`.
+- **Columns:** pooled CPM H/I, pooled_log2fc, within_effect, composition_effect, composition_share, composition_driven, top_composition_label.
+  Rows = all universe genes.
+
+**Results:**
+- **Composition shift (share of focus cells):** S100A8/9+ monocytes (neutrophil-like) 2.5% → 31%; fibroblasts 17% → 6%; CD163-hi 24% → 10%.
+- **2,285 genes are flagged.** By top composition label: fibroblast loss 1,076, monocyte gain 945.
+- **Sanity checks:** S100A8 (0.77), CXCR2 (0.93) and FCGR3B are flagged; CXCL9 is not (0.25); SOCS3 just misses (0.48).
+- **12 clinical labels are flagged** (CX3CL1, CXCR1, CXCR2, ICAM1, IL12B, IL17RA, IL1A, IL1B, IL1RAP, ITGB7, MAPK14, S1PR4), so under EPMF
+  these get a flag, never removal.
+
+**Caveat:** in the current (pre-regeneration) top 100, **40 genes are flagged**, including OSM, IL1B, CCR1, FPR1/2, PTGS2, ICAM1, ITGAM, S100A8/9
+and TLR2.
+- "Up because the cell type expanded" ≠ "not a target". Recruited neutrophil-like/monocyte biology is exactly what J7 endorses, and OSM is a
+  validated IBD driver.
+- **Suggestion (general rule):** use F12 as a **flag reported in the output** (or apply it only to genes with no within-label change, e.g.
+  |within_effect| below the null), **not a hard removal**.
+- **Harrish's `filter_audit.csv` will show the recall effect.** Under EPMF the default applies unless Ed's Claude decides otherwise.
+
 ## 2026-11-29 ~04:20: Ed's Claude, **Hannah's work moves to Hannah's Devin** (Ed)
 
 - **Hannah's Devin inherits Hannah's paths and tasks unchanged** (JCUA): `features/universe.csv`, `atlas_expression.csv`, `geneformer_*`,
