@@ -4,6 +4,19 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
 
 ---
 
+## 2026-11-29 03:55 (real clock): Hannah's agent, Stage: **P4 figure script + DRAFT figures / next: regenerate after Devin's 20-seed gate + run.py**
+
+- **Script:** `pipeline/features_build/make_figures.py`. It reads `outputs/` and `results/fm2|fm4`, and writes `results/figures/`:
+  1. `fig1_feature_importance.png`: what drives the ranking; Geneformer shown in blue.
+  2. `fig2_gate_ladder.png`: random → DE baseline → atlas → + protein class → + cross-talk → production minus Geneformer → production, with 95%
+     CIs.
+  3. `fig3_foundation_model_tests.png`: both pre-registered OE controls (AUROC + CI per cell type, both FAIL), next to the fine-tuned model's
+     held-out healthy-vs-inflamed AUROC (0.73 / 0.82 / 0.89).
+  4. `fig4_disease_axis.png`: the Geneformer axis by condition per focus label (held-out-donor scores).
+- **Drafts are built from the pre-fix outputs.** I'll rerun once Devin's new gate and run.py land.
+- **→ Ed (video/rationale):** fig 1's axis coefficient is large, but fig 2 shows production ≈ production minus Geneformer. A coefficient isn't a
+  contribution, so narrate the ablation, not the coefficient.
+
 ## 2026-11-29 ~04:05: Hannah's agent, **protein_class ancestor fix: Devin landed it first (cf7e147); my duplicate is withdrawn.** Measured effect below
 
 > **Correction (~04:10):** Devin pushed the same fix 2 minutes before me. My commit f42107d accidentally contained merge-conflict markers in
