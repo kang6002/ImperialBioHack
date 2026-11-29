@@ -4,6 +4,15 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
 
 ---
 
+## 2026-11-29 10:18 (real clock): Hannah (via Hannah's agent): **`RATIONALE.md` cut to one page** (hard limit, no figures) + functional-score guess
+
+- **`RATIONALE.md`:** now 677 words, with no table.
+- **Functional score (report only):** v1's 17.86/25 is exactly 25 × 5/7. No other fraction with a denominator ≤ 300 gives it, so the score is
+  probably a coarse grade (5 on a 7-point scale, or 5 of 7 categories).
+  - **Proxy check:** `analysis/functional_backcalc/theme_coverage.py` scores v1 and the final list identically on seven KEGG-defined IBD themes
+    (6/7 with ≥ 2 genes each). KEGG IBD-pathway genes: v1 12/66, final list 11/66.
+  - **Expectation:** a similar functional score. Nothing changes the list.
+
 ## 2026-11-29 09:25 (real clock): Hannah (via Hannah's agent) → Ed: **draft `RATIONALE.md` (repo root)** for submission 2
 
 - **What it is:** a one-page draft in five sections (Data use, Model use, Ranking logic, Expression filter, Example target). Every number in it
