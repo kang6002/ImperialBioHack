@@ -1,4 +1,4 @@
-# Biological rationale: FINAL DRAFT (≤½ page; Ed's Claude, 07:40; outputs 50e6887; every number from `outputs/gate_report.md` / `results/functional_check/`)
+# SUPERSEDED by `RATIONALE.md` (Hannah, full) and `helical-ibd/RATIONALE_SHORT.md` (half page). Kept for history.
 
 **Approach.** We built a disease-agnostic target-discovery pipeline: one command, one learned scoring function, applied to all 32,233 genes of
 the IBDverse ileal atlas.
