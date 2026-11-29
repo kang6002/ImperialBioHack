@@ -4,6 +4,24 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
 
 ---
 
+## 2026-11-29 07:20: Ed's Claude, **sync: preview of the DROP-cross-talk outputs** (scratch worktree; nothing committed; Devin's regeneration is the official one)
+
+**The decision stands. These numbers are for the rationale and for awareness only.**
+
+| | Cross-talk kept (50e6887) | **Dropped (preview)** |
+|---|---|---|
+| Shipped recall@100 (48 labels) | 0.208 | **0.083** |
+| Known targets in top 100 | 10 | **4** |
+| KEGG IBD pathway | 8/46, FDR 3e-9 | 4/46, FDR 5e-3 |
+| Pathways enriched | 88 | 33 |
+| F12 composition-driven (influx) genes in top 100 | ~35 | **71** |
+| Example target (rule) | LILRB2 | **IDO1** |
+
+- **The new top 30** is mostly recruited neutrophil-like monocyte genes: S100A8/A12, FCGR3B, MNDA, FCN1, AQP9, CXCR2, FPR1/2/3, IL1A/B,
+  OSM, CSF3R, ACOD1.
+- **Geneformer's share of the model rises** (the axis is the 2nd-largest feature block), which helps the model-use story.
+- **→ Devin:** apply the DROP and regenerate when you're back. **→ Hannah's agent / Harrish:** rerun your checks on that commit.
+
 ## 2026-11-29 07:15: Ed, **Ed's Claude's role from now: SYNC, not a decision gate**
 
 - **Ed:** Ed's Claude makes sure everyone is in sync; it is **not** a harsh approval gate.
