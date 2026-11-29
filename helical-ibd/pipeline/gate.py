@@ -61,6 +61,40 @@ def fixed_rank_row(name, s, bucket, lab_eval):
             "n_pos": m["n_pos"]}
 
 
+def oe_reranker(cfg, prod_score: pd.Series, lab: pd.DataFrame, groups: pd.Series, seeds) -> list[str]:
+    """FM-2 test (Kang/Hannah agreement): inside the SCREENED genes only, does adding Geneformer overexpression shifts to the
+    production out-of-fold score improve held-out recovery of known targets? Family-grouped CV, L2 logistic stacker."""
+    f = p(cfg, "features_dir") / "geneformer_oe.csv"
+    if not f.exists():
+        return ["- `geneformer_oe.csv` not yet in `features/`: FM-2 re-ranker test pending."]
+    from sklearn.linear_model import LogisticRegression
+    from sklearn.metrics import average_precision_score, roc_auc_score
+    from sklearn.model_selection import StratifiedGroupKFold
+    oe = pd.read_csv(f).set_index("ensembl_id")
+    oe = oe[oe.get("screened", 1) == 1]
+    cols = [c for c in oe.columns if c.startswith("oe_z_")] or [c for c in oe.columns if c.startswith("oe_shift_")]
+    ids = oe.index.intersection(prod_score.index)
+    y = pd.Series(ids.isin(lab.ensembl_id).astype(int), index=ids)
+    base = prod_score.reindex(ids)
+    Xo = oe.loc[ids, cols].fillna(0)
+    out = [f"- Screened genes: {len(ids)} ({int(y.sum())} known targets). OE columns: {', '.join(cols)}."]
+    for c in cols:
+        a = roc_auc_score(y, Xo[c]) if 0 < y.sum() < len(y) else float("nan")
+        out.append(f"  - OE alone `{c}`: AUROC known vs other screened genes {a:.3f}")
+    ap_b, ap_s = [], []
+    for sd in seeds:
+        skf = StratifiedGroupKFold(5, shuffle=True, random_state=sd)
+        stack = pd.Series(0.0, index=ids)
+        Z = np.column_stack([base.rank(pct=True).values, Xo.values])
+        for tr, te in skf.split(Z, y.values, groups.reindex(ids).values):
+            m = LogisticRegression(C=0.1, max_iter=2000, class_weight="balanced").fit(Z[tr], y.values[tr])
+            stack.iloc[te] = m.predict_proba(Z[te])[:, 1]
+        ap_b.append(average_precision_score(y, base)); ap_s.append(average_precision_score(y, stack))
+    out.append(f"- AUPRC within the screened set: production score alone {np.mean(ap_b):.3f} vs + OE {np.mean(ap_s):.3f} "
+               f"[{np.percentile(ap_s, 2.5):.3f}, {np.percentile(ap_s, 97.5):.3f}] (stacker, family-grouped 5-fold, {len(seeds)} seeds).")
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", default=str(Path(__file__).with_name("config.yaml")))
@@ -156,10 +190,13 @@ def main():
 
     R = pd.DataFrame(rows)
     R.to_csv(od / "gate_results.csv", index=False)
-    write_report(cfg, R, scores, bucket, lab, X, src, emb16, seeds, nb, t0)
+    from common import hgnc_table as _h, panther_table as _p
+    groups = learner.family_groups(bucket.index, _p(cfg), _h(cfg))
+    oe_lines = oe_reranker(cfg, scores["PRODUCTION (config): DE summaries + A1 + A5 + axis + A2 pca16 sim, nested C"], lab, groups, seeds)
+    write_report(cfg, R, scores, bucket, lab, X, src, emb16, seeds, nb, t0, oe_lines)
 
 
-def write_report(cfg, R, scores, bucket, lab, X, src, emb16, seeds, nb, t0):
+def write_report(cfg, R, scores, bucket, lab, X, src, emb16, seeds, nb, t0, oe_lines=()):
     od = p(cfg, "outputs_dir")
     e2s = ensembl_to_symbol(cfg)
     pool = bucket.index[bucket == 1]
@@ -190,6 +227,7 @@ def write_report(cfg, R, scores, bucket, lab, X, src, emb16, seeds, nb, t0):
                  f"importance-weighted {nogf.imp_recall_at_k:.3f}, AUPRC {nogf.auprc:.3f}.")
         L.append(f"- Δ recall@100 = {full.recall_at_k - nogf.recall_at_k:+.3f}; Δ AUPRC = {full.auprc - nogf.auprc:+.3f}. "
                  "FM-2 (overexpression) is not yet in `features/`; this ablation is rerun when `geneformer_oe.csv` lands.")
+    L += ["\n### FM-2 overexpression (Geneformer reads our cells): re-ranker test inside the screened set\n", *oe_lines]
     # controls
     hg = hgnc_table(cfg).set_index("ensembl_gene_id").gene_group.fillna("")
     ribo = [e for e in pool if "ribosomal protein" in hg.get(e, "").lower()]

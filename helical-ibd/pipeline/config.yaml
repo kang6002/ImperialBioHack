@@ -42,7 +42,7 @@ labels:
 
 features:
   # The learner reads every *.csv in features_dir except these (universe = gene index + bucket, not a feature).
-  exclude_files: [universe.csv]
+  exclude_files: [universe.csv, geneformer_oe.csv]   # OE has NaN for unscreened genes: used only as a re-ranker in the screened set (gate)
   exclude_columns: [is_bucket1, screened]   # bucket-gate copy; FM-2 `screened` encodes v0 rank (selection, not biology)
   # Gate (20 seeds): the 60 per-label x contrast DE columns overfit at ~43 positives (FULL 0.159 vs DE-summary 0.184 recall@100);
   # DE enters as label-agnostic summaries (max z per contrast, n replicated, tested flags). General rule, no gene named.
