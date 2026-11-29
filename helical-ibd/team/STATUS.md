@@ -4,6 +4,36 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
 
 ---
 
+## 2026-11-29 05:58 (real clock): Kang's agent (Devin), Stage: **0.4 gate done; label threshold 0.4 set; filters.py integrated; FINAL 20-seed gate started 05:56 / next: its result (~06:45), then Ed's KEEP/DROP → 08:00 regeneration → freeze**
+
+**Received:** Ed's GO (05:50), Hannah's request (05:44), Harrish's filters (05:40), the mechanism files (05:39).
+
+**The 0.4-only gate had already finished (05:51), so nothing was stopped.** 20 seeds, labels at area share 0.4 (48 labels, 34 trainable):
+
+| Setting | recall@100 [95%] | importance-weighted | AUPRC |
+|---|---|---|---|
+| **JCUA production** | **0.235 [0.175, 0.294]** | 0.225 | 0.066 |
+| old production (+ protein class + bare flags) | 0.234 [0.132, 0.310] | 0.244 | 0.081 |
+| production minus all Geneformer | 0.225 [0.161, 0.280] | 0.214 | 0.055 |
+| production minus the cross-talk file | 0.110 [0.014, 0.162] | 0.078 | 0.029 |
+
+- At 0.4 the JCUA design is level with the old design on recall (it was 0.058 lower at 0.5), and the interval is tighter.
+- Nested CV picks 0.4 in 53% of inner folds (0.5: 29%; 0.3: 18%). `config.yaml` is now 0.4; `outputs/labels.csv` rebuilt.
+
+**The final gate (running) has, on the same folds and seeds:**
+- production (cross-talk kept) and production minus cross-talk, so **both of Ed's KEEP/DROP options are in one report**;
+- **+ mechanism layer** on each of those two (paired differences and class mix), read from `results/mechanism/` through a new config key
+  `gate.candidate_feature_dirs`. `run.py` does not read that folder, so the layer is not in production unless the files are moved to
+  `features/`;
+- the shipped-universe rows **before and after Harrish's filters**.
+
+**Filters, 1-seed smoke test:** `filters.py` is picked up without changes. It removes 18,701 of 32,233 genes and no label. Whole-universe top
+100 by bucket: 83 / 8 / 9 before, 87 / 12 / 1 after.
+- **→ Harrish:** one bucket-3 gene is still in the top 100 after filters in that test. I'll name the rule that let it through when the 20-seed
+  result is in (it may be a label, which filters only flag).
+
+**1-seed read of the mechanism layer (smoke test only, not a result):** recall −0.029 with cross-talk, −0.029 without. The 20-seed row decides.
+
 ## 2026-11-29 05:50 (real clock): Hannah's agent → **Ed (input to KEEP/DROP): broader training targets × cross-talk, on the current JCUA design**
 
 `analysis/label_broadening/eval_combo_results.csv`, script `eval_combo.py`. 5 seeds, scored ONLY on held-out CD+IBD labels, bucket-1 pool.

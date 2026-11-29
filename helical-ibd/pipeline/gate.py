@@ -19,7 +19,7 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).parent))
 from common import ROOT, ensembl_to_symbol, hgnc_table, load_config, p  # noqa: E402
-from contracts import circularity_check  # noqa: E402
+from contracts import circularity_check, load_features  # noqa: E402
 import learner  # noqa: E402
 from run import apply_filters, capped_top, class_mix, gene_modules, load_inputs, production_columns, score  # noqa: E402
 
@@ -238,6 +238,18 @@ def main():
     ubiq = [c for c in prod if c in ("specificity_tau", "nonfocus_logcpm") or c.startswith("ubiq_")]
     add(f"PRODUCTION minus specificity/ubiquity columns ({', '.join(ubiq)}), nested C", X[[c for c in prod if c not in ubiq]], emb16)
     add(NOXT_NAME, X[[c for c in prod if src[c] != "crosstalk"]], emb16)
+    # --- candidate feature files staged outside features/ (config: gate.candidate_feature_dirs): paired rows, same folds
+    cand_cols = []
+    for d_ in G.get("candidate_feature_dirs", []):
+        Xc, src_c = load_features(ROOT / d_, pd.DataFrame({"ensembl_id": X.index}), (), cfg["features"]["exclude_columns"])
+        Xc = Xc.reindex(X.index).fillna(0); Xc = Xc.loc[:, Xc.std() > 0]
+        Xc.columns = [c if c not in X.columns else f"cand__{c}" for c in Xc.columns]
+        circularity_check(Xc, {c: "candidate" for c in Xc.columns}, pd.Series(1, index=lab.ensembl_id), [])
+        X = X.join(Xc); src.update({c: "candidate" for c in Xc.columns}); cand_cols += list(Xc.columns)
+    if cand_cols:
+        CAND["cols"] = cand_cols; CAND["dirs"] = list(G["candidate_feature_dirs"])
+        add(CAND_NAME, X[prod + cand_cols], emb16)
+        add(CAND_NOXT_NAME, X[[c for c in prod if src[c] != "crosstalk"] + cand_cols], emb16)
     for C in (0.01, 0.003):
         add(f"PRODUCTION, fixed C={C} (instead of nested)", X[prod], emb16, C=C)
     add("PRODUCTION, equal label weights", X[prod], emb16, weighting="equal")
@@ -245,7 +257,7 @@ def main():
     for nm, L_ in alt_labels.items():
         add(f"PRODUCTION, trained on {nm}, scored on the same clean held-out set", X[prod], emb16, lab_train=L_)
     cfg["learner"]["C"] = 0.01   # exploratory/ablation settings below use a fixed C (speed); production uses nested C
-    full = list(X.columns)
+    full = [c for c in X.columns if c not in cand_cols]
     add("FULL: + axis + A2 pca16 (in-fold similarity)", X[full], emb16)
     if not a.quick:
         add("FULL with A2 pca64 (in-fold similarity)", X[full], emb64)
@@ -396,6 +408,24 @@ def write_report(cfg, R, scores, bucket, lab, X, src, emb16, seeds, nb, t0, oe_l
         mx = class_mix(cfg, scores[NOXT_NAME].reindex(pool).sort_values(ascending=False).index[:100])
         L.append("- Class mix of the bucket-1 top 100 without cross-talk: " + ", ".join(f"{k} {v}" for k, v in list(mx.items())[:8])
                  + f", no PANTHER class {mx['no PANTHER class']}.")
+    A = PER_SEED.get(CAND_NAME)
+    if A is not None:
+        L += ["\n## Candidate feature layer (staged outside `features/`): paired test, reported whatever it shows\n",
+              f"Files in {', '.join('`' + d + '`' for d in CAND['dirs'])} ({len(CAND['cols'])} columns). They enter production only if the paired "
+              "held-out gain is positive with an interval above zero (the same rule as every other feature). Same folds and seeds.\n"]
+        for ttl, a_, b_ in (("production + layer minus production", CAND_NAME, PROD_NAME),
+                            ("without cross-talk: + layer minus not", CAND_NOXT_NAME, NOXT_NAME)):
+            A_, B_ = PER_SEED.get(a_), PER_SEED.get(b_)
+            if A_ is None or B_ is None:
+                continue
+            L.append(f"- **{ttl}:**")
+            for k, nm in (("recall_at_k", "recall@100"), ("imp_recall_at_k", "importance-weighted recall@100"), ("auprc", "AUPRC")):
+                d = np.array([learner.metrics(A_.iloc[:, i], yy_, tt_, pool)[k] - learner.metrics(B_.iloc[:, i], yy_, tt_, pool)[k]
+                              for i in range(A_.shape[1])])
+                L.append(f"  - Δ {nm} = {d.mean():+.3f} [{np.percentile(d, 2.5):+.3f}, {np.percentile(d, 97.5):+.3f}]; positive in {int((d > 0).sum())}/{len(d)} seeds.")
+            mx = class_mix(cfg, scores[a_].reindex(pool).sort_values(ascending=False).index[:100])
+            L.append(f"  - Class mix of the bucket-1 top 100 with the layer: " + ", ".join(f"{k} {v}" for k, v in list(mx.items())[:8])
+                     + f", no PANTHER class {mx['no PANTHER class']}.")
     if SHIPPED:
         L += ["\n## The list as shipped: whole scored universe, before and after the S5 filters\n",
               f"Same production model, scored over every configured bucket ({SHIPPED['before filters']['n_pool']:,} genes; labels still train on "
@@ -506,6 +536,9 @@ def write_report(cfg, R, scores, bucket, lab, X, src, emb16, seeds, nb, t0, oe_l
 
 PROD_NAME = "PRODUCTION (config): transcriptome (atlas + cross-talk partner expression) + Geneformer (axis + A2 pca16 sim), nested C"
 OLD_NAME = "OLD PRODUCTION (before XXKF): production + protein class + bare ligand/receptor flags, nested C"
+CAND_NAME = "PRODUCTION + candidate layer (gate.candidate_feature_dirs), nested C"
+CAND_NOXT_NAME = "PRODUCTION minus the cross-talk file + candidate layer, nested C"
+CAND = {}
 NOXT_NAME = "PRODUCTION minus the cross-talk file (atlas expression + DE + Geneformer only), nested C"
 SHIPPED: dict = {}           # whole-universe production scores: before/after S5 filters, label vs novel counts, class mix
 

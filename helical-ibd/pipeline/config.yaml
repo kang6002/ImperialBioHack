@@ -35,8 +35,8 @@ labels:
   min_stage: 2                 # phase >= 2 (approved = 4)
   max_targets_per_drug: 3      # "specific" drug: hits <= 3 targets (promiscuous drugs are weak evidence); gate sensitivity: 4
   min_trials: 1                # disease intent (a): >=2 removed genuine single phase-2 programmes (IL1B, CXCR1/2, JAK1); gate sensitivity only
-  min_disease_area_share: 0.5  # disease intent (b): the majority of the drug's phase>=2 indications lie in the disease's own therapeutic areas.
-                               # Chosen inside nested CV over 0.2/0.3/0.4/0.5 (gate_report.md): 0.5 was the most frequent inner-fold choice; ties go to the majority rule.
+  min_disease_area_share: 0.4  # disease intent (b): at least this share of the drug's phase>=2 indications lie in the disease's own therapeutic areas.
+                               # Chosen inside nested CV over 0.2/0.3/0.4/0.5 on the production feature set (gate_report.md): the most frequent inner-fold choice.
   exclude_common_essential: true   # drop DepMap common-essential targets (cytostatic housekeeping enzymes) from LABELS
   weighting: graded            # graded | equal (HHYH-4: the gate reports both; the better one ships)
   weights: {approved: 1.0, phase3: 0.8, phase2: 0.6}   # ordinal evidence-strength encoding (J5)
@@ -70,6 +70,7 @@ gate:
   seeds: 20
   n_bags: 20
   top_k: 100
+  candidate_feature_dirs: [helical-ibd/results/mechanism]   # feature files staged for a paired test; NOT read by run.py until moved to features/
 
 output:
   N: 100
