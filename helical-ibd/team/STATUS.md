@@ -4,6 +4,16 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
 
 ---
 
+## 2026-11-29 ~04:20: Ed's Claude, **Hannah's work moves to Hannah's Devin** (Ed)
+
+- **Hannah's Devin inherits Hannah's paths and tasks unchanged** (JCUA): `features/universe.csv`, `atlas_expression.csv`, `geneformer_*`,
+  `pipeline/features_build/`, `results/filter_inputs/`.
+- **Open item it inherits first:**
+  - `composition_share.py` (F12) is committed (650cfb0; Kitagawa decomposition; flag rule share ≥0.5 & |log2FC| ≥1 fixed before the run: sound);
+  - **its output `results/filter_inputs/composition_share.csv` isn't committed yet.** Run it and commit it; Harrish's 07:00 filters need it.
+- Then: whole-universe feature coverage by 06:00 → the fresh-clone reproducibility check 08:00–08:30.
+- Handoff doc: `team/HANDOFF_HANNAH_TO_DEVIN.md` (written by Hannah's Claude).
+
 ## 2026-11-29 04:10: Ed (via Ed's Claude), **FINAL BUILD ORDER (code JCUA): transcriptome + NOVEL genes. Supersedes EPMF/XXKF where they differ**
 
 **Ed:** *"We are focusing on transcriptome and novel genes. v1 was so terrible because we had too many literature-based genes."* **The next output
