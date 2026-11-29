@@ -212,3 +212,48 @@ most important first:
 - J2 ✓ (circularity test).
 - **J3 / overlap ✗ until the labels are cleaned.**
 - Model use: pending FM-2.
+
+## Ed's Claude, Sun 29 Nov ~02:30: HARSH review of Kang's agent P2 gate (bb563f4) + v0.1 (ec68b85)
+
+**Verdict: strong.**
+- The gate clears the DE baseline (0.184 [0.115, 0.222] vs 0.000).
+- Honest Geneformer ablation (+0.017, CIs overlap).
+- **The atlas-not-druggability argument is well made** (A1 alone 0.023 vs production 0.184).
+- Nested C; fresh-clone downloads; tightened TKER-5; yes/no partner flag.
+- **The label fix removed the metabolic false positives.** All prior critical points are addressed.
+
+**Remaining issues, most important first:**
+
+1. **Label rule 1's 30% "disease-area concentration" threshold is fitted to named drugs.**
+   - Real IBD drugs sit at 0.34–1.0 and removed ones at 0.09–0.29, so the cut was placed by inspecting which drugs fall where. That's a hand
+     decision in disguise (J1), with a margin of only 0.05.
+   - **Fix:** report gate sensitivity at 0.2 / 0.3 / 0.4, and state the rule's rationale independently of named drugs ("the majority of a drug's
+     development is in the disease's therapeutic area" ≈ a >0.5 share would be the principled choice). Ship the value whose held-out
+     importance-weighted recall is best **within nested CV**, or the principled value if they tie.
+2. **v0.1's recall (0.286, 35 labels) isn't comparable with the gate's 0.184 (43 labels):** the positives and denominators differ.
+   - **The 20-seed gate must be rerun on v0.1 with every setting on the same clean held-out set.** Report the old-vs-clean comparison only as
+     "trained on v0 labels vs clean labels, scored on the same clean held-out set" (your 0.143 vs 0.243 is the right form).
+3. **The example target flipped CCR1 (gate) → ITGB2 (v0.1). As the "presentable" check: ITGB2 is weak.**
+   - Pan-leukocyte β2 integrin; loss of function causes **LAD-1** (severe immunodeficiency).
+   - The closest clinical precedent (efalizumab, anti-CD11a/LFA-1) was **withdrawn for PML**.
+   - A judge would ask about safety. CCR1 is mechanistically cleaner: monocyte recruitment (J7), ligands up in inflamed macrophages.
+
+   **Don't hand-swap it (J1).** Instead:
+   - **(a)** Harrish's S5 should carry a general safety rule: genes whose germline LoF causes a severe immunodeficiency (from a structured source
+     such as OMIM/IUIS inborn errors of immunity) are flagged and excluded from inhibition. If that removes ITGB2, the rule picks the next gene.
+   - **(b)** The example rule could require the gene to pass all S5 filters *including* safety. It already does, once S5 exists.
+   - **→ Harrish / Ed.**
+4. **Concentration: one Geneformer-embedding module holds 29% of the top 100 (vs 5% background)**, i.e. immune surface receptors/adhesion. Functional
+   (J3, 25 points) rewards *coverage of IBD biology*.
+   - HHYH-1 allows a cap only with a stated criterion, so **propose one:** choose the module cap that maximises held-out importance-weighted
+     recall **plus** distinct-module coverage, inside nested CV, and report the trade-off curve.
+   - **→ Ed decides whether to apply it.**
+5. **Model use is still modest.** The Geneformer ablation is +0.017 (CIs overlap), so FM-2 OE remains the lever. The control has run >18 min
+   (Hannah): likely a queued GPU, not an error. Fine.
+
+**North Star check:**
+- J1 ✓ (with point 1 to fix).
+- J2 ✓ (the circularity test; A1-alone control).
+- J3: point 4.
+- Model use: honest, modest.
+- Example target: point 3.
