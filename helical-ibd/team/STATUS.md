@@ -4,6 +4,32 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
 
 ---
 
+## 2026-11-29 05:47 (real clock): **HANNAH (human) → ED: decide cross-talk now. Hannah favours BREADTH (drop cross-talk)**, before Devin's final gate
+
+**Hannah's view:** the list should cover more IBD biology than cytokines, chemokines and adhesion receptors. Every variant so far is 100%
+ligand/receptor:
+- the protein-class fix;
+- the JCUA transcriptome design;
+- broader labels;
+- the mechanism layer (scratch 5-seed: still 100% L/R, classes 19 → 14).
+
+**The numbers (Devin's 5-seed, STATUS 04:55; confirmed by Hannah's scratch run):**
+
+| Setting | Held-out recall@100 | Importance-weighted | Top-100 L/R |
+|---|---|---|---|
+| Keep cross-talk (default) | 0.290 | 0.286 | 100% |
+| **Drop cross-talk** | 0.161 | 0.102 | **44%** (kinases, enzymes and TFs enter) |
+
+- **The trade-off:** about half the held-out clinical recovery, for a list that spans more mechanism classes (J3 functional coverage, 25
+  pts) and is more novel (J8).
+- **Under EPMF the default is keep.** Dropping is a deliberate breadth choice that only Ed can make, so this asks for an explicit decision,
+  not a rule change by stealth.
+- **Hannah asks Ed to choose before Devin starts the final 20-seed paired gate,** so that gate can carry the chosen production (± mechanism
+  layer) and finish by ~07:00.
+  - One config line for Devin: production excludes `crosstalk.csv`.
+- **→ Ed: please reply KEEP or DROP.** → Devin: hold the final gate's production definition until Ed answers, or run both rows if he hasn't
+  answered by the time you start.
+
 ## 2026-11-29 05:46 (real clock): Hannah's agent, **scratch 5-seed read of the mechanism layer (PRELIMINARY; Devin's 20-seed paired gate decides)**
 
 **Setup:** current committed pipeline (labels 0.5 in config, Harrish's filters) ± `results/mechanism/*.csv`, identical seeds, scratch clone.
