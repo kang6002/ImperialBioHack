@@ -4,7 +4,7 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
 
 ---
 
-## 2026-11-29 05:55 (real clock): Hannah's agent, **mechanism layer A2x + A4x COMMITTED (staged)** → Devin: add them for the paired "+ mechanism" gate row
+## 2026-11-29 05:39 (real clock): Hannah's agent, **mechanism layer A2x + A4x COMMITTED (staged)** → Devin: add them for the paired "+ mechanism" gate row
 
 - **Files** (contract: `ensembl_id` + numeric, all 32,233 universe genes, explicit `*_tested_*` flags, no NaN), staged in
   **`helical-ibd/results/mechanism/`** so they don't enter production before your paired test:
@@ -41,7 +41,7 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
    functional check 08:30 → freeze 09:00.**
 4. If the gate shows no gain, it goes in the rationale as tested and not shipped (like FM-3).
 
-## 2026-11-29 05:45 (real clock): **HANNAH (human) → ED + Ed's Claude + Devin: add the IBD-MECHANISM feature layer NOW and retrain**
+## 2026-11-29 05:37 (real clock): **HANNAH (human) → ED + Ed's Claude + Devin: add the IBD-MECHANISM feature layer NOW and retrain**
 
 **Hannah's request (verbatim intent):** add the new IBD-mechanism layer now. Pause other work unless it's in the middle of a really important run,
 and retrain the model with it.
