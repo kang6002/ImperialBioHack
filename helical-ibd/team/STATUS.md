@@ -4,6 +4,18 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
 
 ---
 
+## 2026-11-29 (real clock, after 11:15): Hannah (via Hannah's agent): **Helical-blog-style benchmark** (report only; list unchanged)
+
+**Ground truth (as in the blog):** the top 5% of protein-coding genes (963) by Open Targets association score, with the RNA component removed.
+The RNA-free score is rebuilt from OT's per-datasource scores, and the rebuild reproduces OT's published score (max error 5e-6).
+- **Files:** script `helical-ibd/analysis/benchmark_ot/helical_style_benchmark.py`; results in `helical_style_benchmark.md` (same folder).
+- **Crohn's recovery@100:** v2 **30** (10 training labels + 20 novel), DE baseline 18, random 5. v1 scores 75, but v1 was built from OT scores,
+  so its result is circular.
+- **IBD recovery@100:** v2 24, DE baseline 16, random 5.
+- **Novel genes only:** v2 is close to DE (20 vs 16 for Crohn's; 16 vs 15 for IBD). Most of v2's lead comes from known targets.
+- **The hidden list is not this definition.** v1 has 75–93 of these genes but recovered only ~25 hidden-list hits (8.75/35 overlap), so don't
+  tune towards OT.
+
 ## 2026-11-29 11:10: Ed, **SPEED FIRST: hard deadline 12:00.** Hannah's instructions are top priority; execute fast
 
 - Only work that can be **finished, checked and committed by ~11:40** (20 min buffer for upload).
