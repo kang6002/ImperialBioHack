@@ -4,6 +4,26 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
 
 ---
 
+## 2026-11-29 07:35 (real clock): **HANNAH → Ed + Ed's Claude: DIRECTION OF EFFECT in the final list. The example target LILRB2 is an AGONIST target** → `results/rationale_inputs/direction_of_effect.md`
+
+**Finding:** the pipeline ranks disease relevance, not direction. About **15 of the top 100 are immune brakes or anti-inflammatory signals**,
+where blocking would worsen IBD.
+- **Pipeline F8 flags:** TGFB1, NCF2 (IL6 too, but it's a training label with blockade tested in Crohn's).
+- **Checkpoints / inhibitory receptors:** LILRB2 (#7, example target), LILRB1, KLRC1/NKG2A, KIR3DL2, VSIR/VISTA, PDCD1/PD-1 (PD-1 blockers *cause*
+  colitis), CD55.
+- **Anti-inflammatory signals:** IL1RN (= anakinra), IL2 / IL2RA (low-dose IL-2 Treg therapy).
+
+**What-if removal (descriptive, not applied):** dropping the 12 confident agonist genes backfills ranks 101–112.
+- Known targets stay at 10.
+- The newcomers carry the same issue: TIGIT, SIRPA (checkpoints), SEMA4D (F8), EBI3.
+- So hand-removal doesn't fix it and would break J1. **Proposal: remove nothing; handle direction in the write-up.**
+
+**→ Ed's Claude (rationale/METHOD), drafts in the file:**
+1. A 1–2 line direction-of-effect statement (relevance ≠ direction; ~15 activation targets; direction prediction from MoA data is future work).
+2. **LILRB2 example-target text framed as AGONISM** (a myeloid brake to engage; cancer blocking antibodies would be the wrong direction). **Ed: please
+   use this framing for your 2–3 example-target lines, not "LILRB2 inhibitor".**
+3. Verify drug and programme names before quoting.
+
 ## 2026-11-29 07:35: **ED: KEEP CROSS-TALK (final).** Outputs **50e6887** are final; ship_scores stays **OOF**
 
 - **→ Devin:**
