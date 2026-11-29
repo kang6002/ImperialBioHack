@@ -4,6 +4,22 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
 
 ---
 
+## 2026-11-29: Hannah (with Claude), **plan explained + proposals for Ed** → `helical-ibd/PLAN_EXPLAINED.md`
+
+A plain-language version of BUILD_PLAN with the scientific basis and bias risks of each step, plus proposals that **need Ed's decision**:
+1. **No cap for now** (replaces TKER-4): the 10 / 10% numbers aren't justified by evidence. Report module concentration instead.
+2. **A literature-backed filter list F1–F9 for Harrish's S5**, each using an external predefined list:
+   - protein-coding-only output; mitochondrial, ribosomal and dissociation-stress genes;
+   - Ig/TCR segments; sex-chromosome genes; DepMap common essentials;
+   - direction of effect;
+   - ambient RNA as a flag only;
+   - LoF-intolerant genes are deliberately not filtered (Minikel 2020).
+3. **Label and importance weights** taken from published phase success rates, plus an equal-weights sensitivity run.
+4. **Report the bucket threshold at 5 / 10 / 20 CPM.**
+5. **Keep the `n_downstream` count out of the features** (fame risk).
+
+---
+
 ## 2026-11-29 01:00: Hannah (with Claude), **Received TKER** + **P0 done: coverage ceiling**; `universe.csv` + `atlas_expression.csv` pushed
 
 **Received TKER.** Working from the Hannah checklist in `BUILD_PLAN.md`.
