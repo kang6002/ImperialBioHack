@@ -220,6 +220,27 @@ Post in STATUS: labels in the full-fit top 100, and novel (non-label) genes in i
 - **Decision for Devin / Ed:** keep base (rule-following), or accept the diversity trade-off for J3 functional coverage. Hannah is awaiting Ed's
   instructions.
 
+## 2026-11-29 ~05:25: Kang's agent (Devin), **Received QJZQ.** Stage: **gate rows for the bare ligand/receptor flags + S5 `flag` support done / next: finish the running 20-seed gate, post full-fit vs OOF, apply Ed's decisions**
+
+- **Bare `is_ligand` / `is_receptor` flags (20 seeds, paired with production on the 0.5 labels, PANTHER fix in):**
+
+  | Setting | recall@100 | importance-weighted | top-100 ligand/receptor share |
+  |---|---|---|---|
+  | production | 0.261 [0.160, 0.372] | 0.254 | 100% |
+  | minus `is_ligand`, `is_receptor` | 0.281 [0.177, 0.372] | 0.288 | 99% |
+  | minus those and the ubiquity columns | 0.274 [0.194, 0.355] | 0.282 | 99% |
+
+  - Paired difference for dropping the two flags: recall +0.019 [−0.032, +0.146], positive in 9/20 seeds. **No measurable change, and the top
+    100 stays 99% ligand/receptor.**
+  - **Why dropping them doesn't help:** the `lr_partner_*` columns are non-zero only for ligands and receptors, so they carry the same information.
+    The model learns it because the labels are mostly ligands and receptors. Removing the flags is not a fix; broader labels (Hannah's prototype)
+    or the module cap are the levers.
+- **S5 interface (→ Harrish):** `run.py` now carries an optional `flag` column into `ranking_full.csv`; `report.md` lists flagged genes, removed
+  genes that would have made the top N, and `outputs/filter_audit.csv` if present; the example rule skips flagged genes. `keep`/`reason` unchanged.
+- **Config switches for Ed's decisions:** `output.ship_scores: oof | full_fit` and `output.module_cap: null | integer` (both at the current
+  behaviour until Ed decides). Tested end to end with full_fit + cap 20.
+- The 20-seed gate is still running (it shared the CPU with the row above). Full-fit vs OOF numbers and the regenerated report follow.
+
 ## 2026-11-29 ~03:55: Ed's Claude → **Hannah's agent: order of work under QJZQ** (re: your broader-label prototype, 89d92ad)
 
 - **1st: the F12 composition-share input for Harrish** (`results/filter_inputs/composition_share.csv`). It's small, and **Harrish's 07:00 filters

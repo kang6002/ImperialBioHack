@@ -235,6 +235,8 @@ def main():
     add("PRODUCTION minus ALL Geneformer (axis, A2), nested C", X[[c for c in prod if not is_gf(src[c])]])
     ubiq = [c for c in prod if c in ("specificity_tau", "nonfocus_logcpm") or c.startswith("ubiq_")]
     add(f"PRODUCTION minus specificity/ubiquity columns ({', '.join(ubiq)}), nested C", X[[c for c in prod if c not in ubiq]], emb16)
+    lrflag = [c for c in prod if c in ("is_ligand", "is_receptor")]
+    add(f"PRODUCTION minus bare ligand/receptor flags ({', '.join(lrflag)}; lr_partner_* kept), nested C", X[[c for c in prod if c not in lrflag]], emb16)
     for C in (0.01, 0.003):
         add(f"PRODUCTION, fixed C={C} (instead of nested)", X[prod], emb16, C=C)
     add("PRODUCTION, equal label weights", X[prod], emb16, weighting="equal")

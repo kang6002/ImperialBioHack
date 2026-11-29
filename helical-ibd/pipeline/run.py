@@ -96,7 +96,7 @@ def apply_filters(df: pd.DataFrame) -> pd.DataFrame:
         from filters import apply_filters as f  # pipeline/filters.py (owner Harrish)
         return validate_filters(f(df.copy()), pd.Index(df.ensembl_id))
     except ImportError:
-        return pd.DataFrame({"ensembl_id": df.ensembl_id, "keep": True, "reason": "filters.py not yet provided"})
+        return pd.DataFrame({"ensembl_id": df.ensembl_id, "keep": True, "reason": "filters.py not yet provided", "flag": ""})
 
 
 def main():
@@ -132,6 +132,8 @@ def main():
     # S5 filters
     F = apply_filters(R.reset_index()[["ensembl_id", "symbol", "score", "bucket"]]).set_index("ensembl_id")
     R["keep"] = F.keep.reindex(R.index).fillna(True); R["filter_reason"] = F.reason.reindex(R.index)
+    # optional `flag` column (S5 plan): a flagged gene keeps its rank, is listed in the report and cannot be the example target
+    R["flag"] = (F["flag"].reindex(R.index) if "flag" in F else pd.Series("", index=R.index)).fillna("").astype(str)
     # TKER-5 (tightened): bucket 2 only via a bucket-1 ligand/receptor partner that is UP in inflamed focus cells
     if {"lr_has_focus_partner", "lr_partner_up_ivh"} <= set(X.columns):
         partner = ((X.lr_has_focus_partner > 0) &

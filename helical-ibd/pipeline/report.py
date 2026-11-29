@@ -1,7 +1,7 @@
 """S7 outputs (owner: Kang): outputs/report.md + outputs/example_target.md, generated from the run, never hand-written.
 
 Example-target rule (BUILD_PLAN S7, written before looking at the list): the highest-ranked gene that
-  (a) is NOT a training positive, (b) passes all filters and is eligible, and
+  (a) is NOT a training positive, (b) passes all filters, is eligible and carries no filter flag, and
   (c) has above-median (over the top N) contribution from BOTH atlas-derived features (atlas_*, crosstalk) AND Geneformer features.
 Fallback (TKER-6): if none qualifies, the highest-ranked non-training eligible gene, and the report says which evidence it rests on.
 Contribution of a feature block for a gene = sum over its columns of (standardised coefficient x standardised value), from the
@@ -39,10 +39,11 @@ def pick_example(R: pd.DataFrame, blocks: pd.DataFrame, N: int) -> tuple[str, st
     top = R[R.in_top] if "in_top" in R else R[R.eligible].head(N)
     b = blocks.reindex(top.index)
     med = b.median()
-    cand = top[(top.known_target == 0) & (b["atlas"] > med["atlas"]) & (b["geneformer"] > med["geneformer"])]
+    unflagged = (top.flag.fillna("") == "") if "flag" in top else pd.Series(True, index=top.index)
+    cand = top[(top.known_target == 0) & unflagged & (b["atlas"] > med["atlas"]) & (b["geneformer"] > med["geneformer"])]
     if len(cand):
         return cand.index[0], "rule (non-training, eligible, above-median atlas AND Geneformer contribution)"
-    nt = top[top.known_target == 0]
+    nt = top[(top.known_target == 0) & unflagged]
     return nt.index[0], "fallback TKER-6 (no gene met both above-median conditions; highest-ranked non-training gene)"
 
 
@@ -85,9 +86,20 @@ def write(cfg, od, R, X, src, coef, emb_sim, gate_md, N, labels_detail):
          "| block | Σ|coef| |", "|---|---|"]
     bw = coef.abs().groupby(pd.Series({c: block_of(src.get(c, 'geneformer_gene_embedding')) for c in coef.index})).sum()
     L += [f"| {k} | {v:.2f} |" for k, v in bw.sort_values(ascending=False).items()]
-    L += [f"\n## Top {N}\n", "| rank | gene | score | known target (tier) | bucket |", "|---|---|---|---|---|"]
+    flag = top.flag.fillna("") if "flag" in top else pd.Series("", index=top.index)
+    L += [f"\n## Top {N}\n", "| rank | gene | score | known target (tier) | bucket | flag |", "|---|---|---|---|---|---|"]
     for i, (e, r) in enumerate(top.iterrows(), 1):
-        L.append(f"| {i} | {r.symbol} | {r.score:.3f} | {'tier ' + str(int(r.tier)) if r.known_target else ''} | {int(r.bucket)} |")
+        L.append(f"| {i} | {r.symbol} | {r.score:.3f} | {'tier ' + str(int(r.tier)) if r.known_target else ''} | {int(r.bucket)} | {flag[e]} |")
+    L += [f"\n## Filter flags in the top {N} (kept at their rank; never the example target)\n"]
+    L += [f"- {k}: {', '.join(v)}" for k, v in top.symbol[flag != ""].groupby(flag[flag != ""]).apply(list).items()] or ["- none"]
+    rem = R[~R.keep & (R.score >= top.score.min())]
+    L += [f"\n## Genes removed by a filter that would otherwise be in the top {N}\n"]
+    L += [f"- {k}: {', '.join(v)}" for k, v in rem.symbol.groupby(rem.filter_reason).apply(list).items()] or ["- none"]
+    audit = od / "filter_audit.csv"
+    if audit.exists():
+        A = pd.read_csv(audit).fillna("")
+        L += ["\n## Filter audit (`filter_audit.csv`): known targets hit by each rule\n", "| " + " | ".join(A.columns) + " |", "|" + "---|" * A.shape[1]]
+        L += ["| " + " | ".join(str(v) for v in row) + " |" for row in A.values]
     if gate_md.exists():
         L += ["\n---\n", gate_md.read_text()]
     (od / "report.md").write_text("\n".join(L) + "\n")
