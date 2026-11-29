@@ -26,6 +26,86 @@ from run import load_inputs, score  # noqa: E402
 GF_FILES = ("geneformer_axis", "geneformer_gene_embedding", "geneformer_oe", "geneformer_context_shift")
 
 
+PER_SEED: dict = {}          # setting name -> per-seed out-of-fold scores (used by the module-cap curve)
+AREA_GRID = (0.2, 0.3, 0.4, 0.5)   # label rule 1 candidates; 0.5 = "the majority of the drug's development is in the disease area"
+AREA_PRINCIPLED = 0.5
+
+
+def nested_area_share(cfg, X, emb, bucket, labs: dict, groups, seeds, n_bags, C=0.01, n_inner=3, inner_bags=10):
+    """Choose label rule 1's disease-area-share threshold INSIDE nested CV (Ed's Claude review, point 1).
+
+    Outer: family-grouped 5-fold over bucket 1. Within each outer TRAINING split, each candidate threshold's label set is scored
+    by inner family-grouped CV; the criterion is importance-weighted recall@k of the inner-held-out CONSENSUS positives (genes
+    that are labels under every candidate threshold, so the reference set does not depend on the threshold being judged).
+    Ties go to AREA_PRINCIPLED, then to the stricter rule. The outer held-out fold is then scored by a model trained with the
+    chosen threshold, giving an unbiased estimate for 'threshold chosen by this procedure'. Returns (per-seed scores, choices)."""
+    from sklearn.model_selection import StratifiedGroupKFold
+    ln = cfg["learner"]; k = cfg["features"]["embedding_similarity_k"]; ratio = ln["unlabelled_per_positive"]
+    pool = bucket.index[bucket == 1]
+    Xp = X.loc[pool]; Ep = None if emb is None else emb.loc[pool]
+    g = groups.reindex(pool)
+    strict = labs[max(labs)]
+    y_ref = pd.Series(1, index=strict.ensembl_id).reindex(pool).fillna(0).astype(int)
+    tier_ref = strict.set_index("ensembl_id").tier
+    Xv = Xp.fillna(0).values.astype(float)
+    if Ep is not None:
+        E = Ep.fillna(0).values.astype(float); has = np.linalg.norm(E, axis=1) > 0
+        E[has] /= np.linalg.norm(E[has], axis=1, keepdims=True)
+    S, choices = [], []
+    for sd in seeds:
+        rng = np.random.default_rng(sd)
+        sc = np.zeros(len(pool))
+        skf = StratifiedGroupKFold(n_splits=ln["n_folds"], shuffle=True, random_state=sd)
+        for tr, te in skf.split(Xv, y_ref.values, g.values):
+            ids_tr = pool[tr]; crit = {}
+            for t, L_ in labs.items():
+                y = pd.Series(1, index=L_.ensembl_id); w = L_.set_index("ensembl_id").weight
+                s_in, _ = learner.oof_scores(Xp.loc[ids_tr], y, w, pd.Series(True, index=ids_tr), g, emb=None if Ep is None else Ep.loc[ids_tr],
+                                             n_folds=n_inner, n_bags=inner_bags, ratio=ratio, C=C, k=k, seed=sd + 1000)
+                k_in = max(1, int(round(cfg["gate"].get("top_k", 100) * len(ids_tr) / len(pool))))
+                crit[t] = learner.metrics(s_in, y_ref, tier_ref, ids_tr, top_k=k_in)["imp_recall_at_k"]
+            best = max(crit.values())
+            tied = [t for t in crit if np.isclose(crit[t], best)]
+            t_star = AREA_PRINCIPLED if AREA_PRINCIPLED in tied else max(tied)
+            choices.append(t_star)
+            L_ = labs[t_star]
+            yv = pd.Series(1, index=L_.ensembl_id).reindex(pool).fillna(0).astype(int).values
+            wv = L_.set_index("ensembl_id").weight.reindex(pool).fillna(1.0).values.astype(float)
+            Xf = Xv
+            if Ep is not None:
+                Xf = np.hstack([Xv, learner.embedding_similarity(E, has, tr[yv[tr] == 1], k)])
+            mu, sdv, models, _ = learner._fit_bags(Xf[tr], yv[tr], wv[tr], n_bags, ratio, C, rng)
+            sc[te] = np.mean([m.predict_proba((Xf[te] - mu) / sdv)[:, 1] for m in models], 0)
+        S.append(pd.Series(sc, index=pool))
+    return pd.concat(S, axis=1), choices
+
+
+def seed_row(name, S, lab_eval, pool, n_features):
+    y = pd.Series(1, index=lab_eval.ensembl_id); tier = lab_eval.set_index("ensembl_id").tier
+    per = [learner.metrics(S.iloc[:, i], y, tier, pool) for i in range(S.shape[1])]
+    row = {"setting": name, "n_features": n_features}
+    for k in ("recall_at_k", "imp_recall_at_k", "auprc", "hits_at_k"):
+        v = np.array([m[k] for m in per])
+        row[k] = v.mean(); row[k + "_lo"] = np.percentile(v, 2.5); row[k + "_hi"] = np.percentile(v, 97.5)
+    row["n_pos"] = per[0]["n_pos"]
+    return row
+
+
+def capped_top(s: pd.Series, mod: pd.Series, cap, k=100) -> list:
+    """Top k by score with at most `cap` genes per module (general rule; module -1 = no embedding is never capped)."""
+    if cap is None:
+        return list(s.sort_values(ascending=False).index[:k])
+    out, n = [], {}
+    for e in s.sort_values(ascending=False).index:
+        m = mod.get(e, -1)
+        if m != -1 and n.get(m, 0) >= cap:
+            continue
+        out.append(e); n[m] = n.get(m, 0) + 1
+        if len(out) == k:
+            break
+    return out
+
+
 def is_gf(stem: str) -> bool:
     return stem.startswith(GF_FILES)
 
@@ -50,6 +130,7 @@ def run_setting(cfg, name, X, emb, bucket, lab_train, lab_eval, seeds, n_bags, C
         v = np.array([m[k] for m in per])
         row[k] = v.mean(); row[k + "_lo"] = np.percentile(v, 2.5); row[k + "_hi"] = np.percentile(v, 97.5)
     row["n_pos"] = per[0]["n_pos"]
+    PER_SEED[name] = S
     return row, S.mean(axis=1)
 
 
@@ -125,8 +206,8 @@ def main():
     lab_uc = alt(disease_ids=cfg["disease"]["label_disease_ids"] + ["MONDO_0005101"])
     alt_labels = {"labels v0 (no intent/essential rules)": alt(min_disease_area_share=0.0, exclude_common_essential=False),
                   "labels: keep common-essential targets": alt(exclude_common_essential=False),
-                  "labels: disease-area share >= 0.2": alt(min_disease_area_share=0.2),
-                  "labels: disease-area share >= 0.4": alt(min_disease_area_share=0.4),
+                  **{f"labels: disease-area share >= {t}": alt(min_disease_area_share=t) for t in AREA_GRID
+                     if t != lc.get("min_disease_area_share", 0.3)},
                   "labels: >= 2 phase-2 trials (or approved)": alt(min_trials=2),
                   "labels: <= 4 targets per drug": alt(max_targets_per_drug=4)}
     files = sorted(set(src[c] for c in X.columns))
@@ -171,7 +252,7 @@ def main():
     add("PRODUCTION, equal label weights", X[prod], emb16, weighting="equal")
     add("PRODUCTION, labels + UC (eval on CD+IBD only)", X[prod], emb16, lab_train=lab_uc)
     for nm, L_ in alt_labels.items():
-        add(f"PRODUCTION, train on {nm} (eval on production labels)", X[prod], emb16, lab_train=L_)
+        add(f"PRODUCTION, trained on {nm}, scored on the same clean held-out set", X[prod], emb16, lab_train=L_)
     cfg["learner"]["C"] = 0.01   # exploratory/ablation settings below use a fixed C (speed); production uses nested C
     full = list(X.columns)
     add("FULL: + axis + A2 pca16 (in-fold similarity)", X[full], emb16)
@@ -188,25 +269,41 @@ def main():
         for C in (0.3, 0.05):
             add(f"FULL, C={C}", X[full], emb16, C=C)
 
-    R = pd.DataFrame(rows)
-    R.to_csv(od / "gate_results.csv", index=False)
     from common import hgnc_table as _h, panther_table as _p
     groups = learner.family_groups(bucket.index, _p(cfg), _h(cfg))
+    # --- label rule 1 (disease-area share): threshold chosen inside nested CV, all rows scored on the consensus held-out set
+    labs_t = {t: alt(min_disease_area_share=t) for t in AREA_GRID}
+    strict = labs_t[max(labs_t)]
+    area = []
+    for t, L_ in labs_t.items():
+        S_t, _, _, _ = score(cfg, X[prod], emb16, bucket, L_, seeds, n_bags=nb)
+        r = seed_row(f"area share >= {t} (fixed)", S_t, strict, pool, len(prod) + 2)
+        r.update(n_labels=len(L_), n_trainable=int(L_.ensembl_id.isin(pool).sum())); area.append(r)
+        print(f"{r['setting']:55s} imp {r['imp_recall_at_k']:.3f}  ({time.time() - t0:.0f}s)", flush=True)
+    S_n, choices = nested_area_share(cfg, X[prod], emb16, bucket, labs_t, groups, seeds, nb)
+    r = seed_row("area share chosen inside nested CV", S_n, strict, pool, len(prod) + 2)
+    r.update(n_labels=np.nan, n_trainable=np.nan); area.append(r)
+    area = pd.DataFrame(area); area.attrs["choices"] = pd.Series(choices).value_counts().sort_index().to_dict()
+    print("nested area-share choices:", area.attrs["choices"], flush=True)
+    area.to_csv(od / "gate_area_share.csv", index=False)
+    R = pd.DataFrame(rows)
+    R.to_csv(od / "gate_results.csv", index=False)
     oe_lines = oe_reranker(cfg, scores["PRODUCTION (config): DE summaries + A1 + A5 + axis + A2 pca16 sim, nested C"], lab, groups, seeds)
-    write_report(cfg, R, scores, bucket, lab, X, src, emb16, seeds, nb, t0, oe_lines)
+    write_report(cfg, R, scores, bucket, lab, X, src, emb16, seeds, nb, t0, oe_lines, area)
 
 
-def write_report(cfg, R, scores, bucket, lab, X, src, emb16, seeds, nb, t0, oe_lines=()):
+def write_report(cfg, R, scores, bucket, lab, X, src, emb16, seeds, nb, t0, oe_lines=(), area=None):
     od = p(cfg, "outputs_dir")
     e2s = ensembl_to_symbol(cfg)
     pool = bucket.index[bucket == 1]
     n_lab = len(lab); n_tr = int(lab.ensembl_id.isin(pool).sum())
     L = [f"# Gate report (S6): what ships is decided here\n",
-         f"*Generated by `pipeline/gate.py` ({time.strftime('%Y-%m-%d %H:%M')}, {time.time() - t0:.0f}s). All numbers out of fold, "
+         f"*Generated by `pipeline/gate.py` ({time.time() - t0:.0f}s). All numbers out of fold, "
          f"PANTHER-family-grouped {cfg['learner']['n_folds']}-fold CV, PU-bagged L2 logistic regression ({nb} bags), "
          f"{len(seeds)} seeds; [2.5%, 97.5%] over seeds. Pool = {len(pool):,} bucket-1 genes.*\n",
-         f"**Labels:** {n_lab} programmatic known targets (OT `drugAndClinicalCandidates`, CD + IBD; phase ≥2, ≤3 targets per drug, "
-         f"non-agonist); **{n_tr} trainable (bucket 1) → coverage ceiling {n_tr / n_lab:.2f}.** Random recall@100 = {100 / len(pool):.4f}.\n",
+         f"**Labels (the same clean held-out set scores every row):** {n_lab} programmatic known targets (OT `drugAndClinicalCandidates`, "
+         f"CD + IBD; phase ≥2, ≤3 targets per drug, non-agonist, disease-area share ≥ {cfg['labels'].get('min_disease_area_share')}, "
+         f"not common-essential); **{n_tr} trainable (bucket 1) → coverage ceiling {n_tr / n_lab:.2f}.** Random recall@100 = {100 / len(pool):.4f}.\n",
          "| Setting | # features | recall@100 [95%] | importance-weighted recall@100 | AUPRC | hits/positives |",
          "|---|---|---|---|---|---|"]
     for _, r in R.iterrows():
@@ -225,8 +322,22 @@ def write_report(cfg, R, scores, bucket, lab, X, src, emb16, seeds, nb, t0, oe_l
                  f"importance-weighted {full.imp_recall_at_k:.3f}, AUPRC {full.auprc:.3f}.")
         L.append(f"- Without: recall@100 {nogf.recall_at_k:.3f} [{nogf.recall_at_k_lo:.3f}, {nogf.recall_at_k_hi:.3f}], "
                  f"importance-weighted {nogf.imp_recall_at_k:.3f}, AUPRC {nogf.auprc:.3f}.")
-        L.append(f"- Δ recall@100 = {full.recall_at_k - nogf.recall_at_k:+.3f}; Δ AUPRC = {full.auprc - nogf.auprc:+.3f}. "
-                 "FM-2 (overexpression) is not yet in `features/`; this ablation is rerun when `geneformer_oe.csv` lands.")
+        NOGF = "PRODUCTION minus ALL Geneformer (axis, A2), nested C"
+        yy_ = pd.Series(1, index=lab.ensembl_id); tt_ = lab.set_index("ensembl_id").tier
+        A, B = PER_SEED.get(PROD_NAME), PER_SEED.get(NOGF)
+        zero_in = {}
+        if A is not None and B is not None:
+            L.append("- Paired difference per seed (same folds; with minus without), mean [2.5%, 97.5%]:")
+            for k, nm in (("recall_at_k", "recall@100"), ("imp_recall_at_k", "importance-weighted recall@100"), ("auprc", "AUPRC")):
+                d = np.array([learner.metrics(A.iloc[:, i], yy_, tt_, pool)[k] - learner.metrics(B.iloc[:, i], yy_, tt_, pool)[k]
+                              for i in range(A.shape[1])])
+                lo, hi = np.percentile(d, 2.5), np.percentile(d, 97.5); zero_in[nm] = lo <= 0 <= hi
+                L.append(f"  - Δ {nm} = {d.mean():+.3f} [{lo:+.3f}, {hi:+.3f}]; positive in {int((d > 0).sum())}/{len(d)} seeds.")
+        gain = [k for k, z in zero_in.items() if not z]
+        L.append("- **Plain statement:** on these labels the Geneformer features (disease axis + static-embedding similarity) "
+                 + ("do not measurably change held-out recovery of known targets: every interval above includes zero."
+                    if not gain else "change only " + ", ".join(gain) + " beyond seed noise; the other intervals include zero.")
+                 + " They stay in the model as features; we do not claim more than this.")
     L += ["\n### FM-2 overexpression (Geneformer reads our cells): re-ranker test inside the screened set\n", *oe_lines]
     # controls
     hg = hgnc_table(cfg).set_index("ensembl_gene_id").gene_group.fillna("")
@@ -239,8 +350,10 @@ def write_report(cfg, R, scores, bucket, lab, X, src, emb16, seeds, nb, t0, oe_l
                  f"{pct.reindex(ribo).median():.2f} (1 = top); {int((s.reindex(pool).rank(ascending=False).reindex(ribo) <= 100).sum())} in the top 100.")
         L.append(f"- **Known targets' median percentile:** {pct.reindex(lab.ensembl_id).median():.2f} (out of fold).")
     if de is not None and full is not None:
+        de2 = g("DE baseline: pooled focus DESeq2 top 100 (leaderboard-style)")
+        de_best = max(de.recall_at_k, de2.recall_at_k if de2 is not None else 0.0)
         L.append(f"- **Ship-rule check vs DE baseline:** production model recall@100 lower 95% bound {full.recall_at_k_lo:.3f} "
-                 f"vs DE baseline {de.recall_at_k:.3f} → {'CLEARS' if full.recall_at_k_lo > de.recall_at_k else 'DOES NOT CLEAR'}.")
+                 f"vs the better of the DE baselines {de_best:.3f} → {'CLEARS' if full.recall_at_k_lo > de_best else 'DOES NOT CLEAR'}.")
     # module concentration (HHYH-1): k-means on Geneformer embeddings, data-derived modules
     if s is not None and emb16 is not None:
         from sklearn.cluster import KMeans
@@ -253,6 +366,46 @@ def write_report(cfg, R, scores, bucket, lab, X, src, emb16, seeds, nb, t0, oe_l
         L += ["\n## Module concentration of the top 100 (HHYH-1; k-means k=20 on Geneformer pca16 embeddings, −1 = no embedding)\n",
               "| module | share of top 100 | share of bucket 1 |", "|---|---|---|"]
         L += [f"| {i} | {r.top100:.2f} | {r.background:.2f} |" for i, r in conc.iterrows()]
+        # module-cap trade-off (report only; HHYH-1: no cap is applied unless Ed decides)
+        Sp = PER_SEED.get(PROD_NAME)
+        if Sp is not None:
+            yy = pd.Series(1, index=lab.ensembl_id); tr_ = lab.set_index("ensembl_id").tier
+            imp = tr_.reindex(pool).map({1: 3.0, 2: 2.0, 3: 1.0}).fillna(0.0)
+            L += ["\n## Module-cap trade-off (report only; no cap is applied, → Ed decides)\n",
+                  "Rule tested: walk down the out-of-fold ranking and skip a gene once its module already has `cap` genes in the list. "
+                  f"Mean over {Sp.shape[1]} seeds; same held-out labels as above.\n",
+                  "| cap per module | recall@100 | importance-weighted recall@100 | distinct modules in top 100 | largest module's share |",
+                  "|---|---|---|---|---|"]
+            curve = []
+            for cap in (None, 20, 15, 10, 5):
+                rc, ir, nm, mx = [], [], [], []
+                for i in range(Sp.shape[1]):
+                    t_ = capped_top(Sp.iloc[:, i].reindex(pool), mod, cap)
+                    rc.append(yy.reindex(t_).fillna(0).sum() / max(1, yy.reindex(pool).fillna(0).sum()))
+                    ir.append(imp.reindex(t_).sum() / imp.sum())
+                    vc = mod.reindex(t_).value_counts(); nm.append(vc.size); mx.append(vc.max() / len(t_))
+                curve.append((cap, np.mean(rc), np.mean(ir), np.mean(nm), np.mean(mx)))
+                L.append(f"| {'none' if cap is None else cap} | {np.mean(rc):.3f} | {np.mean(ir):.3f} | {np.mean(nm):.1f} | {np.mean(mx):.2f} |")
+            b = curve[0]; best = max(curve[1:], key=lambda c: c[3])
+            L.append(f"\nWithout a cap the top 100 covers {b[3]:.1f} of 21 modules at importance-weighted recall {b[2]:.3f}; the widest "
+                     f"coverage tested (cap {best[0]}) reaches {best[3]:.1f} modules at {best[2]:.3f}, so the cost of the cap in held-out "
+                     f"recovery is {best[2] - b[2]:+.3f}.")
+    if area is not None:
+        ch = area.attrs.get("choices", {})
+        L += ["\n## Label rule 1 (disease-area share): threshold chosen inside nested CV\n",
+              "Rule: a drug counts as developed for the disease only if at least this share of its phase ≥2 indications lies in the "
+              "disease's own therapeutic areas. Every row below is scored on the **consensus** held-out positives (labels under every "
+              "candidate threshold), so rows are comparable. The last row is the unbiased estimate: the threshold is picked on inner "
+              "folds of each outer training split (criterion: inner held-out importance-weighted recall; ties → "
+              f"{AREA_PRINCIPLED}, the majority rule), and the outer fold is scored by that model.\n",
+              "| Setting | labels (trainable) | recall@100 [95%] | importance-weighted recall@100 [95%] | AUPRC |", "|---|---|---|---|---|"]
+        for _, r in area.iterrows():
+            nl = f"{int(r.n_labels)} ({int(r.n_trainable)})" if pd.notna(r.n_labels) else "chosen per fold"
+            L.append(f"| {r.setting} | {nl} | {r.recall_at_k:.3f} [{r.recall_at_k_lo:.3f}, {r.recall_at_k_hi:.3f}] | "
+                     f"{r.imp_recall_at_k:.3f} [{r.imp_recall_at_k_lo:.3f}, {r.imp_recall_at_k_hi:.3f}] | {r.auprc:.3f} |")
+        n = sum(ch.values()) or 1
+        L.append("\nInner-CV choices over outer folds × seeds: " + ", ".join(f"{t}: {c} ({c / n:.0%})" for t, c in ch.items())
+                 + f". Value in `config.yaml`: {cfg['labels'].get('min_disease_area_share')}.")
     # bucket thresholds (HHYH-4): coverage at 5/10/20 CPM from atlas_expression (log10(CPM+1))
     if "focus_logcpm_all" in X.columns:
         cpm = np.maximum(10 ** X.focus_logcpm_all - 1, 10 ** X.get("focus_logcpm_inflamed", X.focus_logcpm_all) - 1)
@@ -269,6 +422,9 @@ def write_report(cfg, R, scores, bucket, lab, X, src, emb16, seeds, nb, t0, oe_l
               ", ".join(f"{e2s.get(e, e)}{'★' if e in set(lab.ensembl_id) else ''}" for e in top.index)]
     (od / "gate_report.md").write_text("\n".join(L) + "\n")
     print(f"wrote {od / 'gate_report.md'}")
+
+
+PROD_NAME = "PRODUCTION (config): DE summaries + A1 + A5 + axis + A2 pca16 sim, nested C"
 
 
 if __name__ == "__main__":

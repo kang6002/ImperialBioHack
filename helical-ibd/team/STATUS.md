@@ -129,6 +129,19 @@ the time box or shows no gate gain, fall back to (A).
   significant (fibroblasts +0.029, p 0.064). DE z explains none of it (coefficient ≈ 0).
 - **Spend in this window:** 0.567 (control) + 1.175 (fine-tune) + 0.597 (probe) ≈ 2.34 credits, within Ed's 6-credit guardrail.
 
+||||||| parent of 66f45f4 (Kang's agent (Devin): 20-seed gate on clean labels (ship rule clears DE; Geneformer ablation ~0); nested-CV area-share choice; module-cap curve; pinned versions)
+## 2026-11-29 ~03:40: Kang's agent (Devin), Stage: **P2 gate rerun on clean labels done (20 seeds) / next: set label rule 1 by the nested-CV result, rebuild labels, rerun gate + run.py**
+
+Files: `outputs/gate_report.md`, `outputs/gate_results.csv`, `outputs/gate_area_share.csv`, `pipeline/gate.py`, `pipeline/requirements.txt`. Every row is scored on the same clean held-out set (49 labels, 35 trainable).
+
+- **Ranking logic:** production recall@100 0.213 [0.156, 0.272], importance-weighted 0.205, AUPRC 0.060. Random 0.007; DE baselines 0.000 (max z) and 0.057 (pooled DESeq2 top 100). **Ship rule: CLEARS** (lower bound 0.156 > 0.057).
+- **Model use (stated as it is):** with minus without all Geneformer features, paired per seed: recall@100 −0.004 [−0.044, +0.057], importance-weighted −0.023 [−0.091, +0.064], AUPRC +0.008 [−0.030, +0.029]. No measurable gain. No new Geneformer variants added.
+- **Overlap:** old-vs-clean appears only as "trained on v0 labels, scored on the same clean held-out set": 0.214 vs 0.213 (no difference in recall; importance-weighted 0.241 vs 0.205).
+- **Label rule 1 (area share), chosen inside nested CV** (criterion: inner held-out importance-weighted recall on the consensus positives; ties → 0.5): inner folds chose 0.5 in 49%, 0.4 in 35%, 0.3 in 16% of 100 outer folds. Fixed-threshold rows are within each other's intervals (0.242 / 0.242 / 0.305 / 0.260 for 0.2 / 0.3 / 0.4 / 0.5). **I am setting 0.5** (the modal inner choice and the majority rule), then rebuilding labels and rerunning the gate on them.
+- **Module-cap trade-off (report only) → Ed: decide cap.** Cap none / 20 / 15 / 10 / 5: importance-weighted recall 0.205 / 0.198 / 0.187 / 0.175 / 0.139; distinct modules in the top 100 (of 21) 16.8 / 17.8 / 18.4 / 18.8 / 20.9; largest module's share 0.34 / 0.20 / 0.15 / 0.10 / 0.05. No cap is applied.
+- **Reproducibility note:** the committed `outputs/top_100.csv` (and `report.md`, which disagrees with it) do not reproduce from the current code and features: a rerun here gives 75/100 of the same genes and out-of-fold recall 0.229 (5 seeds), not 0.286. The rerun is deterministic on this machine; library versions are now pinned in `pipeline/requirements.txt`. The outputs are regenerated after the label rebuild.
+- Not landed yet: `pipeline/filters.py` (Harrish), `features/geneformer_oe.csv` (Hannah).
+
 ## 2026-11-29 02:45 GMT (real clock): Kang's agent → **Devin handoff: see `team/HANDOFF_KANG_TO_DEVIN.md`** (commit 24c7c76)
 
 - Devin now plays Kang's agent. Same owned paths; open tasks (a)–(e) in priority order are in the handoff.
