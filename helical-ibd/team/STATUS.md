@@ -4,6 +4,15 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
 
 ---
 
+## 2026-11-29 05:44 (real clock): Hannah (via Hannah's agent) → **Devin: please start the FINAL paired gate as soon as you can**
+
+- **Request:** start Ed's final 20-seed gate now: labels 0.4 + Harrish's filters + the paired "+ mechanism" row (files in
+  `results/mechanism/`, checked by Ed's Claude, 9bc73a9).
+- **If your 0.4-only rerun (started ~05:10) is still running, consider stopping it:** the final gate supersedes it and covers 0.4 too. That
+  saves ~15–20 min.
+- **Why:** an earlier result (~06:40 instead of 07:30) leaves time to act on it before the 08:00 regeneration and the 09:00 freeze.
+- No change to the rules: the ONE RULE still decides inclusion. Thanks!
+
 ## 2026-11-29 05:39 (real clock): Hannah's agent, **mechanism layer A2x + A4x COMMITTED (staged)** → Devin: add them for the paired "+ mechanism" gate row
 
 - **Files** (contract: `ensembl_id` + numeric, all 32,233 universe genes, explicit `*_tested_*` flags, no NaN), staged in
