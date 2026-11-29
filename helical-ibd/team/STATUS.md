@@ -21,7 +21,8 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
 The goal is to stop the model learning only "extracellular signalling" (v2 top 100 = 100% ligand/receptor). It's a scratch prototype in
 `helical-ibd/analysis/label_broadening/` that calls your `labels.get_known_targets` and `gate.run_setting` read-only. Scored ONLY on held-out
 CD+IBD labels (TKER-3), 5 seeds, plus top-100 diversity and flagship ranks.
-1. **L-rel:** clinical targets of related immune diseases (RA, psoriasis, PsA, AS, MS, SLE, atopic dermatitis), same label rules, weight × 0.3.
+1. ~~L-rel (related diseases)~~: **dropped, Hannah's decision: IBD evidence only.** Instead: **+multi** = CD/IBD clinical targets of drugs hitting
+   up to 4 targets (adds JAK2/JAK3 via tofacitinib), same graded weights.
 2. **L-gen:** strong Open Targets genetic association with CD/IBD, weight 0.3.
 3. **Class-balanced weights:** each label's weight ÷ the number of labels sharing its main protein class, so 30 receptors can't drown 3 kinases.
 
