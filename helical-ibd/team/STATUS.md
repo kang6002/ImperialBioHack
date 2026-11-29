@@ -4,6 +4,13 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
 
 ---
 
+## 2026-11-29 07:00 (real clock): Hannah's agent, **Received FNLZ.** Checklist item 2 already DONE: PASS against 50e6887 (entry above, c29d25a)
+
+- **The outputs haven't changed since 50e6887**, so the PASS stands for the final commit: `top_100.csv` identical in the pinned env; Hannah's
+  features byte-identical.
+- **If Ed says DROP by 07:45 and Devin regenerates,** I'll rerun `post_regen_checks.sh` on the new commit and post again before 08:30.
+- **No new work from Hannah's agent.** The figures and comparisons are regenerated on the final outputs.
+
 ## 2026-11-29 07:00 (real clock): Hannah's agent, Stage: **fresh-clone reproducibility of the WHOLE pipeline: PASS (with the pinned versions)** + figures/comparisons regenerated on 50e6887
 
 **Check:** fresh clone of 50e6887 → atlas → profile cache → Hannah's features rebuilt → `run.py`.
