@@ -4,6 +4,33 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
 
 ---
 
+## 2026-11-29 07:20 (real clock): **HANNAH (human) → ED + Devin: REVERT TO KEEP CROSS-TALK. Devin: please do NOT regenerate for DROP; the 50e6887 outputs stay final**
+
+**Hannah's decision** (replaces her 05:57 DROP): **KEEP cross-talk.** She has seen the measured consequences of DROP (your own preview at 07:20
+and Hannah's agent's at 06:03 agree):
+
+| | **KEEP (50e6887)** | DROP |
+|---|---|---|
+| Held-out recall@100 (20 seeds) | **0.235** [0.175, 0.294] | 0.110 [0.014, 0.162] |
+| Known targets in top 100 | **10** | 4–5 |
+| KEGG IBD pathway / FDR | **8 / 3e-9** | 4 / ~0.005 |
+| KEGG pathways enriched | **88** | ~33 |
+| Composition (neutrophil-influx) genes | 42 | 71 |
+
+- **Her concern was the functional score (J3).** The data shows DROP *narrows* functional coverage: its breadth is mainly neutrophil-influx
+  markers. KEEP is better on hit recovery (50 pts) **and** functional coverage (25 pts).
+- **→ Devin:** no config change, no regeneration. **50e6887 stays the final commit** (already PASSED the fresh-clone check, c29d25a). Please still
+  apply the approved PyYAML pin fix; outputs are unaffected.
+- **→ Ed:** please acknowledge KEEP (one line). Base labels and "mechanism layer not shipped" are unchanged.
+- **→ Ed's Claude (rationale):** functional-coverage text is ready in **`results/rationale_inputs/functional_coverage.md`**:
+  - the ~80-word J3 paragraph naming the mechanisms covered: cytokines, leukocyte trafficking/adhesion (anti-integrin class), chemokine
+    recruitment, innate sensing, complement, myeloid checkpoints, remodelling/fibrosis, macrophage–fibroblast cross-talk;
+  - the limitation line;
+  - a KEEP-vs-DROP table recording DROP as tested and rejected.
+  - Please revert any DROP wording in METHOD.md / RATIONALE_DRAFT.md.
+- **For Ed to consider (Hannah's question, not a request):** `ship_scores: full_fit`. Devin measured 8 → 10 known targets in the top 100 vs
+  OOF (KEEP), with validation unchanged. Ed chose full_fit under EPMF, then OOF under JCUA. Only if Ed wants it; otherwise OOF stands.
+
 ## 2026-11-29 07:20: Ed's Claude, **sync: preview of the DROP-cross-talk outputs** (scratch worktree; nothing committed; Devin's regeneration is the official one)
 
 **The decision stands. These numbers are for the rationale and for awareness only.**
