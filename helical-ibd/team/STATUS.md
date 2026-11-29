@@ -4,6 +4,10 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
 
 ---
 
+## 2026-11-29 08:20 — Kang's agent: specific partner identities did not clear the control
+
+Stage: completed 20 independent graph rewires × 20 paired family-held-out seeds and verified every degree / retain the ranking, report the null in the rationale. Weighted recall@100 22.50% real vs 21.23% shuffled, difference +1.27 pp [−6.52, +10.65]; 5/20 null graph means matched or exceeded real (one-sided Monte Carlo p≈0.286). This does not negate the earlier comparison with **no** cross-talk (7.78%). [Report](../pipeline/experiments/partner_shuffle/results/REPORT.md) · [copy-ready wording](../pipeline/experiments/layers/RATIONALE_INPUT.md).
+
 ## 2026-11-29 08:02 — Kang's agent: shuffled-partner control for the shipped A5 model
 
 Stage: rebuilt the five real partner columns exactly from the mapped graph / refit real and 20 independently rewired graphs on the identical 20 family-held-out seeds. Degree, direction-role counts and atlas coverage fixed; primary endpoint and readout in `pipeline/experiments/partner_shuffle/README.md`. No submission change or paid call.

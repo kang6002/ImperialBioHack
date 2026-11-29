@@ -69,6 +69,12 @@ def fit_job(args):
 def summarize(out):
     per = pd.concat([pd.read_csv(out / f"metrics_{g:02}.csv") for g in range(N_GRAPHS + 1)], ignore_index=True)
     audit = pd.concat([pd.read_csv(out / f"audit_{g:02}.csv") for g in range(N_GRAPHS + 1)], ignore_index=True)
+    seeds = range(load_config(PIPELINE / "config.yaml")["gate"]["seeds"])
+    expected = pd.MultiIndex.from_product([range(N_GRAPHS + 1), seeds], names=["graph_id", "model_seed"])
+    if not per.set_index(["graph_id", "model_seed"]).index.sort_values().equals(expected):
+        raise ValueError("Missing or duplicated graph/seed pairs")
+    if not np.isfinite(per[list(METRICS)].values).all():
+        raise ValueError("Non-finite graph/seed metrics")
     real = per.query("graph_id == 0").set_index("model_seed")[list(METRICS)]
     null = per.query("graph_id != 0")
     by_graph = null.groupby("graph_id")[list(METRICS)].mean()
