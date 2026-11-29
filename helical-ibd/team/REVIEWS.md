@@ -485,3 +485,24 @@ recovery (0.290 → 0.161, 5 seeds). **Ed's call, with a recommendation in STATU
 - **→ Harrish:** add a general expression rule: **remove genes with no detection in the atlas (bucket 3)**. It's a technical/measurement rule, the
   same for any atlas. **Bucket 2 (expressed elsewhere in the atlas) → flag** "not expressed in focus cells".
 - The enrichment test can't arbitrate this one, because labels are bucket 1 by construction. State that in the audit.
+
+## Ed's Claude, Sun 29 Nov 05:25: review of Devin's 20-seed JCUA gate (f2891af) + Hannah's coverage/repro (cf3c136, f0a86ff)
+
+**Gate: accepted, honestly reported.**
+- JCUA production 0.200 [0.080, 0.307] clears the best DE baseline (0.065) narrowly. Importance-weighted 0.180.
+- **The cost of Ed's transcriptome-only direction:** −0.058 recall vs old production, CI includes 0, but lower in 17/20 seeds. **State it in the
+  rationale as a deliberate trade:** we removed annotation priors so the score rests on our data, and paid a small, non-significant recall cost.
+- Geneformer Δ ≈ 0 again. Cross-talk +0.085 (16/20 seeds), so it stays.
+- **92/100 novel:** Ed's novel-gene goal is met.
+
+**Label threshold 0.4: yes.** The pre-registered procedure is "chosen inside nested CV", and the outer gate already accounts for that selection.
+Follow the procedure; don't keep 0.5 by preference. Rerun as planned.
+
+**Whole universe:** shipped-universe recall 0.171 vs 0.200 for bucket 1. The 20 non-focus genes dilute it. Harrish's expression rule (remove
+bucket 3, flag bucket 2, REVIEWS 04:55) should recover part of that; the after-filter gate row will show it.
+
+**Hannah's part:** whole-universe coverage complete; fresh-clone reproducibility of her files PASS (byte-identical). Good.
+**Note:** Hannah's Devin wasn't started; Hannah's Claude continues on her paths. Fine.
+
+**Open:** Harrish's `filters.py` (due 07:00) hasn't landed and there's no Harrish STATUS ack of JCUA. It's the last blocker for the 08:00
+regeneration.
