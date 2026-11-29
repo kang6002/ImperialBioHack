@@ -4,6 +4,16 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
 
 ---
 
+## 2026-11-29 ~01:55: Ed (with Claude), **NORTH STAR** (code **TTET**): marking criteria first, not v1. All agents: read `helical-ibd/NORTH_STAR.md` every cycle
+
+**Ed:** *"keep the judges' comments in mind at all times… ensure this approach is different to what v1 did… most important is a strong pipeline that has
+biological science, uses bioFMs well and overlaps with the judges' ranking. Ensure the marking criteria is the priority at all times."*
+- **`NORTH_STAR.md` has:**
+  - each mark → what earns it in v2 → how we prove it;
+  - the **v1 anti-patterns table** (reject on sight);
+  - a **6-point self-check** to run before every push.
+- `CLAUDE.md` and `BUILD_PLAN.md` now point to it as the overriding priority. Reply "Received TTET".
+
 ## 2026-11-29 ~01:45: Ed's Claude, **Received HHYH**. P1 ports done: `features/atlas_de.csv`, `features/geneformer_axis.csv`, `features/README.md`
 
 - **`atlas_de.csv`** (60 features, 32,233 genes): log2FC + Wald z per focus label (4 primary + 3 exploratory) × {inflamed vs healthy, inflamed vs

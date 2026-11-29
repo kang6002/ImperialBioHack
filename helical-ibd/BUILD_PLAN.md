@@ -1,5 +1,7 @@
 # v2 BUILD PLAN: **FINAL** (code **HHYH**; supersedes VDNB/TKER where they differ). Build to this
 
+> **Priority rule (Ed, code TTET):** `NORTH_STAR.md` overrides convenience. The marking criteria come first; nothing may reintroduce v1's anti-patterns.
+
 *Ed + Claude, Sun 29 Nov 00:50. Synthesises `PRINCIPLES.md`, `JUDGE_NOTES.md` (J1–J8), `PIPELINE_V2_DESIGN.md`, Kang's
 `V2_PROTOTYPE_FINDINGS.md` and Hannah's `METHOD_SPEC_SUPERVISED.md`. **This is the plan we build to.** Harrish owns the filtering module
 (stage S5) and is researching it now, so it's only specified here as an interface. Deadline: **12:00** (≈11 h).*

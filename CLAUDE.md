@@ -1,5 +1,11 @@
 # ImperialBioHack: notes for Claude Code
 
+## ★ NORTH STAR (code TTET): read `helical-ibd/NORTH_STAR.md` EVERY cycle
+
+**Marking criteria first, always.** Build a strong PIPELINE that is biologically sound, uses Geneformer for real (shown by ablation), and overlaps
+the judges' ranked list (known + novel, most important at the top). **It must not repeat v1:** no Open Targets-driven scoring, no hand-tuned tiers,
+no per-gene decisions, no decorative foundation model. Run the 6-point self-check in NORTH_STAR.md before every push.
+
 ## ▶ FINAL BUILD PLAN (code HHYH): `helical-ibd/BUILD_PLAN.md`
 
 **Agents: read §0 (incl. "Final decisions (HHYH)" and the coordination protocol), then your own task checklist. Own your paths, `git pull --rebase` before every push, and never edit another owner's files.**
