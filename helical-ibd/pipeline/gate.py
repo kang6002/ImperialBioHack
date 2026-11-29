@@ -26,6 +26,7 @@ from run import load_inputs, score  # noqa: E402
 GF_FILES = ("geneformer_axis", "geneformer_gene_embedding", "geneformer_oe", "geneformer_context_shift")
 
 
+FULLFIT: dict = {}           # full-fit vs out-of-fold comparison of the shipped ranking (report only)
 PER_SEED: dict = {}          # setting name -> per-seed out-of-fold scores (used by the module-cap curve)
 AREA_GRID = (0.2, 0.3, 0.4, 0.5)   # label rule 1 candidates; 0.5 = "the majority of the drug's development is in the disease area"
 AREA_PRINCIPLED = 0.5
@@ -247,6 +248,8 @@ def main():
     cfg["learner"]["C"] = C_prod
     add("PRODUCTION (config): DE summaries + A1 + A5 + axis + A2 pca16 sim, nested C", X[prod], emb16)
     add("PRODUCTION minus ALL Geneformer (axis, A2), nested C", X[[c for c in prod if not is_gf(src[c])]])
+    ubiq = [c for c in prod if c in ("specificity_tau", "nonfocus_logcpm") or c.startswith("ubiq_")]
+    add(f"PRODUCTION minus specificity/ubiquity columns ({', '.join(ubiq)}), nested C", X[[c for c in prod if c not in ubiq]], emb16)
     for C in (0.01, 0.003):
         add(f"PRODUCTION, fixed C={C} (instead of nested)", X[prod], emb16, C=C)
     add("PRODUCTION, equal label weights", X[prod], emb16, weighting="equal")
@@ -286,6 +289,20 @@ def main():
     area = pd.DataFrame(area); area.attrs["choices"] = pd.Series(choices).value_counts().sort_index().to_dict()
     print("nested area-share choices:", area.attrs["choices"], flush=True)
     area.to_csv(od / "gate_area_share.csv", index=False)
+    # --- full-fit vs out-of-fold for the shipped ranking (report only; Ed decides which one ships)
+    Cs = pd.Series(cfg.get("_chosen_C", [0.01])); C_full = float(Cs.mode().iloc[0])
+    yb = pd.Series(1, index=lab.ensembl_id); wb = lab.set_index("ensembl_id").weight
+    trm = pd.Series(True, index=pool)
+    ff = pd.concat([learner.full_fit_scores(X.loc[pool, prod], yb, wb, trm, emb=emb16.loc[pool], n_bags=cfg["learner"]["n_bags"],
+                                            ratio=cfg["learner"]["unlabelled_per_positive"], C=C_full,
+                                            k=cfg["features"]["embedding_similarity_k"], seed=sd) for sd in seeds[:5]], axis=1).mean(axis=1)
+    oof = scores[PROD_NAME].reindex(pool)
+    labs_in = [e for e in lab.ensembl_id if e in set(pool)]
+    FULLFIT.update(C=C_full, n_lab=len(labs_in))
+    for nm, sc_ in (("out-of-fold (current production)", oof), ("full fit on all labels", ff)):
+        rk = sc_.rank(ascending=False); top = set(rk.index[rk <= 100])
+        FULLFIT[nm] = dict(labels_top100=len(top & set(labs_in)), median_label_rank=float(rk.reindex(labs_in).median()),
+                           novel_top100=len(top - set(labs_in)), top=top)
     R = pd.DataFrame(rows)
     R.to_csv(od / "gate_results.csv", index=False)
     oe_lines = oe_reranker(cfg, scores["PRODUCTION (config): DE summaries + A1 + A5 + axis + A2 pca16 sim, nested C"], lab, groups, seeds)
@@ -390,6 +407,19 @@ def write_report(cfg, R, scores, bucket, lab, X, src, emb16, seeds, nb, t0, oe_l
             L.append(f"\nWithout a cap the top 100 covers {b[3]:.1f} of 21 modules at importance-weighted recall {b[2]:.3f}; the widest "
                      f"coverage tested (cap {best[0]}) reaches {best[3]:.1f} modules at {best[2]:.3f}, so the cost of the cap in held-out "
                      f"recovery is {best[2] - b[2]:+.3f}.")
+    if FULLFIT:
+        a_, b_ = FULLFIT["out-of-fold (current production)"], FULLFIT["full fit on all labels"]
+        L += ["\n## Shipped ranking: out-of-fold vs a final model fit on all labels (report only, → Ed decides; production is unchanged)\n",
+              f"Bucket 1 only, {FULLFIT['n_lab']} trainable labels. The full-fit model uses C = {FULLFIT['C']} (the most frequent nested choice), "
+              "5 seeds of bags. In the full-fit column every label is scored by a model that was trained on it, so its label counts "
+              "are NOT a validation result; the out-of-fold rows above remain the only performance estimate.\n",
+              "| Ranking | labels in top 100 | median label rank | non-label genes in top 100 |", "|---|---|---|---|"]
+        for nm in ("out-of-fold (current production)", "full fit on all labels"):
+            d = FULLFIT[nm]
+            L.append(f"| {nm} | {d['labels_top100']}/{FULLFIT['n_lab']} | {d['median_label_rank']:.0f} | {d['novel_top100']} |")
+        labs_set = set(lab.ensembl_id)
+        L.append(f"\nOf the out-of-fold top 100, {len(a_['top'] & b_['top'])} stay in the full-fit top 100 "
+                 f"({len((a_['top'] - labs_set) & (b_['top'] - labs_set))} of its {a_['novel_top100']} non-label genes).")
     if area is not None:
         ch = area.attrs.get("choices", {})
         L += ["\n## Label rule 1 (disease-area share): threshold chosen inside nested CV\n",

@@ -117,6 +117,25 @@ def oof_scores(X: pd.DataFrame, y: pd.Series, w: pd.Series, train_mask: pd.Serie
     return pd.Series(scores, index=ids, name="score"), pd.Series(np.mean(coefs, 0), index=names, name="coef")
 
 
+def full_fit_scores(X: pd.DataFrame, y: pd.Series, w: pd.Series, train_mask: pd.Series, *, emb: pd.DataFrame | None = None,
+                    n_bags=50, ratio=10, C=0.01, k=5, seed=0) -> pd.Series:
+    """Deployment-style score: ONE model fit on all trainable labels, applied to every row (labels are scored in-sample).
+    Used only for the gate's full-fit vs out-of-fold comparison; the embedding kNN similarity still excludes the gene itself."""
+    ids = X.index
+    Xv = X.fillna(0).values.astype(float)
+    yv = y.reindex(ids).fillna(0).astype(int).values
+    wv = w.reindex(ids).fillna(1.0).values.astype(float)
+    tr = train_mask.reindex(ids).fillna(False).values.astype(bool)
+    if emb is not None:
+        E = emb.reindex(ids).fillna(0).values.astype(float)
+        has = np.linalg.norm(E, axis=1) > 0
+        E[has] /= np.linalg.norm(E[has], axis=1, keepdims=True)
+        Xv = np.hstack([Xv, embedding_similarity(E, has, np.where(tr & (yv == 1))[0], k)])
+    mu, sd, models, _ = _fit_bags(Xv[tr], yv[tr], wv[tr], n_bags, ratio, C, np.random.default_rng(seed))
+    Z = (Xv - mu) / sd
+    return pd.Series(np.mean([m.predict_proba(Z)[:, 1] for m in models], 0), index=ids, name="score")
+
+
 def metrics(scores: pd.Series, y: pd.Series, tier: pd.Series, pool: pd.Index, top_k=100) -> dict:
     """recall@k of positives in the pool; importance-weighted recall (approved 3x, ph3 2x, ph2 1x; J5); AUPRC."""
     from sklearn.metrics import average_precision_score

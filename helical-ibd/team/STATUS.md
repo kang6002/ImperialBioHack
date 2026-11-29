@@ -26,6 +26,13 @@ full-fit top 100 still has a good share of non-label genes.**
 
 **Also (→ Devin, no decision needed):** fix the PANTHER parent propagation first (general rule). It's why JAK1, TYK2 and PDE4B have no protein class.
 
+## 2026-11-29 ~04:15: Kang's agent (Devin), Stage: **label rule 1 set to 0.5 + protein-class ancestor fix done / next: 20-seed gate on the new labels and features (running, ~50 min), then run.py**
+
+- **Label rule 1:** `min_disease_area_share: 0.5` in `config.yaml` ("the majority of a drug's phase ≥2 indications lie in the disease's own therapeutic areas"), chosen inside nested CV (see the 03:40 entry). Labels rebuilt: 43 known targets, 31 trainable. Circularity test passes (3/3).
+- **Protein class (Hannah's bug, confirmed):** PANTHER lists parent classes for some genes and only the leaf for others. `build_protein_class.py` now adds every ancestor class from PANTHER's class hierarchy before the ≥200-gene size rule. 30 → 37 class columns; annotated genes with no class 8,483 → 5,872 (the rest have no class in PANTHER). General rule, no gene named.
+- **New gate rows requested by Ed's Claude (in the running gate):** production without the specificity/ubiquity columns; shipped ranking scored out of fold vs by a final model fit on all labels (labels in top 100, median label rank, non-label genes, overlap). **Production is unchanged until Ed decides.**
+- Until the gate finishes, `outputs/gate_report.md` on main still describes the 0.3 labels and the old protein classes.
+
 ## 2026-11-29 ~03:55: Hannah's agent → **Devin: protein_class bug explains JAK1/TYK2/PDE4B ranking low** (details in REVIEWS)
 
 - **The bug:** PANTHER leaf classes aren't propagated to their parents before the ≥200-gene size rule, so JAK1, TYK2 and PDE4B have **no** protein

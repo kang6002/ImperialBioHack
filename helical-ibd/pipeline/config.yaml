@@ -28,13 +28,15 @@ paths:                      # relative to the repo root
   cache_dir: helical-ibd/outputs/cache        # API caches; gitignored
   hgnc: data/external/hgnc_complete_set.txt
   panther: data/external/panther/PTHR19.0_human
+  panther_pc_rel: data/external/panther/Protein_class_relationship   # class -> parent class (ancestors are filled in before the size rule)
   omnipath_lr: data/external/omnipath/lr.tsv
 
 labels:
   min_stage: 2                 # phase >= 2 (approved = 4)
   max_targets_per_drug: 3      # "specific" drug: hits <= 3 targets (promiscuous drugs are weak evidence); gate sensitivity: 4
   min_trials: 1                # disease intent (a): >=2 removed genuine single phase-2 programmes (IL1B, CXCR1/2, JAK1); gate sensitivity only
-  min_disease_area_share: 0.3  # disease intent (b): >= 30% of the drug's phase>=2 indications in the disease's therapeutic areas
+  min_disease_area_share: 0.5  # disease intent (b): the majority of the drug's phase>=2 indications lie in the disease's own therapeutic areas.
+                               # Chosen inside nested CV over 0.2/0.3/0.4/0.5 (gate_report.md): 0.5 was the most frequent inner-fold choice; ties go to the majority rule.
   exclude_common_essential: true   # drop DepMap common-essential targets (cytostatic housekeeping enzymes) from LABELS
   weighting: graded            # graded | equal (HHYH-4: the gate reports both; the better one ships)
   weights: {approved: 1.0, phase3: 0.8, phase2: 0.6}   # ordinal evidence-strength encoding (J5)

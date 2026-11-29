@@ -51,6 +51,7 @@ def http_get(url: str, dest: Path, timeout: int = 300) -> Path:
 
 SOURCES = {  # public, disease-agnostic reference files; downloaded on first use so a fresh clone runs (Ed's Claude review)
     "hgnc": "https://storage.googleapis.com/public-download-files/hgnc/tsv/tsv/hgnc_complete_set.txt",
+    "panther_pc_rel": "https://data.pantherdb.org/PANTHER19.0/ontology/Protein_class_relationship",
     "panther": "https://data.pantherdb.org/ftp/sequence_classifications/current_release/"
                "PANTHER_Sequence_Classification_files/PTHR19.0_human",
     "omnipath_lr": "https://omnipathdb.org/interactions?datasets=ligrecextra&genesymbols=yes&format=tsv",

@@ -2,7 +2,8 @@
 
 Source: PANTHER 19.0 human sequence classification (disease-agnostic protein annotation, joined to Ensembl via HGNC id).
 Columns are chosen by a SIZE RULE only, never by name:
-  pc_<term>   one binary column per PANTHER protein class with >= MIN_PC genes in the human proteome
+  pc_<term>   one binary column per PANTHER protein class with >= MIN_PC genes in the human proteome; each gene carries its
+              leaf classes AND all their ancestor classes (PANTHER class hierarchy), filled in before the size rule
   cc_<term>   one binary column per PANTHER GO-slim cellular component (location) with >= MIN_CC genes
   panther_annotated, protein_coding (HGNC locus group)
 Thresholds give ~1-2% of the proteome per column at minimum so each column has enough genes to be learnable;
@@ -19,7 +20,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from common import hgnc_table, load_config, p, panther_table
+from common import ensure, hgnc_table, load_config, p, panther_table
 
 MIN_PC = 200
 MIN_CC = 500
@@ -27,6 +28,23 @@ MIN_CC = 500
 
 def _terms(s) -> list[str]:
     return [t.split("#")[0].strip() for t in s.split(";")] if isinstance(s, str) else []
+
+
+def _pc_ancestors(cfg: dict):
+    """PANTHER protein-class hierarchy (child -> parent). Returns a function: class names -> names plus all ancestors.
+    The sequence file lists parents for some genes and only the leaf for others, so ancestors are filled in for every gene
+    BEFORE the size rule (otherwise a gene whose leaf class is small ends up with no class at all)."""
+    rel = pd.read_csv(ensure(cfg, "panther_pc_rel"), sep="\t", header=None, comment="!", dtype=str).iloc[:, :4]
+    rel.columns = ["child", "child_name", "parent", "parent_name"]
+    parent = {c: (pn if pid != "PC00000" else None) for c, pn, pid in zip(rel.child_name, rel.parent_name, rel.parent)}
+
+    def up(ts):
+        out = list(ts)
+        for t in ts:
+            while parent.get(t) and parent[t] not in out:
+                t = parent[t]; out.append(t)
+        return out
+    return up
 
 
 def _slug(t: str) -> str:
@@ -40,6 +58,8 @@ def build(cfg: dict) -> pd.DataFrame:
     F = pd.DataFrame(index=pd.Index(U, name="ensembl_id"))
     for col, prefix, mn in (("pc", "pc_", MIN_PC), ("cc", "cc_", MIN_CC)):
         terms = pt[col].map(_terms)
+        if col == "pc":
+            terms = terms.map(_pc_ancestors(cfg))
         cnt = Counter(t for ts in terms for t in set(ts))
         keep = sorted(t for t, n in cnt.items() if n >= mn)
         for t in keep:
