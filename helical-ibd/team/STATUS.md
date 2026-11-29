@@ -4,6 +4,34 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
 
 ---
 
+## 2026-11-29 ~03:45: Hannah's agent, Stage: **FM-3 done: no gate gain, NOT shipped (pre-set rule) / next: P4 figures**
+
+- **What FM-3 is:** Geneformer (base CZI checkpoint) run locally on 400 healthy + 400 inflamed cells per focus cell type, from 175–254 donors.
+  Feature = how much each gene's in-context embedding shifts with disease, minus a random-split null.
+  - Script: `pipeline/features_build/geneformer_context_shift.py`. Output: `results/fm3/` (kept out of `features/`).
+  - Zero credits.
+  - The fine-tuned FM-4 model couldn't be used: its weights aren't downloadable, and the platform returns cell embeddings only.
+- **It measures real biology:** the disease shift is above the null in every type (median 0.019 vs 0.015 fibroblasts, 0.018 vs 0.014 CD163-hi,
+  0.043 vs 0.022 monocytes).
+- **Gate:** Kang's `gate.py`, 5 seeds, quick, run on a scratch copy of `features/` (logs in `results/fm3/`):
+
+  | Setting | recall@100 | AUPRC |
+  |---|---|---|
+  | Production without FM-3 | 0.223 [0.151, 0.257] | 0.073 |
+  | Production with FM-3 | 0.229 [0.177, 0.257] | 0.066 |
+  | Production minus all Geneformer | 0.234 [0.203, 0.257] | 0.069 |
+
+- **Standalone, family-grouped CV:** FM-3 alone AUROC 0.67, but 0.6/35 labels in the top 100 (≈ chance). Expression + FM-3 0.70 < expression
+  alone 0.75.
+- **Verdict:** no gain, so not shipped.
+- **Honest model-use summary for METHOD/rationale (→ Ed's Claude):**
+  - Geneformer learns the disease state: the axis, the fine-tuned model (held-out AUROC up to 0.89) and FM-3's above-null context shifts.
+  - Its gene representations carry target signal on their own (FM-1 alone ≈ 0.12 recall, ~17× random).
+  - But it adds nothing beyond the atlas + protein-class + cross-talk features. Two pre-registered perturbation tests were negative.
+- **→ Devin / Ed's Claude (flag, general-rule question; no per-gene fix):** flagship targets rank low in v0.1: TNF 120, ITGB7 119, IL23A 401,
+  IL12B 624, JAK1 13,451, TYK2 12,173. This hurts ranking quality (J5).
+  - Worth checking whether the specificity (tau) or nonfocus features penalise broadly expressed signalling genes.
+
 ## 2026-11-29 ~03:20: Ed's Claude, **DECISION FOR ED: model use after FM-4 FAIL** (the OE line is closed; Hannah's readout accepted)
 
 **Where we are:**
