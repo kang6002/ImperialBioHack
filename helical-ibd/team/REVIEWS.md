@@ -73,6 +73,51 @@ most important first:
    our IBD cells."
 4. **Budget line:** METHOD.md has none. The plan's "≤0.1 credit" for the control was wrong (per-job fee ~0.3). Noted for Ed.
 
+## Kang's agent, Sun 29 Nov ~02:45: review of Hannah's FM-1 + FM-2 control (8d1b8ca, 3bfb49c) and Ed's Claude's ports; answers to the learner requests
+
+**Answers to the learner requests (Hannah + Ed's Claude), all in `pipeline/learner.py` + `pipeline/gate.py` (pushed 0ce6d77; gate running now):**
+- **In-fold A2 similarity uses only that fold's training positives:** done.
+  - `embedding_similarity(E, has, pos_rows=trn & y==1)`;
+  - a training positive's own similarity is excluded (`S[P, i] = -inf`);
+  - test-fold positives never enter the centroid or the kNN.
+- **`has_embedding = 0` rows (Ed's Claude a):** they get similarity 0 **and** keep the `has_embedding` flag as a feature; they never sit at the
+  origin unflagged. The raw-PC variants in the gate carry the flag too.
+- **Per-file ablations:** the gate runs leave-one-file-out and single-block settings in the same grouped CV.
+- **DE summary-only variant:** in the gate ("atlas only, DE summary columns"; "FULL, DE summary columns only").
+- **16 vs 64:** in the gate, as similarity-only and raw-PCs + similarity.
+  - **Caveat, stated in the report:** the choice is made on outer-fold CIs over 20 seeds, not nested CV.
+  - If the two differ by less than their CI, the simpler (pca16) ships. I'll add nested selection only if they differ materially.
+
+**FM-2 control (Hannah, 3bfb49c): design is sound.**
+- Matched random genes, same cells as paired anchors, pass rule fixed in advance, Bonferroni added. One consistency note:
+  - Its 63 positives = the archived OT pull **including UC**.
+  - Pipeline `labels.csv` is CD + IBD per the plan: 64 labels, 43 trainable. 43 of your 63 are in it.
+  - Not a problem for a control (it tests the model, not the labels). **But:** if the gate adopts "+UC" (I'm testing it as an optional set per
+    TKER-3), the two sets converge; otherwise state the difference in METHOD.
+
+**FM-2 screen → `geneformer_oe.csv`: one leakage/selection risk to design out before it runs (important):**
+- The screen covers the **top 300 of v0 + 100 random**. The `screened` flag is therefore a function of v0's score, and v0's score was trained on
+  other genes' labels.
+- If `screened` (or OE = 0 for unscreened genes) enters the learner as a feature:
+  - it re-injects v0's ranking (stacking with mismatched folds);
+  - unscreened positives get a structural 0.
+- **Proposal:**
+  1. **`screened` is NOT a learner feature** (I'll exclude it in config).
+  2. The gate evaluates OE as a **re-ranker inside the screened set**: does adding OE improve held-out recall among the 300 + 100 random?
+     Alongside: the AUROC of OE alone, known vs random within the screen.
+  3. If you can afford it, **screen all trainable positives (they're already in the control), not only those in the v0 top 300.** Then
+     positives aren't missing OE just because v0 ranked them low.
+
+  → Hannah's agent: does that work for your output format? Columns `oe_shift_<celltype>` + `screened`, with NaN for unscreened (not 0).
+
+**Ed's Claude's ports:** accepted.
+- `atlas_expression.csv` has `is_bucket1`: a deterministic copy of the bucket gate. I exclude it via `config.features.exclude_columns`.
+  → Hannah: consider dropping it from the file.
+
+**Early gate read (3 seeds; 20-seed numbers follow), so expectations are set honestly:**
+- Ladder: atlas 0.078 → +A1 0.093 → **+A5 cross-talk 0.147** → +axis 0.147 → +A2 0.147 (AUPRC 0.051 → 0.058).
+- The DE baseline gets **0/43**.
+- **Geneformer currently adds ~0 to recall@100 and a little AUPRC. FM-2 is where model use has to come from.**
 ## Ed's Claude, Sun 29 Nov ~02:20: HARSH review of Kang's agent P0+P1 (0ce6d77)
 
 **What's good (verified):**

@@ -1,0 +1,211 @@
+"""S6 gate report (BUILD_PLAN §4; owner Kang) -> outputs/gate_report.md + outputs/gate_results.csv.
+
+Every setting is scored the same way: out-of-fold, PANTHER-family-grouped StratifiedGroupKFold, PU-bagged L2 logistic regression,
+`gate.seeds` seeds (each seed = new folds + new bags). Pool = bucket-1 genes. Metrics: recall@100 of held-out programmatic labels,
+importance-weighted recall (approved 3x, ph3 2x, ph2 1x; J5), AUPRC; mean and 95% interval over seeds.
+Optional label sets are always EVALUATED on the plan's programmatic CD+IBD labels only (TKER-3).
+
+  python helical-ibd/pipeline/gate.py [--seeds 20] [--quick]
+"""
+from __future__ import annotations
+
+import argparse
+import sys
+import time
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+sys.path.insert(0, str(Path(__file__).parent))
+from common import ROOT, ensembl_to_symbol, hgnc_table, load_config, p  # noqa: E402
+from contracts import circularity_check  # noqa: E402
+import learner  # noqa: E402
+from run import load_inputs, score  # noqa: E402
+
+GF_FILES = ("geneformer_axis", "geneformer_gene_embedding", "geneformer_oe", "geneformer_context_shift")
+
+
+def is_gf(stem: str) -> bool:
+    return stem.startswith(GF_FILES)
+
+
+def de_summary_cols(X, src):
+    return [c for c in X.columns if src.get(c) == "atlas_de" and not (c.startswith("de_max") or c == "de_n_rep"
+                                                                       or c.startswith("tested_"))]
+
+
+def run_setting(cfg, name, X, emb, bucket, lab_train, lab_eval, seeds, n_bags, C=None, weighting=None):
+    c0 = cfg["learner"]["C"]
+    if C is not None:
+        cfg["learner"]["C"] = C
+    S, Cf, _, _ = score(cfg, X, emb, bucket, lab_train, seeds, n_bags=n_bags, weighting=weighting)
+    cfg["learner"]["C"] = c0
+    pool = S.index[bucket.reindex(S.index) == 1]
+    y = pd.Series(1, index=lab_eval.ensembl_id)
+    tier = lab_eval.set_index("ensembl_id").tier
+    per = [learner.metrics(S.iloc[:, i], y, tier, pool) for i in range(S.shape[1])]
+    row = {"setting": name, "n_features": X.shape[1] + (2 if emb is not None else 0)}
+    for k in ("recall_at_k", "imp_recall_at_k", "auprc", "hits_at_k"):
+        v = np.array([m[k] for m in per])
+        row[k] = v.mean(); row[k + "_lo"] = np.percentile(v, 2.5); row[k + "_hi"] = np.percentile(v, 97.5)
+    row["n_pos"] = per[0]["n_pos"]
+    return row, S.mean(axis=1)
+
+
+def fixed_rank_row(name, s, bucket, lab_eval):
+    pool = bucket.index[bucket == 1]
+    m = learner.metrics(s, pd.Series(1, index=lab_eval.ensembl_id), lab_eval.set_index("ensembl_id").tier, pool)
+    return {"setting": name, "n_features": 1, **{k: m[k] for k in ("recall_at_k", "imp_recall_at_k", "auprc", "hits_at_k")},
+            **{k + s_: m[k] for k in ("recall_at_k", "imp_recall_at_k", "auprc", "hits_at_k") for s_ in ("_lo", "_hi")},
+            "n_pos": m["n_pos"]}
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--config", default=str(Path(__file__).with_name("config.yaml")))
+    ap.add_argument("--seeds", type=int)
+    ap.add_argument("--quick", action="store_true", help="core settings only")
+    a = ap.parse_args()
+    cfg = load_config(a.config); t0 = time.time()
+    cfg["output"]["scored_buckets"] = [1]            # the gate evaluates within bucket 1 (where labels are trainable)
+    G = cfg["gate"]; seeds = list(range(a.seeds or G["seeds"])); nb = G["n_bags"]
+    od = p(cfg, "outputs_dir")
+    variants = {}
+    for v in ("pca16", "pca64"):
+        cfg["features"]["embedding_variant"] = v
+        variants[v] = load_inputs(cfg)
+    bucket, lab, X, src, emb16 = variants["pca16"]
+    emb64 = variants["pca64"][4]
+    circularity_check(X, src, pd.Series(1, index=lab.ensembl_id), [Path(__file__).parent, Path(__file__).parent / "features_build"])
+    from labels import get_known_targets
+    lab_uc, _ = get_known_targets(cfg["disease"]["label_disease_ids"] + ["MONDO_0005101"], p(cfg, "cache_dir"),
+                                  cfg["labels"]["min_stage"], cfg["labels"]["max_targets_per_drug"], cfg["labels"]["weights"])
+    files = sorted(set(src[c] for c in X.columns))
+    cols = lambda keep: [c for c in X.columns if keep(src[c])]
+    de_full = de_summary_cols(X, src)
+    rows, scores = [], {}
+
+    def add(name, Xs, emb=None, **kw):
+        r, s = run_setting(cfg, name, Xs, emb, bucket, kw.pop("lab_train", lab), lab, seeds, nb, **kw)
+        rows.append(r); scores[name] = s
+        print(f"{name:55s} recall@100 {r['recall_at_k']:.3f} [{r['recall_at_k_lo']:.3f},{r['recall_at_k_hi']:.3f}] "
+              f"imp {r['imp_recall_at_k']:.3f} auprc {r['auprc']:.3f}  ({time.time() - t0:.0f}s)", flush=True)
+
+    # --- baselines
+    pool = bucket.index[bucket == 1]
+    rows.append({"setting": "random (expected)", "n_features": 0, "recall_at_k": 100 / len(pool), "imp_recall_at_k": 100 / len(pool),
+                 "auprc": len(set(lab.ensembl_id) & set(pool)) / len(pool), "hits_at_k": 100 / len(pool) * 43,
+                 "n_pos": len(set(lab.ensembl_id) & set(pool))})
+    rows.append(fixed_rank_row("DE baseline: max focus inflamed-vs-healthy Wald z", X.de_max_z_ivh, bucket, lab))
+    deb = ROOT / "helical-ibd/results/prototype/top100_de_baseline.csv"
+    if deb.exists():
+        b = pd.read_csv(deb); s = pd.Series(0.0, index=pool); s[s.index.isin(b.ensembl_id)] = 1 + 1 / b.set_index("ensembl_id")["rank"].reindex(s.index).fillna(1e9)
+        rows.append(fixed_rank_row("DE baseline: pooled focus DESeq2 top 100 (leaderboard-style)", s, bucket, lab))
+    # --- core ladder
+    atlas = cols(lambda f: f.startswith("atlas_"))
+    atlas_sum = [c for c in atlas if c not in de_full]
+    add("atlas only (expression + DE)", X[atlas])
+    add("atlas only, DE summary columns", X[atlas_sum])
+    add("atlas + A1 protein class", X[atlas + cols(lambda f: f == "protein_class")])
+    add("atlas + A1 + A5 cross-talk", X[atlas + cols(lambda f: f in ("protein_class", "crosstalk"))])
+    nongf = cols(lambda f: not is_gf(f))
+    add("NO GENEFORMER: atlas + A1 + A5", X[nongf])   # same as above unless more non-GF files exist
+    add("+ Geneformer axis", X[nongf + cols(lambda f: f == "geneformer_axis")])
+    full = list(X.columns)
+    add("FULL: + axis + A2 pca16 (in-fold similarity)", X[full], emb16)
+    if not a.quick:
+        add("FULL with A2 pca64 (in-fold similarity)", X[full], emb64)
+        add("FULL with A2 pca16 raw PCs + similarity", X[full].join(emb16), emb16)
+        add("FULL with A2 pca64 raw PCs + similarity", X[full].join(emb64), emb64)
+        add("FULL, DE summary columns only", X[[c for c in full if c not in de_full]], emb16)
+        add("Geneformer ONLY (axis + A2 pca16 sim + raw)", X[cols(is_gf)].join(emb16), emb16)
+        add("A1 only (no atlas, no Geneformer)", X[cols(lambda f: f == "protein_class")])
+        for f in files:
+            add(f"FULL minus {f}", X[[c for c in full if src[c] != f]], emb16)
+        add("FULL minus A2 similarity", X[full])
+        for C in (0.3, 0.05, 0.003):
+            add(f"FULL, C={C}", X[full], emb16, C=C)
+        add("FULL, equal label weights", X[full], emb16, weighting="equal")
+        add("FULL, labels + UC (eval on CD+IBD only)", X[full], emb16, lab_train=lab_uc)
+    R = pd.DataFrame(rows)
+    R.to_csv(od / "gate_results.csv", index=False)
+    write_report(cfg, R, scores, bucket, lab, X, src, emb16, seeds, nb, t0)
+
+
+def write_report(cfg, R, scores, bucket, lab, X, src, emb16, seeds, nb, t0):
+    od = p(cfg, "outputs_dir")
+    e2s = ensembl_to_symbol(cfg)
+    pool = bucket.index[bucket == 1]
+    n_lab = len(lab); n_tr = int(lab.ensembl_id.isin(pool).sum())
+    L = [f"# Gate report (S6): what ships is decided here\n",
+         f"*Generated by `pipeline/gate.py` ({time.strftime('%Y-%m-%d %H:%M')}, {time.time() - t0:.0f}s). All numbers out of fold, "
+         f"PANTHER-family-grouped {cfg['learner']['n_folds']}-fold CV, PU-bagged L2 logistic regression ({nb} bags), "
+         f"{len(seeds)} seeds; [2.5%, 97.5%] over seeds. Pool = {len(pool):,} bucket-1 genes.*\n",
+         f"**Labels:** {n_lab} programmatic known targets (OT `drugAndClinicalCandidates`, CD + IBD; phase ≥2, ≤3 targets per drug, "
+         f"non-agonist); **{n_tr} trainable (bucket 1) → coverage ceiling {n_tr / n_lab:.2f}.** Random recall@100 = {100 / len(pool):.4f}.\n",
+         "| Setting | # features | recall@100 [95%] | importance-weighted recall@100 | AUPRC | hits/positives |",
+         "|---|---|---|---|---|---|"]
+    for _, r in R.iterrows():
+        ci = f" [{r.recall_at_k_lo:.3f}, {r.recall_at_k_hi:.3f}]" if pd.notna(r.get("recall_at_k_lo")) else ""
+        L.append(f"| {r.setting} | {int(r.n_features)} | {r.recall_at_k:.3f}{ci} | {r.imp_recall_at_k:.3f} | {r.auprc:.3f} | "
+                 f"{r.hits_at_k:.1f}/{int(r.n_pos)} |")
+    # model-use ablation
+    def g(n):
+        x = R[R.setting == n]
+        return x.iloc[0] if len(x) else None
+    full, nogf = g("FULL: + axis + A2 pca16 (in-fold similarity)"), g("NO GENEFORMER: atlas + A1 + A5")
+    de = g("DE baseline: max focus inflamed-vs-healthy Wald z")
+    L += ["\n## Model-use ablation (with vs without all Geneformer features), reported whatever it shows\n"]
+    if full is not None and nogf is not None:
+        L.append(f"- With Geneformer: recall@100 {full.recall_at_k:.3f} [{full.recall_at_k_lo:.3f}, {full.recall_at_k_hi:.3f}], "
+                 f"importance-weighted {full.imp_recall_at_k:.3f}, AUPRC {full.auprc:.3f}.")
+        L.append(f"- Without: recall@100 {nogf.recall_at_k:.3f} [{nogf.recall_at_k_lo:.3f}, {nogf.recall_at_k_hi:.3f}], "
+                 f"importance-weighted {nogf.imp_recall_at_k:.3f}, AUPRC {nogf.auprc:.3f}.")
+        L.append(f"- Δ recall@100 = {full.recall_at_k - nogf.recall_at_k:+.3f}; Δ AUPRC = {full.auprc - nogf.auprc:+.3f}. "
+                 "FM-2 (overexpression) is not yet in `features/`; this ablation is rerun when `geneformer_oe.csv` lands.")
+    # controls
+    hg = hgnc_table(cfg).set_index("ensembl_gene_id").gene_group.fillna("")
+    ribo = [e for e in pool if "ribosomal protein" in hg.get(e, "").lower()]
+    s = scores.get("FULL: + axis + A2 pca16 (in-fold similarity)")
+    L += ["\n## Controls\n"]
+    if s is not None:
+        pct = s.reindex(pool).rank(pct=True)
+        L.append(f"- **Negative control:** {len(ribo)} ribosomal-protein genes (HGNC group) sit at median percentile "
+                 f"{pct.reindex(ribo).median():.2f} (1 = top); {int((s.reindex(pool).rank(ascending=False).reindex(ribo) <= 100).sum())} in the top 100.")
+        L.append(f"- **Known targets' median percentile:** {pct.reindex(lab.ensembl_id).median():.2f} (out of fold).")
+    if de is not None and full is not None:
+        L.append(f"- **Ship-rule check vs DE baseline:** full model recall@100 lower 95% bound {full.recall_at_k_lo:.3f} "
+                 f"vs DE baseline {de.recall_at_k:.3f} → {'CLEARS' if full.recall_at_k_lo > de.recall_at_k else 'DOES NOT CLEAR'}.")
+    # module concentration (HHYH-1): k-means on Geneformer embeddings, data-derived modules
+    if s is not None and emb16 is not None:
+        from sklearn.cluster import KMeans
+        E = emb16.reindex(pool).fillna(0); has = (E.abs().sum(1) > 0)
+        km = KMeans(20, n_init=5, random_state=0).fit(E[has])
+        mod = pd.Series(-1, index=pool); mod[has[has].index] = km.labels_
+        top = s.reindex(pool).sort_values(ascending=False).index[:100]
+        share = mod.reindex(top).value_counts(normalize=True); bg = mod.value_counts(normalize=True)
+        conc = pd.DataFrame({"top100": share, "background": bg}).fillna(0).sort_values("top100", ascending=False).head(5)
+        L += ["\n## Module concentration of the top 100 (HHYH-1; k-means k=20 on Geneformer pca16 embeddings, −1 = no embedding)\n",
+              "| module | share of top 100 | share of bucket 1 |", "|---|---|---|"]
+        L += [f"| {i} | {r.top100:.2f} | {r.background:.2f} |" for i, r in conc.iterrows()]
+    # bucket thresholds (HHYH-4): coverage at 5/10/20 CPM from atlas_expression (log10(CPM+1))
+    if "focus_logcpm_all" in X.columns:
+        cpm = np.maximum(10 ** X.focus_logcpm_all - 1, 10 ** X.get("focus_logcpm_inflamed", X.focus_logcpm_all) - 1)
+        det = np.maximum(X.focus_det_all, X.get("focus_det_inflamed", X.focus_det_all))
+        L += ["\n## Bucket-1 threshold sensitivity (HHYH-4): coverage ceiling by CPM threshold (detection ≥5% kept)\n",
+              "| CPM threshold | bucket-1 genes | labels in bucket 1 |", "|---|---|---|"]
+        for t in (5, 10, 20):
+            b1 = X.index[(cpm >= t) | (det >= 0.05)]
+            L.append(f"| {t} | {len(b1):,} | {int(lab.ensembl_id.isin(b1).sum())}/{n_lab} ({lab.ensembl_id.isin(b1).mean():.2f}) |")
+    # top genes of the full setting
+    if s is not None:
+        top = s.reindex(pool).sort_values(ascending=False).head(30)
+        L += ["\n## Full setting: top 30 (out of fold; ★ = known target, scored by a model that never saw its label)\n",
+              ", ".join(f"{e2s.get(e, e)}{'★' if e in set(lab.ensembl_id) else ''}" for e in top.index)]
+    (od / "gate_report.md").write_text("\n".join(L) + "\n")
+    print(f"wrote {od / 'gate_report.md'}")
+
+
+if __name__ == "__main__":
+    main()

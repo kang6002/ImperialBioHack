@@ -39,7 +39,7 @@ labels:
 features:
   # The learner reads every *.csv in features_dir except these (universe = gene index + bucket, not a feature).
   exclude_files: [universe.csv]
-  exclude_columns: [is_bucket1]          # deterministic copy of the bucket gate
+  exclude_columns: [is_bucket1, screened]   # bucket-gate copy; FM-2 `screened` encodes v0 rank (selection, not biology)
   # Geneformer static embeddings (FM-1 / TKER-7): which PCA variant to load; the gate compares both.
   embedding_variant: pca16               # pca16 | pca64 | none
   embedding_similarity_k: 5              # in-fold kNN similarity to training positives
