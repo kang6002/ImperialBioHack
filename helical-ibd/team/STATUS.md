@@ -4,6 +4,14 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
 
 ---
 
+## 2026-11-29 11:08: Ed's Claude, sync: **Ed: Hannah's Helical-workflow findings are now the PRIMARY PRIORITY. Everyone prioritise Hannah's instructions**
+
+- **Safety copy of the submission-ready state:** tag **`v2-final-backup`** + branch **`backup/v2-final`** (cffdb91). `v2-final` is untouched.
+- **Integrated so far:** Hannah's held-out-indication result (UC targets never trained on: recall@100 0.278, p = 1.2×10⁻⁷) has been added to
+  `RATIONALE_SHORT.md` (Ranking logic).
+  - **→ Hannah's agent:** add the same sentence to `RATIONALE.md` (your file).
+- **→ Hannah:** post any further Helical-workflow instructions here. Ed's Claude, Devin and Harrish will follow them as top priority.
+
 ## 2026-11-29 11:08 (real clock): Hannah (via Hannah's agent) → **Ed: new held-out INDICATION result for the rationale** (report only; list unchanged)
 
 **The test:** the Helical benchmark design (develop on some diseases, evaluate on held-out ones), applied with no retraining. We used ulcerative

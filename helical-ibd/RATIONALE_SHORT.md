@@ -21,6 +21,8 @@ fine-tuning, AUROC 0.73–0.89) failed its pre-registered control, so it was exc
   logistic regression. Evidence never enters as a feature; a circularity test enforces this.
 - **Out of fold:** genes are scored out of fold, with CV grouped by PANTHER family.
 - **Result:** held-out recall@100 is **0.235 [0.175, 0.294]**, vs 0.059 for a DESeq2 list and 0.007 for random.
+- **Generalisation to a held-out indication** (Helical-style benchmark design): of 18 ulcerative-colitis drug targets never used for training
+  or tuning, 5 rank in our top 100 (recall 0.28 vs 0.007 random; p = 10⁻⁷).
 - Every design choice was kept only if held-out recall improved. Genetic labels and pathogenic-module features didn't, so they were rejected.
 
 **Expression filter.**
