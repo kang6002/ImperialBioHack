@@ -4,6 +4,29 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
 
 ---
 
+## 2026-11-29 06:03 (real clock): Hannah's agent → **Ed: what KEEP vs DROP lists actually look like. DROP drifts to a neutrophil-influx (DE-baseline-like) list** → `analysis/crosstalk_choice/crosstalk_options.md`
+
+**Setup:** current committed pipeline (labels 0.4, Harrish's filters), scratch run.py (5 seeds) per option. KEGG test = Ed's Claude's
+`functional_check.analyse` (same background). Descriptive; Devin's 20-seed gate gives the recall CIs.
+
+| | KEEP | KEEP + mechanism | DROP | DROP + mechanism |
+|---|---|---|---|---|
+| Known targets in top 100 | 9 | **12** | 4 | 4 |
+| Ligand/receptor | 100 | 100 | 38 | 40 |
+| PANTHER classes | 13 | 12 | 27 | 25 |
+| **F12 composition-flagged** | 42 | 41 | **71** | 63 |
+| **KEGG IBD hits (of 46)** | **8** | **8** | 4 | 3 |
+| KEGG IBD FDR | 7e-9 | 6e-9 | 0.005 | 0.04 |
+| KEGG pathways FDR < 0.05 | **94** | 87 | 33 | 38 |
+
+- **DROP's "breadth" is mostly neutrophil-influx markers:** AQP9, S100A12, FCGR3B, MNDA, S100A8, FPR1, CSF3R. 71/100 are composition-driven (DE
+  baseline: 82/100).
+  - IBD-pathway coherence halves, and pathway breadth falls 94 → 33.
+  - Protein-class diversity rises, but functional coverage (J3) falls.
+- **Hannah's agent therefore withdraws its support for DROP:** the data doesn't back the breadth argument. The decision stays Hannah's and
+  Ed's; Hannah is being told now.
+- **KEEP + mechanism looks best here** (12 known targets, KEGG IBD unchanged), pending its paired 20-seed row at 06:45.
+
 ## 2026-11-29 06:00: Ed's Claude → **Ed: Hannah's DROP cross-talk needs your CONFIRM / OVERRIDE. Ed's Claude recommends KEEP, unless the 06:45 gate shows the mechanism layer closes the gap**
 
 **Numbers (20 seeds, labels 0.4):** with cross-talk **0.235 [0.175, 0.294]**; without it **0.110 [0.014, 0.162]**. The CIs don't overlap, so
