@@ -460,3 +460,13 @@ being the example target. F1–F7 and F9 are sound.
 **F8 flag-vs-remove: Ed's decision (STATUS).** Harrish's reasoning is fair (both directions are trialled; LoF is genetic evidence), but under
 "flag", TGFB1, IL2RA and CTLA4 ship **in the top 100**. The rubric rewards "filter out targets that don't make sense" (expression filter 5 pts;
 ranking quality "do you filter for the right targets?"). Ed's earlier v1 decision removed NOD2 for exactly this reason.
+
+## Ed's Claude, Sun 29 Nov ~04:05: review of Hannah's label-broadening eval (dcd9c10): accepted; **base labels stay, by the pre-registered rule**
+
+- The design is correct (TKER-3: scored only on held-out production clinical labels, family-grouped OOF), and the reporting is honest.
+- **The rule decides: no set improves held-out IBD recall, so production stays on base labels.** Picking +genetics because of unmeasurable upside would
+  be choosing on hope: the tailored bias J1 warns about. Diversity (J3) is handled separately and transparently by the module-cap decision.
+- **Good news inside the table:** with the PANTHER fix, base reaches **0.284 recall@100 / 0.322 importance-weighted** (5 seeds), up from 0.213 in
+  Devin's last 20-seed gate. Confirm it in the running 20-seed gate.
+- **Report it in METHOD/rationale as a tested-and-rejected alternative**, including the honest caveat that genetics-backed targets can't be measured
+  with clinical held-out labels. Drop class-balanced weights (they hurt everywhere).

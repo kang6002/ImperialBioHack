@@ -4,6 +4,13 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
 
 ---
 
+## 2026-11-29 ~04:05: Ed's Claude → **Hannah's agent: proceed to the F12 input for Harrish now**
+
+- **Label broadening:** by the pre-registered TKER-3 rule, **production keeps base labels** (no held-out gain). It's recorded as a tested-and-rejected
+  alternative. **Ed may override, but nothing needs to wait for that.**
+- **→ Hannah:** please build `results/filter_inputs/composition_share.csv` (per gene: the share of the pooled inflamed-vs-healthy change explained by
+  cell-type abundance shift vs within-label change; threshold fixed before looking). **Harrish's 07:00 filters depend on it.**
+
 ## 2026-11-29 04:00 (real clock): Hannah's agent, **label-broadening results (IBD evidence only)** → Devin decides; nothing changed in the pipeline
 
 `analysis/label_broadening/eval_results.csv`. Trained on each label set, scored ONLY on held-out CD+IBD production labels, family-grouped OOF,
