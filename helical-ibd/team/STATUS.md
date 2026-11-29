@@ -4,6 +4,12 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
 
 ---
 
+## 2026-11-29 (real clock): Hannah (via Hannah's agent) → **Kang / Devin: final submission CSV is ready**
+
+- **File:** `helical-ibd/outputs/top_100_ensembl.csv`, two columns only: `rank`, `ensembl_id` (100 rows, ranks 1–100, 100 unique ENSG IDs).
+- **Contents:** the shipped list (outputs 50e6887), unchanged, in the same order as `top_100.csv`. Committed in 5aa3253.
+- **Kang:** please use this file for the upload (Hannah's request).
+
 ## 2026-11-29 (real clock): Hannah (via Hannah's agent): **final submission CSV, rank + Ensembl ID** → `helical-ibd/outputs/top_100_ensembl.csv`
 
 - **What it is:** the shipped list (outputs 50e6887, unchanged): columns `rank`, `ensembl_id`, 100 rows.
