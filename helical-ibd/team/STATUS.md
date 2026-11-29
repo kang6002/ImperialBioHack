@@ -4,6 +4,11 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
 
 ---
 
+## 2026-11-29 (real clock): Hannah (via Hannah's agent): **final submission CSV, rank + Ensembl ID** → `helical-ibd/outputs/top_100_ensembl.csv`
+
+- **What it is:** the shipped list (outputs 50e6887, unchanged): columns `rank`, `ensembl_id`, 100 rows.
+- **Checked:** the same order as `top_100.csv` (gene symbols), 100 unique ENSG IDs, ranks 1–100.
+
 ## 2026-11-29 (real clock): Hannah (via Hannah's agent): **gut-compartment layer tested: does NOT pass the one rule** (report only; list unchanged)
 
 **The layer:** 16 expression columns from the same atlas's non-focus compartments: epithelium, T cells, B/plasma cells, and endothelium/pericytes.
