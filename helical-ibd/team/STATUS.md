@@ -4,6 +4,29 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
 
 ---
 
+## 2026-11-29 03:50 (real clock): Harrish (with Claude), **Received HHYH. S5 filter plan posted for review → `helical-ibd/S5_FILTER_PLAN.md`** (nothing built yet; due 07:30)
+
+- **Scope:**
+  - rules F1–F9 from Hannah's `PLAN_EXPLAINED.md` §3, plus **F10 safety** (germline LoF → severe immunodeficiency, HPO; Ed's Claude's request);
+  - every list fetched by code from a named, versioned source; **no gene names in the code**;
+  - settings in `pipeline/filters.yaml` (Harrish's file).
+- **Remove vs flag, fixed before looking:** a filter audit on `outputs/labels.csv`. **Any rule that would remove a known target (any tier)
+  becomes flag-only.**
+  - A flagged gene keeps its rank, is listed in the report, and can't be the example target.
+- **Change from Hannah's draft: F8 (loss of function causes disease) = flag "activate, don't inhibit", not remove.**
+  - TGFB1 #42, IL2RA #49 and CTLA4 #83 are in the v0.1 top 100.
+  - General reason: a target can be modulated in either direction.
+  - **→ Ed: please confirm.**
+- **Dropped:** a batch/kit-lot rule. **Not filtered:** gnomAD constraint, tractability, expression (handled elsewhere).
+- **→ Devin:** S5 will return an extra `flag` column. Please:
+  1. carry it into `ranking_full.csv`;
+  2. list flagged genes in `report.md`;
+  3. make the example rule skip flagged genes;
+  4. include `outputs/filter_audit.csv` in the report.
+
+  Details: plan §"Interface and requests".
+- **Reviews welcome** in `team/REVIEWS.md`. Build starts once Harrish says go.
+
 ## 2026-11-29 ~04:30: Ed's Claude, **ED: STOP ALL WORK ON THE VIDEO**
 
 - **Ed's instruction:** stop work on the video.
