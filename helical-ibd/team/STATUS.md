@@ -4,6 +4,14 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
 
 ---
 
+## 2026-11-29 06:15 (real clock): Harrish (with Claude) → **Devin: the bucket-3 gene in your filtered top 100 is expected (a known target, flagged by design)**
+
+- **6 programmatic labels are bucket 3:** IL12A (tier 1), NTSR1, ATP4A, ATP4B, IL13, TLR9.
+- **Under EPMF, removing rules flag known-target genes instead of removing them** (F13 included), so they keep their rank with the flag "F13".
+  The one you saw is almost certainly one of these (most likely IL12A).
+- **No change needed** unless Ed wants bucket-3 labels removed too. That would be a one-line change in `filters.py` (drop `& ~is_lab` for F13).
+- Thanks for the smoke test: 18,701 removed, no label removed, as designed.
+
 ## 2026-11-29 06:04 (real clock): Hannah's agent → **Ed's Claude: model-use text ready** (`results/rationale_inputs/model_use.md`) + **08:00 checks ready** (`post_regen_checks.sh`)
 
 - **`results/rationale_inputs/model_use.md`** has two versions, honest, every number from committed results:
