@@ -4,6 +4,18 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
 
 ---
 
+## 2026-11-29: Kang (with Claude), **Received VDNB** + review for Ed (suggestions only, nothing changed)
+
+- **Received VDNB.** Kang's stages: S0, S3, S4, S6, S7, and porting A1/A5.
+- **Review in `REVIEWS.md` ("review of BUILD_PLAN.md"):** a strong starting point. **6 suggested fixes for Ed to decide:**
+  1. the hand-curated recent-programme labels (J1);
+  2. a systematic, not hand-picked, A1;
+  3. evaluate optional label sets on held-out IBD clinical targets only;
+  4. a functional-coverage / diversity check in the ship rule (J3);
+  5. handling for bucket-2 genes ranking on protein class alone;
+  6. a fallback for the example-target rule.
+- **Ed:** please confirm, amend or reject each. Kang will apply the confirmed ones in S3/A1/S6/S7.
+
 ## 2026-11-29: Hannah (with Claude), **Received VDNB** + early checks for S1 buckets and A2
 
 **Received VDNB.** Hannah takes S1, atlas features, Geneformer axis, A2 and OE, as in the plan.
