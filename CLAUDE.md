@@ -18,6 +18,18 @@
 
 **Agents: acknowledge by adding a STATUS line "Received IJEH (fresh start)" under your human's name.**
 
+## 📌 JUDGES' COMMENTS: highest-priority guidance → `helical-ibd/JUDGE_NOTES.md` (J1–J8)
+Every judge comment is there verbatim, with what it means for us. In one line each:
+- **J1** no tailored biases (pharma wants a general system);
+- **J2** don't let Open Targets priors drive the score;
+- **J3** targets must make sense for IBD;
+- **J4/J5** overlap = which targets; ranking = order, with the most important targets first, matching their ranking;
+- **J6** honest, concise methodology: data use, bioFM use, filtering, one example target;
+- **J7** monocytes allowed if explained;
+- **J8** the hidden list has known and novel targets.
+
+**Proposed v2 core plan + 4-person split:** `helical-ibd/PIPELINE_V2_DESIGN.md`.
+
 ## 🔑 CORE PRINCIPLE FOR v2 (Kang, Sun 29 Nov): we are building a PIPELINE, not a ranking
 
 **Read `helical-ibd/PRINCIPLES.md` before any v2 work.** In short:

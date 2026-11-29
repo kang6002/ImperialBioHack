@@ -4,6 +4,20 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
 
 ---
 
+## 2026-11-29: Kang (with Claude), **judges' notes + proposed v2 core plan + 4-person split** (for Ed to confirm)
+
+- **`helical-ibd/JUDGE_NOTES.md`:** all 8 judge comments verbatim (J1–J8), each with what it means for us, plus scoreboard context.
+- **`helical-ibd/PIPELINE_V2_DESIGN.md`:** the core plan.
+  - **The idea:** *learn from known IBD targets what a successful target looks like in our atlas + Geneformer features, then score every gene by that pattern.*
+  - **5 steps:** atlas features → Geneformer features → graded programmatic labels → out-of-fold classifier → general-rule filters + validation (+ an auto-selected example target).
+  - Each step is mapped to J1–J8. No credits needed for the core.
+- **Proposed split:**
+  - **Hannah:** features (steps 1–2), then the KO add-on;
+  - **Kang:** labels, classifier, filters, validation, runner (steps 3–5);
+  - **Ed:** integration, METHOD.md, rationale, submission 2 upload;
+  - **Harrish:** DE-baseline comparison, functional check, figures, demo video.
+- **Ed:** please confirm or amend the plan and split. Kang's side can start steps 3–5 on v1 outputs as soon as you say go.
+
 ## 2026-11-29: Kang (with Claude), **core principle for v2: PIPELINE, not ranking** → `helical-ibd/PRINCIPLES.md`
 
 - **Kang:** what we got wrong in v1 is that we built a *ranking*. The challenge is to build a **pipeline**.
