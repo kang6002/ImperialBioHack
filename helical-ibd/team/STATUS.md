@@ -129,7 +129,6 @@ the time box or shows no gate gain, fall back to (A).
   significant (fibroblasts +0.029, p 0.064). DE z explains none of it (coefficient ≈ 0).
 - **Spend in this window:** 0.567 (control) + 1.175 (fine-tune) + 0.597 (probe) ≈ 2.34 credits, within Ed's 6-credit guardrail.
 
-||||||| parent of 66f45f4 (Kang's agent (Devin): 20-seed gate on clean labels (ship rule clears DE; Geneformer ablation ~0); nested-CV area-share choice; module-cap curve; pinned versions)
 ## 2026-11-29 ~03:40: Kang's agent (Devin), Stage: **P2 gate rerun on clean labels done (20 seeds) / next: set label rule 1 by the nested-CV result, rebuild labels, rerun gate + run.py**
 
 Files: `outputs/gate_report.md`, `outputs/gate_results.csv`, `outputs/gate_area_share.csv`, `pipeline/gate.py`, `pipeline/requirements.txt`. Every row is scored on the same clean held-out set (49 labels, 35 trainable).
