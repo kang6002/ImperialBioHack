@@ -1,5 +1,7 @@
 # ImperialBioHack: notes for Claude Code
 
+## 🔒 FINALISE (code FNLZ): no new work; per-owner checklist + freeze 09:00 → STATUS 07:05
+
 ## 🏁 FINAL BUILD ORDER (code JCUA): transcriptome + novel genes; OOF shipping; deliverable at 09:00 → STATUS 04:10
 
 ## 🔄 DIRECTION (code XXKF, Ed): broader biology; transcriptome-driven score; whole-atlas universe → STATUS 04:25
