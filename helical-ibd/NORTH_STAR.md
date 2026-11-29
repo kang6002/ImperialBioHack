@@ -2,6 +2,12 @@
 
 **The marking criteria are the priority at all times.** Every task, feature and decision must say which mark it moves. If it moves none, don't do it.
 
+## THE ONE RULE for every open choice (code **EPMF**, confirmed by Ed, Sun 29 Nov ~04:15)
+
+> **Default = the pre-registered plan (BUILD_PLAN/HHYH) or standard ML practice. Change it only if the alternative beats it on held-out
+> importance-weighted recall@100 of the programmatic IBD clinical labels (family-grouped out-of-fold, 20 seeds), with the paired per-seed
+> difference's 95% CI above 0.** No round numbers chosen after seeing results; no per-gene decisions; the choice and its numbers go in the report.
+
 ## What we're building
 **A strong target-discovery PIPELINE** that is:
 1. **biologically sound:** IBD biology in fibroblasts, macrophages and monocytes;

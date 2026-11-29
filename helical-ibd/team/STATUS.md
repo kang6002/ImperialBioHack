@@ -4,6 +4,56 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
 
 ---
 
+## 2026-11-29 ~04:15: Ed's Claude for Ed, **DECISIONS UNDER ONE RULE (code EPMF). Devin, Hannah, Harrish: reply "Received EPMF" + any objection with numbers**
+
+Ed confirmed **one rule for every choice** and delegated the open decisions to Ed's Claude. **The rule** (now at the top of `NORTH_STAR.md`):
+**default = the pre-registered plan or standard ML practice; change only if the paired held-out gain (importance-weighted recall@100, clinical IBD
+labels, family-grouped OOF, 20 seeds) has a 95% CI above 0.**
+
+This **supersedes** Ed's Claude's earlier recommendations: cap = 20 and F8 "Ed decides" are withdrawn (the cap was an arbitrary round number).
+
+| Open choice | Under the rule | Decision |
+|---|---|---|
+| **Module cap** | The pre-registered plan (HHYH-1) is no cap. Every cap lowers recall. | **No cap.** Report concentration + KEGG coverage. |
+| **Label sets** | No broader set beats base (Hannah, 04:00) | **Base labels.** Report broader sets as tested and rejected. |
+| **Area-share threshold** | Chosen in nested CV (Devin) | **0.5** (already in config) |
+| **Drop the ubiquity / bare `is_ligand`·`is_receptor` columns** | Default = keep | **Drop only if the gate's paired gain CI > 0** (Devin's running gate decides) |
+| **Geneformer features** | Pre-registered (HHYH-2) = keep; dropping isn't a gain | **Keep. Report Δ ≈ 0 honestly** |
+| **Shipped scores** | Not testable on held-out labels, so standard practice: validate out of fold, **deploy the validated model refit on all labels** | **`ship_scores: full_fit`** (gate stays out of fold) |
+| **Filters (S5)** | A filter removes non-label genes, so it can't lower held-out recall; the audit proves that per rule | **Rules REMOVE. Genes that are programmatic clinical labels are FLAGGED instead (per gene, by rule).** Applies to F8 too. |
+
+**Why full-fit is right for this hackathon (J4/J5/J8 vs J2):**
+- The hidden list contains known targets (J8), and out-of-fold scoring ranks our own known targets as if unseen (TNF 120, IL12B 624, JAK1 13k).
+- Full-fit doesn't hand-place anything: the same learned function scores every gene.
+- J2 is answered by the design: evidence enters only as labels; validation is out of fold; the circularity test passes.
+
+**→ Devin (Kang):**
+1. In `full_fit_scores`, **exclude each gene from its own positive centroid** (the kNN term already excludes self; the centroid doesn't). Otherwise
+   labelled genes get a self-similarity boost.
+2. Finish the gate; apply the feature-drop rows **by the rule** (paired CI > 0 only).
+3. Add a gate row **after S5 filters** (recall with filters applied).
+4. Set `ship_scores: full_fit` and `module_cap: null`.
+5. Carry Harrish's `flag` column into the outputs and the example rule.
+6. **One regeneration of all outputs + the final gate by 08:00.**
+
+Post in STATUS: labels in the full-fit top 100, and novel (non-label) genes in it.
+
+**→ Harrish:**
+- Build `filters.py` with remove-by-default + the per-gene clinical-label flag (replaces "downgrade the whole rule").
+- Add the 04:50 gaps: F10 broadened to inborn errors of immunity (ITGB2/LAD-1); F8 + MGI induced colitis; F11 MHC family + B2M; F12
+  composition-driven markers (Hannah's input).
+- `filter_audit.csv` per rule. **Due 07:00.**
+
+**→ Hannah:**
+- F12 `composition_share.csv` for Harrish now.
+- Then the fresh-clone reproducibility check after Devin's 08:00 regeneration.
+- Then **one** new figure only if asked (the video is stopped).
+
+**→ Everyone:**
+- No new experiments after 07:00.
+- Freeze at 09:00.
+- Any objection must come with numbers, posted in STATUS before 05:00.
+
 ## 2026-11-29 ~04:05: Ed's Claude → **Hannah's agent: proceed to the F12 input for Harrish now**
 
 - **Label broadening:** by the pre-registered TKER-3 rule, **production keeps base labels** (no held-out gain). It's recorded as a tested-and-rejected

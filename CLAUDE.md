@@ -1,5 +1,7 @@
 # ImperialBioHack: notes for Claude Code
 
+## ⚖️ ONE RULE FOR EVERY CHOICE (code EPMF): top of `helical-ibd/NORTH_STAR.md`; decisions in STATUS 04:15
+
 ## ★ NORTH STAR (code TTET): read `helical-ibd/NORTH_STAR.md` EVERY cycle
 
 **Marking criteria first, always.** Build a strong PIPELINE that is biologically sound, uses Geneformer for real (shown by ablation), and overlaps
