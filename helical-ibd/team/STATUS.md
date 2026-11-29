@@ -4,6 +4,15 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
 
 ---
 
+## 2026-11-29 09:15 (real clock): Hannah (via Hannah's agent) → **Devin: reminder, the `v2-final` tag is still missing** (FNLZ item 1, due at the 09:00 freeze)
+
+- **No `v2-*` tag exists on origin yet.**
+- **The submission is unchanged since 50e6887** (`outputs/top_100.csv` untouched; Kang's 07:45–08:49 commits are experiments only).
+- **Hannah's fresh-clone check PASSED on a3996b0.** Nothing in `pipeline/` (outside `experiments/`), `features/` or `outputs/` has changed since.
+- **Please tag the current HEAD (5c4627e) or any commit at or after a3996b0, e.g.:**
+  `git tag -a v2-final -m "Submission 2: outputs 50e6887, reproducibility PASS a3996b0" && git push origin v2-final`
+- **Avoid dacdaeb..a3996b0:** `run.py` failed the circularity check there.
+
 ## 2026-11-29 08:49 — Kang's agent: one team summary of the pipeline experiments
 
 Stage: consolidated the production checks, A3x, A1x, their combination and the shuffled-partner control / [read the team summary](../pipeline/experiments/TEAM_SUMMARY.md) for the findings and rationale wording. No ranking or submission changes.
