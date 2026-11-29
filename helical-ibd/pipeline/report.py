@@ -36,7 +36,7 @@ def contributions(X: pd.DataFrame, src: dict, coef: pd.Series, extra: pd.DataFra
 
 
 def pick_example(R: pd.DataFrame, blocks: pd.DataFrame, N: int) -> tuple[str, str]:
-    top = R[R.eligible].head(N)
+    top = R[R.in_top] if "in_top" in R else R[R.eligible].head(N)
     b = blocks.reindex(top.index)
     med = b.median()
     cand = top[(top.known_target == 0) & (b["atlas"] > med["atlas"]) & (b["geneformer"] > med["geneformer"])]
@@ -49,13 +49,14 @@ def pick_example(R: pd.DataFrame, blocks: pd.DataFrame, N: int) -> tuple[str, st
 def write(cfg, od, R, X, src, coef, emb_sim, gate_md, N, labels_detail):
     blocks, contrib = contributions(X.reindex(R.index), src, coef, emb_sim)
     gid, why = pick_example(R, blocks, N)
+    top = R[R.in_top] if "in_top" in R else R[R.eligible].head(N)
     g = R.loc[gid]
     c = contrib.loc[gid].sort_values(key=abs, ascending=False).head(12)
     feat = X.reindex([gid]).T.iloc[:, 0]
     pct = X.reindex(R.index[R.bucket == 1]).rank(pct=True).reindex([gid]).T.iloc[:, 0]
     lines = [f"# Example target (auto-selected): {g.symbol}\n",
              f"- **Selection:** {why}.",
-             f"- **Rank** {int((R[R.eligible].index.get_loc(gid)) + 1)} of the eligible list; out-of-fold score {g.score:.3f} "
+             f"- **Rank** {int(top.index.get_loc(gid)) + 1} of the top {N}; score {g.score:.3f} "
              f"(sd over seeds {g.score_sd:.3f}); bucket {int(g.bucket)}; not a training label.",
              f"- **Block contributions** (standardised coef × value): " +
              ", ".join(f"{k} {v:+.2f}" for k, v in blocks.loc[gid].sort_values(ascending=False).items()),
@@ -65,14 +66,20 @@ def write(cfg, od, R, X, src, coef, emb_sim, gate_md, N, labels_detail):
         lines.append(f"| {f_} | {val:.3g} | {pc:.2f} | {v:+.3f} |" if pd.notna(val) else f"| {f_} (in-fold similarity) | | | {v:+.3f} |")
     lines.append("\n*Humans only check that this is presentable; they do not choose it (J1, J6).*")
     (od / "example_target.md").write_text("\n".join(lines) + "\n")
-    top = R[R.eligible].head(N)
+    top = R[R.in_top] if "in_top" in R else R[R.eligible].head(N)
+    ship = cfg["output"].get("ship_scores", "oof"); cap = cfg["output"].get("module_cap")
     L = [f"# Run report: {cfg['disease']['name']}, {cfg['atlas']['name']}\n",
          f"- Ranked list: `top_{N}.csv`; full ranking with scores, buckets, filters: `ranking_full.csv`.",
-         f"- Top {N}: **{int(top.known_target.sum())} programmatic known targets** (scored out of fold), "
+         f"- Top {N}: **{int(top.known_target.sum())} programmatic known targets**{' (scored out of fold)' if ship == 'oof' else ''}, "
          f"{int((top.known_target == 0).sum())} non-training genes, {int((top.bucket == 2).sum())} bucket-2 genes admitted via a "
          "bucket-1 ligand/receptor partner (TKER-5).",
          f"- Filters: {int((~R.keep).sum())} genes removed; reasons: " +
          (", ".join(f"{k} ({v})" for k, v in R.loc[~R.keep, 'filter_reason'].value_counts().items()) or "none") + ".",
+         "- Ranking score: " + ("out of fold (every gene is scored by a model that never saw its gene family)." if ship == "oof" else
+                                "one final model fit on all labels; validation is out of fold (gate below) and each gene's out-of-fold "
+                                "score is kept in `ranking_full.csv` (`oof_score`). Known targets in this list were seen in training.") ,
+         "- Module cap: " + ("none." if cap is None else f"at most {cap} genes per Geneformer-embedding module; "
+                             f"{int(R.cap_skipped.sum())} higher-scoring genes were skipped by this rule (`cap_skipped` in `ranking_full.csv`).") ,
          f"- Example target: **{g.symbol}** (`example_target.md`).",
          "\n## Feature-block weight in the production model (sum |standardised coef|)\n",
          "| block | Σ|coef| |", "|---|---|"]

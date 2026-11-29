@@ -21,7 +21,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from common import ROOT, ensembl_to_symbol, hgnc_table, load_config, p  # noqa: E402
 from contracts import circularity_check  # noqa: E402
 import learner  # noqa: E402
-from run import load_inputs, score  # noqa: E402
+from run import capped_top, gene_modules, load_inputs, score  # noqa: E402
 
 GF_FILES = ("geneformer_axis", "geneformer_gene_embedding", "geneformer_oe", "geneformer_context_shift")
 
@@ -90,21 +90,6 @@ def seed_row(name, S, lab_eval, pool, n_features):
         row[k] = v.mean(); row[k + "_lo"] = np.percentile(v, 2.5); row[k + "_hi"] = np.percentile(v, 97.5)
     row["n_pos"] = per[0]["n_pos"]
     return row
-
-
-def capped_top(s: pd.Series, mod: pd.Series, cap, k=100) -> list:
-    """Top k by score with at most `cap` genes per module (general rule; module -1 = no embedding is never capped)."""
-    if cap is None:
-        return list(s.sort_values(ascending=False).index[:k])
-    out, n = [], {}
-    for e in s.sort_values(ascending=False).index:
-        m = mod.get(e, -1)
-        if m != -1 and n.get(m, 0) >= cap:
-            continue
-        out.append(e); n[m] = n.get(m, 0) + 1
-        if len(out) == k:
-            break
-    return out
 
 
 def is_gf(stem: str) -> bool:
@@ -373,10 +358,7 @@ def write_report(cfg, R, scores, bucket, lab, X, src, emb16, seeds, nb, t0, oe_l
                  f"vs the better of the DE baselines {de_best:.3f} → {'CLEARS' if full.recall_at_k_lo > de_best else 'DOES NOT CLEAR'}.")
     # module concentration (HHYH-1): k-means on Geneformer embeddings, data-derived modules
     if s is not None and emb16 is not None:
-        from sklearn.cluster import KMeans
-        E = emb16.reindex(pool).fillna(0); has = (E.abs().sum(1) > 0)
-        km = KMeans(20, n_init=5, random_state=0).fit(E[has])
-        mod = pd.Series(-1, index=pool); mod[has[has].index] = km.labels_
+        mod = gene_modules(emb16, pool)
         top = s.reindex(pool).sort_values(ascending=False).index[:100]
         share = mod.reindex(top).value_counts(normalize=True); bg = mod.value_counts(normalize=True)
         conc = pd.DataFrame({"top100": share, "background": bg}).fillna(0).sort_values("top100", ascending=False).head(5)

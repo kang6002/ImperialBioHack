@@ -66,6 +66,30 @@ def score(cfg: dict, X: pd.DataFrame, emb, bucket: pd.Series, lab: pd.DataFrame,
     return pd.concat(S, axis=1), pd.concat(C, axis=1), y, train
 
 
+def gene_modules(emb: pd.DataFrame, pool: pd.Index, k: int = 20) -> pd.Series:
+    """Data-derived modules (HHYH-1): k-means on the Geneformer gene embeddings of the pool; -1 = no embedding."""
+    from sklearn.cluster import KMeans
+    E = emb.reindex(pool).fillna(0); has = E.abs().sum(1) > 0
+    mod = pd.Series(-1, index=pool)
+    mod[has[has].index] = KMeans(k, n_init=5, random_state=0).fit(E[has]).labels_
+    return mod
+
+
+def capped_top(s: pd.Series, mod: pd.Series, cap, k=100) -> list:
+    """Top k by score with at most `cap` genes per module (general rule; module -1 = no embedding is never capped)."""
+    if cap is None:
+        return list(s.sort_values(ascending=False).index[:k])
+    out, n = [], {}
+    for e in s.sort_values(ascending=False).index:
+        m = mod.get(e, -1)
+        if m != -1 and n.get(m, 0) >= cap:
+            continue
+        out.append(e); n[m] = n.get(m, 0) + 1
+        if len(out) == k:
+            break
+    return out
+
+
 def apply_filters(df: pd.DataFrame) -> pd.DataFrame:
     """Harrish's S5 module if present; otherwise keep everything and say so."""
     try:
@@ -91,6 +115,17 @@ def main():
     S, C, y, train = score(cfg, X, emb, bucket, lab, seeds)
     e2s = ensembl_to_symbol(cfg)
     R = pd.DataFrame({"score": S.mean(axis=1), "score_sd": S.std(axis=1), "bucket": bucket.reindex(S.index)})
+    R["oof_score"] = R.score                      # always kept: the validated, out-of-fold score
+    ship = cfg["output"].get("ship_scores", "oof")
+    if ship == "full_fit":                        # Ed's decision: validate out of fold, rank with ONE model fit on all labels
+        ln = cfg["learner"]
+        C_full = float(pd.Series(cfg.get("_chosen_C", [0.01])).mode().iloc[0]) if ln["C"] == "auto" else ln["C"]
+        w = lab.set_index("ensembl_id").weight
+        FF = pd.concat([learner.full_fit_scores(X.loc[S.index], y, w, train, emb=None if emb is None else emb.loc[S.index],
+                                                n_bags=ln["n_bags"], ratio=ln["unlabelled_per_positive"], C=C_full,
+                                                k=cfg["features"]["embedding_similarity_k"], seed=sd) for sd in seeds], axis=1)
+        R["score"] = FF.mean(axis=1); R["score_sd"] = FF.std(axis=1)
+        print(f"shipped ranking uses the full-fit model (C = {C_full}); out-of-fold scores are kept in `oof_score`")
     R["symbol"] = R.index.map(lambda e: e2s.get(e, e))
     R["known_target"] = y.reindex(R.index).values
     R["tier"] = lab.set_index("ensembl_id").tier.reindex(R.index)
@@ -105,17 +140,22 @@ def main():
         partner = pd.Series(False, index=R.index)
     R["eligible"] = R.keep & ((R.bucket == 1) | ((R.bucket == 2) & partner))
     R = R.sort_values("score", ascending=False)
-    R.to_csv(od / "ranking_full.csv")
     N = cfg["output"]["N"]
-    top = R[R.eligible].head(N)
+    cap = cfg["output"].get("module_cap")
+    R["module"] = gene_modules(emb, R.index[R.bucket == 1]).reindex(R.index).fillna(-1).astype(int) if emb is not None else -1
+    R["in_top"] = False
+    R.loc[capped_top(R.score[R.eligible], R.module, cap, N), "in_top"] = True
+    R["cap_skipped"] = R.eligible & ~R.in_top & (R.score >= R.score[R.in_top].min())   # displaced by the module cap, kept with the reason
+    R.to_csv(od / "ranking_full.csv")
+    top = R[R.in_top]
     pd.DataFrame({"rank": np.arange(1, len(top) + 1), "gene": top.symbol.values}).to_csv(od / f"top_{N}.csv", index=False)
     # importances per feature and per file
     coef = C.mean(axis=1)
     imp = pd.DataFrame({"coef": coef, "file": [src.get(c, "geneformer_gene_embedding (in-fold similarity)") for c in coef.index]})
     imp.sort_values("coef", key=abs, ascending=False).to_csv(od / "feature_importance.csv")
     pool = R.index[(R.bucket == 1)]
-    m = learner.metrics(R.score, y, R.tier, pool, cfg["gate"]["top_k"])
-    ms = learner.metrics(R.score, y, R.tier, R.index[R.eligible], cfg["gate"]["top_k"])   # the SHIPPED list (Hannah's review)
+    m = learner.metrics(R.oof_score, y, R.tier, pool, cfg["gate"]["top_k"])
+    ms = learner.metrics(R.oof_score, y, R.tier, R.index[R.eligible], cfg["gate"]["top_k"])   # the SHIPPED list (Hannah's review)
     m.update({f"shipped_{k}": v for k, v in ms.items()})
     print(f"shipped list (bucket 1 + admitted bucket 2): recall@100 {ms['recall_at_k']:.3f} ({ms['hits_at_k']}/{ms['n_pos']}), "
           f"importance-weighted {ms['imp_recall_at_k']:.3f}; nested C choices {pd.Series(cfg.get('_chosen_C', [])).value_counts().to_dict()}")

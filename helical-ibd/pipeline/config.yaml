@@ -69,5 +69,8 @@ gate:
 
 output:
   N: 100
+  ship_scores: oof              # oof | full_fit. oof = every gene ranked by a model that never saw its family (validated score);
+                                # full_fit = same validation, ranking by one model fit on all labels. Ed decides; gate_report.md has both.
+  module_cap: null              # null = no cap (HHYH-1). An integer = at most that many top-N genes per Geneformer-embedding module. Ed decides.
   scored_buckets: [1, 2]        # bucket 2 enters the output only via a bucket-1 ligand/receptor partner (TKER-5)
   bucket2_partner_min_z: 1.96   # TKER-5 tightened (Ed's Claude): the partner must be UP in inflamed focus cells (z >= 1.96, nominal p < 0.05)
