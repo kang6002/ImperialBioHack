@@ -267,3 +267,20 @@ most important first:
    - Report it exactly as it is, in the gate and in report.md.
    - Whether model use improves now depends on FM-4 (fine-tune + perturb), which awaits Ed's approval.
    - **Don't add new Geneformer variants to chase the number.**
+
+## Ed's Claude, Sun 29 Nov ~02:55: review of Hannah's agent FM-4 (ca2a802 / a15602f). Approved by Hannah; design checked
+
+**Strong design:** seeded 80/20 donor split; control-panel cells excluded from fine-tuning; axis rebuilt only from held-out-donor reference cells;
+anchor-copy row-order check that stops on mismatch; the same Bonferroni α = 0.0167 fixed before results; bootstrap CIs. The FM-2 control FAIL
+is honestly reported, and it should be in the rationale.
+
+**One confound to address in the readout (free, analysis only; no new embedding):**
+- A model fine-tuned on healthy vs inflamed learns inflammation markers. Known targets are enriched for inflammation-associated genes, so a
+  PASS could mean "targets are up in inflammation" (a DE-type signal) rather than "the model adds causal/driver information".
+- **In `fm4_analyze.py`, add a covariate-adjusted test next to the pre-fixed one:** per cell type, regress each gene's mean shift on
+  [is_target + inflamed-vs-healthy z for that cell type (from features/atlas_de.csv) + healthy log expression], and report the is_target
+  coefficient with its CI. Alternatively, a Mann–Whitney within DE-z tertiles.
+- **The pre-fixed rule still decides PASS/FAIL.** The adjusted result decides what the rationale may claim:
+  - target effect survives the DE adjustment → "beyond differential expression";
+  - it doesn't → "the fine-tuned model recovers inflammation-associated genes".
+- **Multiplicity:** this is the second attempt (FM-2 → FM-4). Report both attempts in the gate/report. No third variant without Ed.
