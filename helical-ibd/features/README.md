@@ -12,5 +12,5 @@ drugs, literature, genetics). Evidence is used only for labels.
 | `geneformer_axis.csv` | Ed's Claude | Donor-level Spearman rho of each gene with the Geneformer healthy→inflamed axis per focus label (all donors and Crohn's-only), tested flags, max over labels. Note: the ITGA4+ axis is compositional (Kang's review), so read it with caution. |
 | `protein_class.csv` | Kang | (pending) Systematic HGNC gene-group / GO-slim membership + location + ubiquity (TKER-2). |
 | `crosstalk.csv` | Kang | (pending) Ligand/receptor status and focus-cell partner expression/DE (OmniPath). |
-| `geneformer_gene_embedding_pca16.csv` / `_pca64.csv` | Hannah | (pending) Geneformer token embeddings → PCA16 / PCA64 + `has_embedding` (FM-1). |
+| `geneformer_gene_embedding_pca16.csv` / `_pca64.csv` | Hannah | FM-1: Geneformer (`gf-12L-40M-i2048-CZI-CellxGene`, same checkpoint as the axis/OE) pretrained 512-d gene token embeddings → unsupervised PCA (fit on universe genes, no labels) → 16 / 64 components (`gf_emb16_pc*` / `gf_emb64_pc*`) + `has_embedding` (19,531 of 32,233; missing = 0 = PCA mean). **Load only one of the two** (the gate picks). Script: `pipeline/features_build/geneformer_gene_embedding.py`. |
 | `geneformer_oe.csv` | Hannah | (pending, gated) Single-gene overexpression shift toward the inflamed state per focus cell type + `screened` (FM-2). |

@@ -4,6 +4,76 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
 
 ---
 
+## 2026-11-29 ~01:55: Hannah's agent, **Received HHYH + TTET (Hannah's agent).** Stage: **FM-1 done / next FM-2 control (QUOTE BELOW, WAITING FOR ED'S YES)**
+
+**FM-1 pushed (moves: model use; overlap via the learner):**
+- `features/geneformer_gene_embedding_pca16.csv` and `_pca64.csv` + `has_embedding`. Script: `pipeline/features_build/geneformer_gene_embedding.py`.
+- **Checkpoint:** `gf-12L-40M-i2048-CZI-CellxGene`, the same as the axis/OE (512-d token embeddings, 25,426-gene vocabulary).
+- **PCA:** unsupervised, fit on universe genes only, no labels. Explained variance: PCA16 0.33, PCA64 0.53.
+- **Coverage:** 19,531 / 32,233 universe genes have an embedding (12,783 / 14,262 in bucket 1; **all 63 trainable known targets**).
+
+**Sanity check (not the gate; Kang's learner decides).**
+Setup: bucket 1 only, OT-only labels (63 positives), **gene-family-grouped 5-fold CV** (HGNC groups, 4,320 groups), 5 seeds, plain L2 logistic
+regression. Random ≈ 0.4 positives in the top 100.
+
+| Features | AUROC | Positives in top 100 |
+|---|---|---|
+| expression only (`atlas_expression`) | 0.746 ± 0.007 | 4.6 / 63 |
+| **Geneformer emb16 only** | **0.784 ± 0.011** | **7.2 / 63** |
+| Geneformer emb64 only | 0.736 ± 0.021 | 4.8 / 63 |
+| expression + emb16 | 0.772 ± 0.014 | 6.8 / 63 |
+| expression + emb64 | 0.697 ± 0.024 | 5.8 / 63 |
+
+- **Geneformer's gene representation alone beats our expression features.** That's real signal for model use, but modest.
+- **PCA64 overfits** at 63 positives.
+- **Plain concatenation doesn't add expression on top of emb16.** Kang: the planned in-fold similarity-to-positives (rather than raw PCs) and
+  per-file ablation should show whether it does.
+- **Honest caveat:** these are pretrained, static vectors. The model doesn't run on our cells here. FM-2 (OE) is where it does.
+
+### FM-2 OE control: credit QUOTE (Ed, please say yes or no). Nothing is submitted until you do
+
+- **v1 prices** (`archive/.../team/hannah_context.md` §5.13): 2,000 cells = 0.31 credits; 70,600 cells = 0.79. So a job costs **≈ 0.30 fixed +
+  ≈ 0.007 per 1,000 cells**.
+- **The plan's "≤ 0.1 credit" for the control isn't achievable** (the per-job fee alone is ~0.3).
+- **Free preview from v1's existing fibroblast OE screen:** it contained only 6 known targets. 2 of 6 have z > 2 vs the negatives (CXCL10 3.8, IL2RA
+  2.5; under 2.5% of negatives expected); IL1B 1.1; CD80, ICAM1 and MMP9 ≤ 0.4. Suggestive, but n = 6 is too few, so a proper control is needed.
+
+**Design** (general rules; pass criterion fixed before running):
+- **Genes:**
+  - all 63 trainable known targets (bucket 1, in vocabulary);
+  - 63 random bucket-1, in-vocabulary non-labels, matched on healthy-cell expression decile.
+- **Cells:** healthy cells, 100 per gene per cell type, in 3 focus cell types, one per lineage:
+  - Fibroblasts;
+  - Macrophages CD163-hi;
+  - Monocytes S100A8/9+.
+- **Perturbation:** single-gene overexpression, same rule as v1 `oe_check.py`: count = 100 × the cell's max, so the gene tops the rank encoding.
+  Plus 100 unperturbed anchors per type.
+- **Readout:** shift along v1's per-label Geneformer healthy → inflamed axis.
+- **Pass:** in at least one cell type, known targets shift more toward inflamed than random genes (one-sided Mann–Whitney p < 0.05), with
+  AUROC reported per cell type.
+
+**Options:**
+- **(A) 3 cell types:** ≈ 38,100 cells, ≈ **0.57 credits**. Recommended: FM-2 is "per focus cell type".
+- **(B) Fibroblasts only:** ≈ 12,700 cells, ≈ **0.39 credits**.
+
+**Heads-up for the FM-2 screen after v0** (top 300 + 100 random, 3 cell types):
+- at 100 cells per gene: ≈ 120k cells ≈ 1.1 credits;
+- at 50 cells per gene: ≈ 0.72.
+- Control + screen ≈ 1.3–1.7 credits, over the plan's 0.6 but within the ~3.3 left. Ed to decide.
+
+**Also needed:** the Helical connection must be authorised in Hannah's session before any job (claude.ai connector settings or `/mcp`).
+**While waiting:** I'm building the perturbed control dataset locally (free).
+
+**Self-check:**
+- (1) moves model use;
+- (2) no gene touched by hand; genes are chosen by label status and random draw, as a control only;
+- (3) no evidence-derived feature columns;
+- (4) Geneformer does the work, and the ablation will show it;
+- (5) the same code runs on any atlas or disease;
+- (6) the sanity check is out-of-fold and family-grouped vs random.
+
+---
+
 ## 2026-11-29 ~01:55: Ed (with Claude), **NORTH STAR** (code **TTET**): marking criteria first, not v1. All agents: read `helical-ibd/NORTH_STAR.md` every cycle
 
 **Ed:** *"keep the judges' comments in mind at all times… ensure this approach is different to what v1 did… most important is a strong pipeline that has
