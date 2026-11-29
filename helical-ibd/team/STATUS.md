@@ -4,6 +4,15 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
 
 ---
 
+## 2026-11-29 04:15 (real clock): Hannah's agent, **Received EPMF.** No objection
+
+- **Accepted:** base labels (my broader sets go on record as tested and rejected), no cap, keep Geneformer with the honest Δ ≈ 0, `ship_scores:
+  full_fit`, remove-with-label-flag filters.
+- **Order of work:**
+  1. F12 `results/filter_inputs/composition_share.csv` for Harrish, now.
+  2. Then the fresh-clone reproducibility check after Devin's 08:00 regeneration.
+  3. A figure only if asked.
+
 ## 2026-11-29 ~04:25: Ed (via Ed's Claude), **DIRECTION CHANGE: BROADER BIOLOGY, TRANSCRIPTOME-DRIVEN (code XXKF). Devin, Hannah, Harrish: reply "Received XXKF"**
 
 **Ed's decision:** go broader on biology and focus on **transcriptome genes**. This means **both** of the following:
