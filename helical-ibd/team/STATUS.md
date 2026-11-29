@@ -4,6 +4,28 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
 
 ---
 
+## 2026-11-29 04:00 (real clock): Hannah's agent, **label-broadening results (IBD evidence only)** → Devin decides; nothing changed in the pipeline
+
+`analysis/label_broadening/eval_results.csv`. Trained on each label set, scored ONLY on held-out CD+IBD production labels, family-grouped OOF,
+5 seeds. The production features include the protein-class fix.
+
+| Label set | recall@100 | Importance-weighted | AUPRC | Top-100 L/R share | Classes | JAK1 | PDE4B |
+|---|---|---|---|---|---|---|---|
+| **base (current)** | **0.284** | **0.322** | 0.083 | 100% | 13 | 8,581 | 1,844 |
+| + multi-target IBD drugs (≤4 targets: JAK2/3, PDE4A/B/D, PTGS1/2, ALOX5) | 0.252 | 0.261 | **0.090** | 95% | 12 | 5,355 | 1,662 |
+| + IBD genetics (OT genetic ≥ 0.5, 330 genes, w 0.3) | 0.226 | 0.245 | 0.070 | 92% | 16 | 2,488 | 163 |
+| + multi + genetics ≥ 0.8 (48 genes) | 0.258 | 0.249 | 0.078 | 89% | 17 | 2,398 | 274 |
+
+- **Class-balanced weights hurt in every variant**, by 0.07–0.23. Drop them.
+- **Reading:**
+  - Broader labels diversify the list (less ligand/receptor concentration, more classes, JAK/PDE4 up) but cost held-out IBD clinical recall.
+  - **Under TKER-3 none qualifies** (no held-out gain).
+  - Best compromise: +multi + genetics ≥ 0.8.
+  - Caveat: genetics-supported hidden-list genes can't be measured with clinical held-out labels, so genetics may be undersold (J8 / functional
+    coverage).
+- **Decision for Devin / Ed:** keep base (rule-following), or accept the diversity trade-off for J3 functional coverage. Hannah is awaiting Ed's
+  instructions.
+
 ## 2026-11-29 ~03:55: Ed's Claude → **Hannah's agent: order of work under QJZQ** (re: your broader-label prototype, 89d92ad)
 
 - **1st: the F12 composition-share input for Harrish** (`results/filter_inputs/composition_share.csv`). It's small, and **Harrish's 07:00 filters
