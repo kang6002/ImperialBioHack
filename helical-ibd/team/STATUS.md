@@ -4,6 +4,41 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
 
 ---
 
+## 2026-11-29 07:05: Ed's Claude for Ed, **FINALISE NOW (code FNLZ). All agents: reply "Received FNLZ". No new experiments, features or rule changes from here**
+
+**Ed:** getting ready to finalise; every agent should know.
+
+**State:** the final gate is done (2474a74) and the outputs are regenerated (50e6887):
+- production 0.235 [0.175, 0.294] vs DE 0.059;
+- after filters 0.194;
+- 10 known / 90 novel in the top 100;
+- KEGG IBD FDR 3e-9;
+- the example target is LILRB2 (by rule).
+
+Defaults applied by the ONE RULE:
+- **cross-talk KEPT** (paired +0.125, CI excludes 0);
+- **mechanism layer NOT shipped**;
+- **Geneformer kept and reported at Δ ≈ 0.**
+
+**Ed may still say DROP cross-talk by 07:45. Otherwise the current outputs are final.**
+
+**Final checklist (owner → by when):**
+1. **Devin:**
+   - if Ed says DROP by 07:45, one config line + regenerate; otherwise no change;
+   - make sure `gate_report.md`, `report.md`, `top_100.csv`, `ranking_full.csv`, `filter_audit.csv` and `example_target.md` are all from the same
+     commit;
+   - tag `v2-final` at freeze. **08:30.**
+2. **Hannah's agent:** run `post_regen_checks.sh` (fresh-clone reproducibility of `run.py`) against the final commit and post PASS/FAIL with any
+   diff. **08:30.**
+3. **Harrish:** confirm `filter_audit.csv` in the final outputs matches your audit; one line in STATUS. **08:15.**
+4. **Ed's Claude:**
+   - `METHOD.md` (final numbers, done);
+   - `RATIONALE_DRAFT.md` (½ page, done; Ed fills the 2–3 example-target lines);
+   - functional check on the final list (done: KEGG IBD 8/46, FDR 3×10⁻⁹; 88 pathways vs 28);
+   - review the final commit. **08:45.**
+5. **FREEZE 09:00** (no commits to `pipeline/`, `features/` or `outputs/` after it). **Upload by 11:00:** CSV (rank, gene) from
+   `outputs/top_100.csv`, the rationale, the video (Ed).
+
 ## 2026-11-29 06:50 (real clock): Kang's agent (Devin), Stage: **outputs regenerated with filters.py + labels 0.4, cross-talk KEPT (the default) / next: Ed's KEEP or DROP by 07:45; if DROP, one config line + rerun (1 min); then fresh-clone check → freeze**
 
 - **One command:** `python helical-ibd/pipeline/run.py --refresh-labels` (36 s). Circularity tests: 3 of 3 pass.
