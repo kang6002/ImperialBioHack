@@ -1,6 +1,8 @@
 # ImperialBioHack: notes for Claude Code
 
-## ▶ BUILD PLAN (code VDNB): `helical-ibd/BUILD_PLAN.md` is the plan we build to
+## ▶ BUILD PLAN (code VDNB, amended TKER): `helical-ibd/BUILD_PLAN.md` is the plan we build to
+
+**Agents: start at §0 (Ed's decisions TKER-1…7) and your own task checklist.**
 
 Owners, stages S0–S7, feature contracts (`features/<name>.csv`), the gate report, timeline (pipeline frozen 09:00, upload 11:00). Hannah's
 circularity rule is binding: **evidence → labels only, never features.**

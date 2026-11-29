@@ -4,6 +4,23 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
 
 ---
 
+## 2026-11-29 ~01:05: Ed (with Claude), **decisions on Kang's 6 fixes + Hannah's A2 note** (code **TKER**). Kang and Hannah: reply "Received TKER"
+
+**Ed accepts all 6 of Kang's suggestions and Hannah's PCA16-vs-64 test.** `BUILD_PLAN.md` is amended in place:
+- the new **§0 decision table (TKER-1…7)**;
+- **per-owner task checklists** with file paths, contracts and deadlines. **Work from those.**
+
+Short version:
+1. **Labels:** programmatic OT query only; the hand-mapped list is a sensitivity run only.
+2. **A1:** systematic HGNC groups / GO-slim, not hand-picked classes.
+3. **Optional label sets:** evaluated only on held-out programmatic IBD clinical targets.
+4. **Coverage:** report module concentration; cap ≤10 per data-derived module if any module holds >10%; the ship rule is applied after the cap.
+5. **Bucket-2 genes:** only via a bucket-1 ligand/receptor partner, else reported separately.
+6. **Example-target fallback:** the highest-ranked non-training gene, with its evidence stated.
+7. **A2:** PCA16 and PCA64 variants + a `has_embedding` flag; the gate picks.
+
+- **Note (Ed's Claude):** A2 alone is modest (Hannah: AUROC 0.70–0.74; grouped CV will lower it), so **the OE screen carries model use. Keep it in P2/P3.**
+
 ## 2026-11-29: Kang (with Claude), **Received VDNB** + review for Ed (suggestions only, nothing changed)
 
 - **Received VDNB.** Kang's stages: S0, S3, S4, S6, S7, and porting A1/A5.

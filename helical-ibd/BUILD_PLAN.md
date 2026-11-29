@@ -1,8 +1,54 @@
-# v2 BUILD PLAN: concrete, owned, timed (check code **VDNB**)
+# v2 BUILD PLAN: concrete, owned, timed (check code **VDNB**; amended by Ed's decisions, code **TKER**)
 
 *Ed + Claude, Sun 29 Nov 00:50. Synthesises `PRINCIPLES.md`, `JUDGE_NOTES.md` (J1–J8), `PIPELINE_V2_DESIGN.md`, Kang's
 `V2_PROTOTYPE_FINDINGS.md` and Hannah's `METHOD_SPEC_SUPERVISED.md`. **This is the plan we build to.** Harrish owns the filtering module
 (stage S5) and is researching it now, so it's only specified here as an interface. Deadline: **12:00** (≈11 h).*
+
+---
+
+## 0. Ed's decisions on Kang's review (code **TKER**, Sun 29 Nov ~01:05). Binding; the sections below are already amended
+
+| ID | Decision | Where it applies |
+|---|---|---|
+| TKER-1 | **Labels come only from the programmatic OT `drugAndClinicalCandidates` query.** The hand-mapped recent-programme list = a sensitivity run only, never shipped | S3, §4 |
+| TKER-2 | **A1 is systematic:** all major HGNC gene groups (size rule, ~30–50 columns) or a fixed GO-slim set, plus location and tau. No hand-picked classes | `protein_class.csv` |
+| TKER-3 | **Optional label sets are evaluated only on held-out programmatic IBD clinical targets** | §4 |
+| TKER-4 | **Functional coverage:** report module concentration (data-derived modules). Cap at ≤10 per module if any module holds >10% of the top 100. The ship rule is applied after the cap | §4 |
+| TKER-5 | **Bucket-2 genes enter the output only via a bucket-1 ligand/receptor partner;** otherwise they're reported separately | S1, S7 |
+| TKER-6 | **Example-target fallback:** the highest-ranked non-training gene, with its evidence stated | S7 |
+| TKER-7 | **A2 in two variants, PCA16 and PCA64 (+ `has_embedding` flag);** the gate picks | `geneformer_gene_embedding.csv`, §4 |
+
+## Task checklists (agents: work from these; tick by committing, and post at each phase boundary in `team/STATUS.md`)
+
+### KANG: S0, S3, S4, S6, S7, A1, A5. Repo paths: `helical-ibd/pipeline/`, `helical-ibd/features/`, `helical-ibd/outputs/`
+- [ ] **P0 (by 01:30):**
+  - `pipeline/run.py` + `pipeline/config.yaml` (disease IDs, atlas path, focus labels, N, seeds);
+  - `features/README.md` (one line per file);
+  - the contracts: feature file = `ensembl_id` + numeric columns; labels file = `ensembl_id, tier, weight`; filters = `apply_filters(df) -> ensembl_id, keep, reason`.
+- [ ] **P0:** a circularity test that fails the run if any feature column comes from the evidence loader.
+- [ ] **P1:** `pipeline/labels.py` → `outputs/labels.csv` (OT query only; graded 1.0 / 0.8 / 0.6; trainable = bucket 1). Plus optional `labels_gen.csv` and `labels_rel.csv` (weight 0.3), and `labels_handmapped.csv` (sensitivity only).
+- [ ] **P1:** `features/protein_class.csv` (systematic, TKER-2) and `features/crosstalk.csv` (port from `analysis/prototypes/build_features.py`).
+- [ ] **P1:** `pipeline/learner.py` (PU-bagged L2 logistic regression; 50 bags; graded weights; **gene-family-grouped 5-fold CV**; in-fold A2 similarity; out-of-fold scores for all genes).
+- [ ] **P2 (by 05:30):** `outputs/gate_report.md`. Settings: random / DE baseline / atlas-only / +A1 / +A5 / +A2 (PCA16 vs 64) / +OE / label sets. Includes recall@100, importance-weighted recall, AUPRC (95% CI, 20 seeds), the Geneformer ablation, controls, coverage ceiling and module concentration.
+- [ ] **P3 (by 07:30):** plug in Harrish's `filters.py`; apply the bucket-2 partner rule (TKER-5) and the module cap (TKER-4); choose the shipping setting by the ship rule and post it for Ed.
+- [ ] **P4 (by 09:00, FREEZE):** final `outputs/top_N.csv`, `outputs/report.md`, `outputs/example_target.md` (with the TKER-6 fallback).
+- [ ] **P5:** fresh-clone reproducibility check (one command).
+
+### HANNAH: S1, atlas features, Geneformer axis, A2, OE. Write to `helical-ibd/features/` (one CSV each, `ensembl_id` + numeric columns)
+- [ ] **P0 (by 01:30):** rerun the bucket check with the S1 thresholds and post the **coverage ceiling** (share of programmatic labels in bucket 1).
+- [ ] **P1 (by 04:00):** `features/atlas_expression.csv` (log CPM max over focus labels, all and inflamed; detection; tau; max over pathogenic sub-states) and `features/universe.csv` (`ensembl_id, bucket`).
+- [ ] **P1:** `features/atlas_de.csv`: signed DE per focus label for inflamed vs healthy, inflamed vs uninflamed, uninflamed vs healthy (continuous) + soft replication.
+- [ ] **P1:** `features/geneformer_axis.csv`; `features/geneformer_gene_embedding_pca16.csv` and `_pca64.csv` + `has_embedding`.
+- [ ] **P2 (by 05:30):** **OE control check:** single-gene overexpression in healthy focus cells, known positives vs random genes (≤0.1 Helical credit). Post pass/fail.
+- [ ] **P3 (by 07:30, if pass):** OE on the top 300 of run v0 + 100 random (≈0.5 credit) → `features/geneformer_oe.csv` (missing for unscreened genes, plus a `screened` flag).
+- [ ] **P4:** figures for the video (feature importances, Geneformer ablation, axis/UMAP).
+
+### HARRISH: S5 filters (researching now)
+- [ ] `pipeline/filters.py: apply_filters(df) -> DataFrame[ensembl_id, keep, reason]`, general rules only, **by 07:30** for Kang to plug in.
+
+### ED (+ Ed's Claude)
+- [ ] `METHOD.md` as pipeline stages. Rationale ≤½ page, written only from `outputs/report.md`. Demo video. **Upload by 11:00.**
+- [ ] Ed's Claude reviews every push (contracts, leakage, gate numbers, J1–J8) and reports to Ed.
 
 ---
 
@@ -34,13 +80,13 @@ columns**, so it's circularity-safe. (Keep it that way: no OT "approved drug" tr
 | Stage | What it does (all genes, general rules) | Judge points | Owner |
 |---|---|---|---|
 | **S0 config** | Disease IDs (CD `MONDO_0005011`, IBD `MONDO_0005265`), atlas path, focus labels (Fibroblasts; 4 macrophage states; 2 monocyte/neutrophil-like states, justified as recruitment/turnover per J7), N, seeds | J1 | Kang |
-| **S1 universe** | Genes detected in the atlas. Bucket 1 = ≥10 CPM or ≥5% detection in any focus label (all or inflamed donors); bucket 2 = elsewhere in the atlas. Bucket is a feature + a report column, not a hand list | J6 data | Hannah |
+| **S1 universe** | Genes detected in the atlas. Bucket 1 = ≥10 CPM or ≥5% detection in any focus label (all or inflamed donors); bucket 2 = elsewhere in the atlas. **Bucket-2 genes are eligible for the output only via a ligand/receptor partner in bucket 1 that is expressed or changed in focus cells (Ed TKER-5, the general form of the IL23R decision); otherwise they're listed separately in the report** | J6 data, J2 | Hannah (bucket) + Kang (rule in S7) |
 | **S2 features** (`features/<name>.csv`; data/model only) | see §3 | J2, J6 | Hannah + Kang |
-| **S3 labels** | `get_known_targets(disease_ids)` via OT GraphQL `drugAndClinicalCandidates` (+ the CT.gov-verified recent programmes, archived), specific inhibitor, not agonist-only. **Graded weights: approved 1.0 / ph3 0.8 / ph2 0.6** (J5). Trainable = labels ∩ bucket 1. Optional label sets, **kept only if the gate shows held-out IBD recall improves:** L-gen (IBD fine-mapped genetics, w 0.3) and L-rel (related immune-disease clinical targets, w 0.3) | J2 (labels only), J5, J8 | Kang |
+| **S3 labels** | `get_known_targets(disease_ids)` via OT GraphQL `drugAndClinicalCandidates` **only (programmatic; Ed TKER-1)**, specific inhibitor, not agonist-only. The archived hand-mapped recent-programme list is a **sensitivity run only, never shipped**. **Graded weights: approved 1.0 / ph3 0.8 / ph2 0.6** (J5). Trainable = labels ∩ bucket 1. Optional label sets, **kept only if the gate shows held-out IBD recall improves:** L-gen (IBD fine-mapped genetics, w 0.3) and L-rel (related immune-disease clinical targets, w 0.3) | J2 (labels only), J5, J8 | Kang |
 | **S4 learner** | PU-bagged L2 logistic regression (50 bags; all positives + sampled unlabelled), graded sample weights, **gene-family-grouped 5-fold CV**, **out-of-fold score for every gene**. A2 "similarity to training positives" is computed **inside each fold** (no leakage) | J1, J2, J4/J5 | Kang |
 | **S5 filters** | **Harrish's module** (interface below): technical (mito/ribo/stress/sex/ambient), essentiality, direction of effect, … Each removal has a stated reason in the report | J6 filtering | **Harrish** |
 | **S6 validation** | Gate report (§4) | J6 ranking logic | Kang (+ Ed's Claude review) |
-| **S7 outputs** | `top_N.csv` (rank,gene); report; **auto example target** = highest-ranked gene that is *not* a training positive, passes all filters, and has above-median contributions from **both** atlas and Geneformer features. A human checks it's presentable, but doesn't choose it | J6 example, J8 | Kang → Ed |
+| **S7 outputs** | `top_N.csv` (rank,gene); report; **auto example target** = highest-ranked gene that is *not* a training positive, passes all filters, and has above-median contributions from **both** atlas and Geneformer features. **Fallback (Ed TKER-6):** if none qualifies, the highest-ranked non-training gene, with the report stating which evidence it rests on. A human checks it's presentable, but doesn't choose it | J6 example, J8 | Kang → Ed |
 
 **S5 interface for Harrish:** `filters.py: apply_filters(genes: DataFrame) -> DataFrame[ensembl_id, keep: bool, reason: str]`. It runs after S4 scoring.
 Genes that are removed stay in the report with their reason.
@@ -51,10 +97,10 @@ Genes that are removed stay in the report with their reason.
 |---|---|---|---|---|
 | `atlas_expression.csv` | log CPM in focus labels (max over labels, all and inflamed), detection fraction, specificity tau, **max over pathogenic sub-states** (CXCL9/10+ macrophages, inflamed fibroblasts) | atlas | Hannah | P1 |
 | `atlas_de.csv` | signed DE per focus label: inflamed vs healthy, **inflamed vs uninflamed, uninflamed vs healthy** (A3, continuous, never thresholded), replication (soft) | v1 DE (archive) | Hannah | P1 |
-| `protein_class.csv` (A1) | HGNC family classes, secreted/surface location, ubiquity | HGNC + location | **Kang** (port prototype) | P1 |
+| `protein_class.csv` (A1) | **Systematic (Ed TKER-2):** one binary column per major HGNC gene group (or a fixed GO-slim set), ~30–50 columns chosen by a size rule (e.g. groups with ≥20 genes), **not** hand-picked classes; plus secreted/surface location and ubiquity (tau) | HGNC + location | **Kang** (port + systematise) | P1 |
 | `crosstalk.csv` (A5) | is_ligand / is_receptor, partner expression and DE in focus cells | OmniPath | **Kang** (port prototype) | P1 |
 | `geneformer_axis.csv` | donor-level axis association per label | v1 A2 | Hannah | P1 |
-| `geneformer_gene_embedding.csv` (A2) | Geneformer **token (input) embeddings** for each gene, PCA → 16 dims. The learner computes in-fold similarity to positives | Geneformer checkpoint (same model as the axis) | Hannah | P1 |
+| `geneformer_gene_embedding.csv` (A2) | Geneformer **token (input) embeddings** for each gene; **two variants, PCA16 and PCA64 (the gate picks; Ed TKER-7)**, plus `has_embedding` flag (19,671 of 33,538 genes have one). The learner computes in-fold similarity to positives | Geneformer checkpoint (same model as the axis) | Hannah | P1 |
 | `geneformer_oe.csv` | single-gene **overexpression** shift toward the inflamed state (healthy focus cells), for the top-K genes from run v0 | Helical, one batched job | Hannah | P2 (gated) |
 
 **Circularity test (Kang, S4):** fail the run if any feature column comes from the evidence loader (OT scores, phases, literature counts, drug flags).
@@ -67,7 +113,13 @@ All out-of-fold, gene-family-grouped CV, mean ± 95% CI over 20 seeds:
 - **Model-use ablation:** with vs without all Geneformer features (A2, OE, axis). **Report it honestly whatever it shows.**
 - **Controls:** negative controls (housekeeping/ribosomal ≈ 0); rank stability of the top 20 (bootstrap); **coverage ceiling** (share of labels in bucket 1).
 - **Functional coherence (J3):** pathway enrichment of the top 100 (reported, not tuned).
-- **Ship rule:** the setting with the best importance-weighted recall whose CI doesn't overlap the DE baseline. Ties go to the simpler model.
+- **Optional label sets (Ed TKER-3):** L-gen / L-rel / the hand-mapped sensitivity set are scored **only on held-out IBD clinical targets from the
+  programmatic OT query**, never on their own labels.
+- **Functional coverage (Ed TKER-4):** report top-100 concentration per data-derived module (k-means clusters of Geneformer gene embeddings, or
+  co-expression modules; never hand-picked pathways). If any module holds >10% of the top 100, apply a general cap (≤10 per module) and report the
+  recall cost.
+- **Ship rule:** the setting with the best importance-weighted recall whose CI doesn't overlap the DE baseline, **after the module cap.** Ties go to
+  the simpler model.
 
 ## 5. Timeline (Sun 29 Nov)
 
