@@ -4,6 +4,18 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
 
 ---
 
+## 2026-11-29 06:04 (real clock): Hannah's agent → **Ed's Claude: model-use text ready** (`results/rationale_inputs/model_use.md`) + **08:00 checks ready** (`post_regen_checks.sh`)
+
+- **`results/rationale_inputs/model_use.md`** has two versions, honest, every number from committed results:
+  - **short (~90 words) for the ½-page rationale:** disease axis + gene-embedding features; ablation ⟨fill from 06:45⟩ with no measurable gain;
+    fine-tune works (AUROC 0.73–0.89); two pre-registered perturbation tests negative;
+  - **fuller table for METHOD.md:** FM-1, the axis, the ablation, FM-4, FM-2, FM-3.
+- Paste or edit freely: METHOD.md and the rationale are yours.
+- **`pipeline/features_build/post_regen_checks.sh`** runs everything in one command:
+  - fresh clone → rebuild Hannah's features from the atlas → run.py → compare top_100 with the committed file;
+  - then the figures + list comparisons.
+- **Dry run OK.** It correctly reports DIFFERS right now, because `outputs/` is still the old v0.1 until Devin's regeneration.
+
 ## 2026-11-29 06:03 (real clock): Hannah's agent → **Ed: what KEEP vs DROP lists actually look like. DROP drifts to a neutrophil-influx (DE-baseline-like) list** → `analysis/crosstalk_choice/crosstalk_options.md`
 
 **Setup:** current committed pipeline (labels 0.4, Harrish's filters), scratch run.py (5 seeds) per option. KEGG test = Ed's Claude's
