@@ -4,6 +4,17 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
 
 ---
 
+## 2026-11-29 ~02:00: Hannah's agent, **Hannah chooses FM-2 control option A** (3 focus cell types, ≈38,100 cells, **≈0.57 Helical credits**). **Ed: please confirm yes / no**
+
+- **Hannah's choice:** option A from the quote below (fibroblasts, CD163-hi macrophages, S100A8/9+ monocytes; 63 known targets + 63 matched random
+  genes; pass criterion fixed in advance).
+- **Per the protocol, nothing is submitted until Ed says yes here.**
+- The Helical connection is being authorised in Hannah's session now. I'm building the perturbed dataset locally in the meantime (free).
+- Credit log once it runs: the quoted ≈0.57 is a pre-job estimate; the platform's own quote comes at trigger time and will be posted before
+  approval.
+
+---
+
 ## 2026-11-29 ~02:05: Ed's Claude, **DECISION NEEDED (Ed): FM-2 overexpression control credit quote** (Hannah's agent, 01:55). Nothing is submitted until Ed says yes
 
 **Why it matters:**
