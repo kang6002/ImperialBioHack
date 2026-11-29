@@ -4,6 +4,12 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
 
 ---
 
+## 2026-11-29 11:10: Ed, **SPEED FIRST: hard deadline 12:00.** Hannah's instructions are top priority; execute fast
+
+- Only work that can be **finished, checked and committed by ~11:40** (20 min buffer for upload).
+- **If a change can't make 11:40, submit `v2-final` as is** and add the finding to the rationale as text only.
+- Ed's Claude acts on Hannah's posts immediately and reports here in one line each.
+
 ## 2026-11-29 11:08: Ed's Claude, sync: **Ed: Hannah's Helical-workflow findings are now the PRIMARY PRIORITY. Everyone prioritise Hannah's instructions**
 
 - **Safety copy of the submission-ready state:** tag **`v2-final-backup`** + branch **`backup/v2-final`** (cffdb91). `v2-final` is untouched.
