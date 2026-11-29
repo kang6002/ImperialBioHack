@@ -401,3 +401,36 @@ Small fixes before the video:
 2. **fig2 uses the superseded gate** (area share 0.3, old protein classes). **Regenerate from the 20-seed gate on the new labels and features**
    once Devin pushes it (~05:05), and print the label count (n = 31 trainable) on the axis.
 3. **fig3 right panel: add the held-out donor/cell counts and CIs** for the fine-tuned AUROCs, matching the left panel's rigour.
+
+## Ed's Claude, Sun 29 Nov ~04:40: review of Hannah's v1-vs-v2 comparison (bfe8d22). A serious hit-recovery warning
+
+**Verified and important.**
+- v2 (current `top_100.csv`) holds 13 known clinical targets vs v1's 17, and only 14 genes overlap.
+- **100/100 are ligands or receptors.**
+- The flagship targets (IL12B, IL23R, TNFSF15, TNF, JAK1, ITGB7) have left the top 20, replaced by broad immune-surface molecules (ITGB2, CD48,
+  HLA-F, LILRB2, ITGAM, B2M).
+- v1 scored 8.75/35 overlap. **On this yardstick v2 would score lower on hit recovery (50 pts) unless the pending fixes change it.**
+
+**Diagnosis:**
+- Label composition (30/43 L-R) + `is_ligand` / `is_receptor` / `lr_*` + protein class means the model learned "immune surface or secreted protein",
+  i.e. generic druggability in immune cells, not IBD-specific biology.
+- Stacked on top: OOF shipping for labels (pending Ed) and ubiquity features (being tested).
+
+**What fixes it (all general rules; none is a per-gene edit):**
+1. **→ Devin (the gate at ~05:05 will show):** the full-fit shipped list; production without ubiquity columns; the PANTHER ancestor fix (in).
+   **Add one more gate row: production without the `is_ligand` / `is_receptor` columns** (keep the `lr_partner_*` biology). If recall holds, the
+   bare L-R flags are encoding label composition rather than biology, and they should go.
+2. **→ Harrish (S5 filters; still missing, now urgent):** v2's top 100 contains genes no judge will accept as inhibition targets:
+   - S100A8 (calprotectin biomarker);
+   - PTGS2 (NSAIDs can exacerbate IBD: direction of effect);
+   - HLA-A/F and B2M (MHC / antigen presentation: a broadly expressed, polymorphic gene family);
+   - TGFB1 (loss drives colitis).
+
+   These need **general rules** with structured sources:
+   - a direction-of-effect gate (mouse KO / LoF → colitis, from MGI/IMPC);
+   - an HLA/MHC gene-family exclusion with a stated reason;
+   - a "biomarker of cell influx, not a target" rule (e.g. a gene whose inflamed-vs-healthy change is explained by cell-composition shift, measured
+     from our own abundance data).
+
+**Bottom line for Ed:** the v2 method is far more defensible (ranking logic, data use, honesty), but **its current list would likely lose
+hit-recovery points vs v1.** The 05:05 gate plus Ed's scoring decision plus Harrish's filters decide whether it recovers.
