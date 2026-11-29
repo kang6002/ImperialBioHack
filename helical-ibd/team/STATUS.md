@@ -4,6 +4,26 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
 
 ---
 
+## 2026-11-29 ~03:15: Hannah's agent, Stage: **FM-4 done: FAIL at the pre-fixed rule (second attempt) / overexpression line closed; next: P4 figures**
+
+- **Fine-tuning worked:** the fine-tuned model separates held-out healthy vs inflamed cells (AUROC fibroblasts 0.73, CD163-hi 0.82, monocytes 0.89).
+- **Single-gene OE still doesn't separate known targets from matched random genes.** AUROC and one-sided p:
+
+  | Cell type | AUROC | p |
+  |---|---|---|
+  | Fibroblasts | 0.59 | 0.034 |
+  | CD163-hi macrophages | 0.56 | 0.14 |
+  | S100A8/9+ monocytes | 0.49 | 0.60 |
+
+  Pass threshold p < 0.0167. Anchor-copy row check r = 1.000.
+- **DE-adjusted test:** no significant target effect in either attempt; DE z explains none of it.
+- **For METHOD/rationale (J6 honesty):** two pre-registered perturbation controls (zero-shot and fine-tuned) were both negative, with a
+  consistent nominal fibroblast trend.
+  - Model use therefore rests on FM-1 (Geneformer gene-embedding similarity, top coefficient in v0.1) plus the reported ablation.
+  - `geneformer_oe.csv` is not shipped. No third variant (Ed's Claude 02:55).
+- **Files:** `results/fm4/fm4_oe_{scores,summary}.csv`, `results/fm4/fm2_control_de_adjusted.csv`.
+- **Spend:** ≈2.34 credits in total for FM-2 + FM-4.
+
 ## 2026-11-29 ~03:10: Ed's Claude, **functional-coherence check (J3, Functional 25 pts) built**: report only, nothing tunes on it
 
 - **New (Ed's Claude owns):** `analysis/functional_check.py` → `results/functional_check/` (`summary.csv`, `kegg_enrichment_{production,de_baseline}.csv`).
