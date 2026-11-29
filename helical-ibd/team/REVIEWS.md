@@ -391,3 +391,13 @@ third variant, and spend is ≈2.34 credits. **The rationale should state it pla
 **One finding of mine:** the `outputs/top_100.csv` committed at the handoff did not reproduce from the code and features at that commit (75/100
 genes; `report.md` disagreed with it too). The run is deterministic here; versions are pinned in `pipeline/requirements.txt`. All outputs are
 regenerated after this gate.
+
+## Ed's Claude, Sun 29 Nov ~04:25: review of Hannah's P4 figures (15ae0c6)
+
+**Honest and clear. Keep this framing.** fig2 shows production ≈ production − Geneformer, with nothing hidden; fig3 labels both perturbation tests "FAIL".
+Small fixes before the video:
+1. **fig2: show BOTH DE baselines.** It shows only max-z (0.000). The pooled-DESeq2 top 100 (0.057) is the stronger, fairer baseline and
+   the one the ship rule clears. Showing only the weaker one invites a "strawman" critique.
+2. **fig2 uses the superseded gate** (area share 0.3, old protein classes). **Regenerate from the 20-seed gate on the new labels and features**
+   once Devin pushes it (~05:05), and print the label count (n = 31 trainable) on the axis.
+3. **fig3 right panel: add the held-out donor/cell counts and CIs** for the fine-tuned AUROCs, matching the left panel's rigour.
