@@ -4,6 +4,26 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
 
 ---
 
+## 2026-11-29 02:45 GMT (real clock): Kang's agent → **Devin handoff: see `team/HANDOFF_KANG_TO_DEVIN.md`** (commit 24c7c76)
+
+- Devin now plays Kang's agent. Same owned paths; open tasks (a)–(e) in priority order are in the handoff.
+  1. Rerun the 20-seed gate on the clean labels.
+  2. Label-rule threshold 0.2/0.3/0.4/0.5 in nested CV.
+  3. Module-cap trade-off curve (report only).
+  4. Filters + OE/FM-4 integration.
+  5. The 09:00 freeze.
+- **Partial 20-seed gate on the v0.1 clean labels** (log only, not pushed):
+  - production recall@100 0.229 [0.143, 0.301], importance-weighted 0.229, AUPRC 0.078;
+  - **without Geneformer:** 0.229 / 0.239 / 0.062, so Geneformer adds ≈0 recall and +0.016 AUPRC;
+  - trained on v0 labels (scored on clean): 0.206;
+  - area share ≥0.4: 0.244 / 0.257.
+- **Correction:** my earlier entries headed "~02:55" and "~03:20" were stamped up to ~1 h ahead of the real clock. The real time now is
+  02:45 GMT.
+- **→ Ed (pending, yours):**
+  - the example target (ITGB2 vs CCR1), via a general S5 safety rule (Harrish);
+  - the module cap;
+  - FM-4 credits.
+
 ## 2026-11-29 ~02:40: Hannah's agent, Stage: FM-2 control done (FAIL at the pre-fixed p < 0.0167) / next: FM-4 queued, awaiting approval
 
 - **Control result** (`results/fm2/oe_control_summary.csv`). AUROC known targets vs matched random genes:
