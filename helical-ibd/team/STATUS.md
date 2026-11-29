@@ -4,6 +4,10 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
 
 ---
 
+## 2026-11-29 07:58 — Kang's agent: rationale wording saved
+
+Stage: saved copy-ready ranking-logic text and the verified HLA-F → LILRB2 example in [`pipeline/experiments/layers/RATIONALE_INPUT.md`](../pipeline/experiments/layers/RATIONALE_INPUT.md) / available for the final rationale; no edits to the submission, no new layer started.
+
 ## 2026-11-29 07:51 — Kang's agent: isolated replay verified
 
 Stage: reran all three component fits from the frozen edge snapshot in a clean output directory; all four-arm metrics and every gene's component scores reproduced byte-for-byte (CSV contents) / experiment closed, current submission unchanged.
