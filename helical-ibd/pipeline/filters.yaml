@@ -1,0 +1,89 @@
+# S5 filter settings (owner: Harrish). Everything rule-specific lives here; filters.py names no gene.
+# Decision rule (Ed's Claude 04:30, decided before results): a rule with action "auto" REMOVES unless its hit rate among
+# programmatic known targets (outputs/labels.csv) is significantly higher than in the scored universe (one-sided
+# hypergeometric, p < alpha); then it is FLAG-ONLY. Within removing rules, genes that are known targets are flagged, not removed.
+# A flag keeps the gene at its rank, lists it in the report, and bars it from being the example target.
+
+alpha: 0.05
+data_dir: data/external/s5            # repo-relative, gitignored
+audit_file: helical-ibd/outputs/filter_audit.csv
+labels_file: helical-ibd/outputs/labels.csv
+cache_dir: helical-ibd/outputs/cache   # shared OT cache (gitignored)
+
+sources:                               # public, versioned; downloaded on first use
+  hgnc: {url: "https://storage.googleapis.com/public-download-files/hgnc/tsv/tsv/hgnc_complete_set.txt", file: hgnc_complete_set.txt}
+  hpo_obo: {url: "https://github.com/obophenotype/human-phenotype-ontology/releases/latest/download/hp.obo", file: hp.obo}
+  hpo_genes: {url: "https://github.com/obophenotype/human-phenotype-ontology/releases/latest/download/genes_to_phenotype.txt", file: genes_to_phenotype.txt}
+  mgi_hmd: {url: "https://www.informatics.jax.org/downloads/reports/HMD_HumanPhenotype.rpt", file: HMD_HumanPhenotype.rpt}
+  mp_obo: {url: "http://purl.obolibrary.org/obo/mp.obo", file: mp.obo}
+  ot_api: {url: "https://api.platform.opentargets.org/api/v4/graphql"}
+
+rules:
+  F1:
+    what: "not an HGNC protein-coding gene (lncRNA, pseudogene, unannotated)"
+    why: "drug targets are proteins; the druggable genome is defined over protein-coding genes (Hopkins & Groom 2002; Finan et al. 2017)"
+    source: hgnc
+    action: auto
+  F2:
+    what: "mitochondrially encoded gene"
+    why: "single-cell mitochondrial reads track cell damage and are a QC measure, not biology (Luecken & Theis 2019)"
+    source: hgnc
+    action: auto
+  F3:
+    what: "cytosolic ribosomal protein gene (HGNC groups 'L ribosomal proteins', 'S ribosomal proteins')"
+    why: "housekeeping genes, a major source of technical variation (Luecken & Theis 2019; Eisenberg & Levanon 2013)"
+    source: hgnc
+    groups: ["L ribosomal proteins", "S ribosomal proteins"]
+    action: auto
+  F5:
+    what: "immunoglobulin or T-cell receptor gene segment (HGNC locus type)"
+    why: "segments rearranged per clone, not standalone druggable genes"
+    source: hgnc
+    locus_types: ["immunoglobulin gene", "T cell receptor gene"]
+    action: auto
+  F6:
+    what: "Y-chromosome gene outside the pseudoautosomal regions"
+    why: "differences reflect donor sex balance, not disease; sex is already a DE covariate"
+    source: hgnc
+    action: auto
+  F7:
+    what: "DepMap common-essential gene (Open Targets target.isEssential)"
+    why: "inhibiting genes nearly every cell needs implies toxicity; definition and threshold are DepMap's (Tsherniak et al. 2017; Dempster et al. 2019)"
+    source: ot_api
+    action: auto
+  F8:
+    what: "loss of function causes the disease (wrong direction for an inhibitor)"
+    why: "inhibiting a protective gene would worsen disease; genetic support with the right direction raises success (Nelson et al. 2015; Minikel et al. 2024)"
+    source: [hpo_genes, mgi_hmd]
+    # The one place a human chooses terms: the disease's phenotype terms (named here, descendants included).
+    # Disease phenotype = the disease term plus the inflamed organ's term (large intestine) and enterocolitis.
+    hpo_terms: {"HP:0100280": "Crohn's disease", "HP:0002037": "Inflammation of the large intestine", "HP:0004387": "Enterocolitis"}
+    mp_terms: {"MP:0002816": "colitis", "MP:0008537": "increased susceptibility to induced colitis"}
+    action: auto
+    flag_text: "direction: loss of function causes the disease (activation candidate, not an inhibition target)"
+  F10:
+    what: "germline loss of function causes an inborn error of immunity (HPO 'Immunodeficiency' or 'Recurrent infections', with descendants)"
+    why: "safety: inhibiting the gene may reproduce an inborn error of immunity; IEI are defined by susceptibility to infection (IUIS, Tangye et al. 2022)"
+    source: hpo_genes
+    hpo_terms: {"HP:0002721": "Immunodeficiency", "HP:0002719": "Recurrent infections"}
+    action: auto
+    flag_text: "safety: germline loss of function causes immunodeficiency"
+  F11:
+    what: "major histocompatibility complex gene family (HGNC gene groups containing 'histocompatibility complex')"
+    why: "polymorphic, ubiquitous antigen-presentation machinery, not tractable inhibition targets"
+    source: hgnc
+    group_pattern: "histocompatibility complex"
+    action: auto
+  F12:
+    what: "composition-driven marker: the inflamed-vs-healthy rise is explained by cell-type abundance shift"
+    why: "influx markers report recruited cells, not within-cell disease biology; enriched for known targets (Ed's Claude 04:30), so flag-only"
+    source: "helical-ibd/results/filter_inputs/composition_share.csv (column composition_driven; Hannah, rule fixed before run)"
+    file: helical-ibd/results/filter_inputs/composition_share.csv
+    action: flag
+    flag_text: "composition-driven: rise explained by cell-type influx"
+  F13:
+    what: "expression: bucket 3 (never detected in the atlas) removed; bucket 2 (not expressed in focus cells) flagged"
+    why: "a transcriptome-driven pipeline cannot rank genes it never measured (Ed's Claude 04:55); trainable labels are bucket 1 by construction, so the enrichment test cannot arbitrate this rule"
+    source: "features/universe.csv (bucket)"
+    action: fixed
+    flag_text: "not expressed in focus cells (bucket 2)"
