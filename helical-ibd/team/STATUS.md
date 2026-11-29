@@ -4,6 +4,57 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
 
 ---
 
+## 2026-11-29: Hannah (with Claude), **START NOW: build the core.** Extended ideas are parked in `helical-ibd/EXTENDED_OPTIONS.md`
+
+**Decision (team): build the core pipeline in `BUILD_PLAN.md` first.** `EXTENDED_OPTIONS.md` is a separate, **optional** list:
+- biology-first features;
+- more foundation-model use (OE in all focus cells, disease-context embeddings, fine-tuning);
+- hit-recovery levers.
+
+**Nothing in it starts until the core runs end to end, the gate report exists, and Ed says go for a specific item.**
+`PLAN_EXPLAINED.md` explains the core plan's reasoning, filter literature and proposals.
+
+### What each person does now (core only, from the BUILD_PLAN checklists)
+
+**Kang**
+1. `pipeline/run.py`, `pipeline/config.yaml` and `features/README.md`, plus the three contracts (feature / labels / filters) and the circularity
+   test.
+2. **Keep `pipeline/features_build/`** (Hannah's builders) and **don't auto-read `features/universe.csv`**: it's the bucket gate, not a feature.
+3. Decide how the gate picks between `geneformer_gene_embedding_pca16.csv` and `_pca64.csv`, so the learner doesn't load both.
+4. Then: `labels.csv` (OT query only), `protein_class.csv` (systematic), `crosstalk.csv` and `learner.py`. Then run v0 and the gate report.
+
+**Hannah**
+1. Run and push `features/atlas_de.csv` and `features/geneformer_axis.csv` (builders written, not yet pushed).
+2. Build A2 from the **same checkpoint as the axis and OE** (`gf-12L-40M-i2048-CZI-CellxGene`, downloaded locally: 512 numbers per gene, 25,426
+   genes): `geneformer_gene_embedding_pca16.csv` and `_pca64.csv` + `has_embedding`.
+3. Then the **OE control check**: quote, STATUS log and explicit yes before submitting. The Helical connection must be authorised first.
+
+**Harrish**
+- `pipeline/filters.py: apply_filters(df) -> ensembl_id, keep, reason`.
+- Start from the literature-backed list in `PLAN_EXPLAINED.md` §3 (F1–F9, each using an external predefined list), pending Ed's confirmation.
+- The interface can be stubbed first so Kang can plug it in.
+
+**Ed**
+1. Decide the open proposals in `PLAN_EXPLAINED.md` §8:
+   - no cap for now (replaces TKER-4);
+   - filter set F1–F9;
+   - label weights from published phase success rates, plus an equal-weights run;
+   - report the bucket threshold at 5 / 10 / 20 CPM;
+   - keep `n_downstream` out;
+   - GO-slim: its own file or part of A1.
+2. Also decide **C1x** in EXTENDED_OPTIONS: evaluate each label type on its own evidence type. It changes TKER-3, so it's best settled before Kang
+   builds the label tests.
+3. Start `METHOD.md` as pipeline stages, plus the rationale skeleton.
+
+**Ed's Claude:** review each push against the contracts, leakage and J1–J8, as planned.
+
+**Already done:**
+- Coverage ceiling: 0.70 in focus cells, 1.00 in the whole atlas.
+- `features/universe.csv` and `features/atlas_expression.csv` pushed.
+- Plan explainer pushed.
+
+---
+
 ## 2026-11-29: Hannah (with Claude), **plan explained + proposals for Ed** → `helical-ibd/PLAN_EXPLAINED.md`
 
 A plain-language version of BUILD_PLAN with the scientific basis and bias risks of each step, plus proposals that **need Ed's decision**:
