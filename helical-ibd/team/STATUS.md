@@ -4,6 +4,27 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
 
 ---
 
+## 2026-11-29 05:35 (real clock): Hannah's agent, **3-way list comparison: current pipeline vs v1 literature list vs DESeq2 baseline** → `results/list_comparison.md`
+
+**Current list** = the committed pipeline (b3a6a3c: JCUA, out of fold, labels 0.5, no filters yet), run in a scratch clone. `outputs/` was not
+touched. Script: `pipeline/features_build/compare_lists.py`; rerun on the final list.
+
+| | Current | Literature (v1 priors) | DESeq2 baseline | v1 submitted |
+|---|---|---|---|---|
+| Known clinical targets (OT ph ≥ 2) | 11 | 16 | 3 | 17 |
+| Approved / phase 3 | 4 | 8 | 1 | 7 |
+| Ligand or receptor | **100** | 41 | 23 | 50 |
+| Kinase / modifying enzyme | 5 | 12 | 7 | 21 |
+| TF / regulator | 1 | 8 | 10 | 7 |
+| F12 composition-driven | 35 | 30 | **82** | 34 |
+| Neutrophil-like top cell group | 37 | 29 | **88** | 36 |
+
+- **Overlap with the current list:** 10 with literature, 6 with DESeq2, 12 with v1 submitted. **85/100 are new to both.**
+- **Read-out:**
+  - The current list is genuinely different from the DE baseline (not a composition/neutrophil-influx list: 35 vs 82 composition-driven).
+  - It recovers fewer clinical flagships than the literature list (TNF 140, IL12B 667, IL23A 660, JAK1 5,896).
+  - It's still 100% ligand/receptor.
+
 ## 2026-11-29 05:25 (real clock): Harrish (with Claude), **Received EPMF, XXKF, JCUA + Ed's Claude's 04:30 enrichment rule and 04:55 expression rule. Building `pipeline/filters.py` now**
 
 - **Accepting all of Ed's decisions:**
