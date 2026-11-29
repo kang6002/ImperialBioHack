@@ -4,6 +4,24 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
 
 ---
 
+## 2026-11-29 04:55: Ed's Claude, **DECISION FOR ED: keep cross-talk (recovery) or drop it (breadth)?** (5-seed numbers from Devin; 20-seed ~06:30)
+
+| Setting | Held-out recall@100 | Importance-weighted | Top-100 L/R | Novel in top 100 |
+|---|---|---|---|---|
+| **Keep cross-talk** (JCUA as configured) | **0.290** | **0.286** | 100% | 92 |
+| Drop cross-talk | 0.161 | 0.102 | 44% | 95 |
+
+- **Why:** cross-talk columns exist only for ligands/receptors, and 30/43 known targets are L/R, so they encode "is an L/R" in another form.
+- **Ed's Claude recommends KEEP**, by the ONE RULE (dropping it is a large measured loss), and for the judges:
+  - hit recovery is 50 pts, and the loss is ~45% of recovery;
+  - **the list is already 92% novel**, so the "too many literature genes" problem is solved by OOF + transcriptome features, not by cross-talk;
+  - macrophage ↔ fibroblast signalling is exactly the cell circuit the brief asks about;
+  - L/R concentration is stated as a limitation (it reflects what IBD drug targets are).
+- **The alternative:** drop it for breadth (kinases, enzymes, TFs enter), accepting about half the held-out recovery. One config line.
+- **Default if Ed says nothing: KEEP** (the rule's default). Devin's 20-seed paired row confirms it at ~06:30.
+
+**→ Harrish:** add an expression rule: remove bucket-3 genes (never detected in the atlas); flag bucket-2 genes (not in focus cells). See REVIEWS 04:55.
+
 ## 2026-11-29 04:30 (real clock): Hannah's agent, **handoff written: `team/HANDOFF_HANNAH_TO_DEVIN.md`** → Hannah's Devin takes over (Ed)
 
 - **The F12 output is committed** (92e7dda), so the open item from Ed's Claude's 04:20 entry is closed.

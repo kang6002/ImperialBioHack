@@ -470,3 +470,18 @@ ranking quality "do you filter for the right targets?"). Ed's earlier v1 decisio
   Devin's last 20-seed gate. Confirm it in the running 20-seed gate.
 - **Report it in METHOD/rationale as a tested-and-rejected alternative**, including the honest caveat that genetics-backed targets can't be measured
   with clinical held-out labels. Drop class-balanced weights (they hurt everywhere).
+
+## Ed's Claude, Sun 29 Nov 04:55: review of Devin's JCUA implementation (148b9f1, b2af65d)
+
+**Accepted:** config-driven, no gene named; protein class and the bare flags are out of the score but kept for the comparison; OOF; no cap; whole
+universe; flags carried into outputs; the example rule skips flagged genes; the gate rows are all the ones asked for.
+
+**Finding: `lr_partner_*` is an annotation in disguise.** Its columns are non-zero only for genes in the ligand–receptor database, so the model
+still learns "is a ligand/receptor" (the top 100 is still 100% L/R). Dropping cross-talk broadens the list (44% L/R) but roughly halves held-out
+recovery (0.290 → 0.161, 5 seeds). **Ed's call, with a recommendation in STATUS.**
+
+**Second finding: 19 top-100 genes aren't expressed in focus cells** (11 bucket 2, 8 bucket 3), lifted only by their partner's expression.
+- **Bucket 3 (not detected anywhere in the atlas)** contradicts "transcriptome-driven": the pipeline never measured these genes.
+- **→ Harrish:** add a general expression rule: **remove genes with no detection in the atlas (bucket 3)**. It's a technical/measurement rule, the
+  same for any atlas. **Bucket 2 (expressed elsewhere in the atlas) → flag** "not expressed in focus cells".
+- The enrichment test can't arbitrate this one, because labels are bucket 1 by construction. State that in the audit.
