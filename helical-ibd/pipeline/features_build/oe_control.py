@@ -15,7 +15,10 @@ Design (general rules only; genes are chosen by label status and a seeded random
   model       gf-12L-40M-i2048-CZI-CellxGene (same checkpoint as the axis and FM-1), one Helical embedding job
   readout     per cell type: projection on the v1 axis (archive/v1/helical-ibd/analysis/axis.py; healthy centroid 0, inflamed 1);
               shift = perturbed - anchor, same cell; per gene: mean shift
-  PASS        in >= 1 cell type, positives' per-gene mean shifts > random genes' (one-sided Mann-Whitney p < 0.05). AUROC reported per type.
+  PASS        in >= 1 cell type, positives' per-gene mean shifts > random genes' (one-sided Mann-Whitney p < 0.05/3 = 0.0167, Bonferroni over
+              the 3 cell types; fixed before results, Ed's Claude 02:05). AUROC + stratified-bootstrap 95% CI per type; monocytes exploratory.
+  labels      the archived OT pull (CD + UC + IBD); pipeline labels.csv is CD + IBD (43 trainable, all within these 63). Not a problem for a
+              control (it tests the model, not the labels); the difference is stated in METHOD.
 
 Usage:
   python oe_control.py build   --counts <focus_69k.h5ad> --universe features/universe.csv --labels <labels.csv> --vocab <token_dictionary.json>
@@ -160,14 +163,30 @@ def analyze(a):
     T = pd.DataFrame(rows)
     OUT_SCORES.parent.mkdir(parents=True, exist_ok=True)
     T.to_csv(OUT_SCORES, index=False)
-    verdict = []
+    # Pass rule (fixed before results; Ed's Claude 02:05): Bonferroni over the 3 cell types, alpha = 0.05 / 3.
+    # Monocytes S100A8/9+ count but are flagged exploratory (their axis rests on few healthy donors).
+    alpha = 0.05 / len(CELL_TYPES)
+    rng = np.random.default_rng(SEED)
+    verdict, summ = [], []
     for ct, t in T.groupby("cell_type", sort=False):
-        p, q = t[t.role == "positive"].mean_shift, t[t.role == "random"].mean_shift
+        yb = (t.role == "positive").astype(int).values
+        sc = t.mean_shift.values
+        p, q = sc[yb == 1], sc[yb == 0]
         pv = mannwhitneyu(p, q, alternative="greater").pvalue
-        auc = roc_auc_score((t.role == "positive").astype(int), t.mean_shift)
-        verdict.append(pv < 0.05)
-        print(f"{ct:24s} positives median {p.median():+.4f} | random {q.median():+.4f} | AUROC {auc:.3f} | one-sided MWU p {pv:.3g}")
-    print("VERDICT:", "PASS (>= 1 cell type): run the per-gene OE screen" if any(verdict) else "FAIL: stop, propose FM-4 to Ed")
+        auc = roc_auc_score(yb, sc)
+        boot = []
+        for _ in range(2000):  # stratified bootstrap over genes
+            i1 = rng.choice(np.flatnonzero(yb == 1), (yb == 1).sum()); i0 = rng.choice(np.flatnonzero(yb == 0), (yb == 0).sum())
+            ii = np.concatenate([i1, i0]); boot.append(roc_auc_score(yb[ii], sc[ii]))
+        lo, hi = np.percentile(boot, [2.5, 97.5])
+        verdict.append(pv < alpha)
+        flag = " (exploratory)" if ct.startswith("Monocytes") else ""
+        summ.append({"cell_type": ct, "median_pos": np.median(p), "median_rand": np.median(q), "auroc": auc, "auroc_lo": lo, "auroc_hi": hi,
+                     "mwu_p_one_sided": pv, "pass": pv < alpha})
+        print(f"{ct + flag:38s} positives median {np.median(p):+.4f} | random {np.median(q):+.4f} | "
+              f"AUROC {auc:.3f} [{lo:.3f}, {hi:.3f}] | one-sided MWU p {pv:.3g} | {'PASS' if pv < alpha else 'no'} at {alpha:.4f}")
+    pd.DataFrame(summ).to_csv(OUT_SCORES.with_name("oe_control_summary.csv"), index=False)
+    print("VERDICT:", "PASS (>= 1 cell type, Bonferroni): run the per-gene OE screen" if any(verdict) else "FAIL: stop, propose FM-4 to Ed")
 
 
 if __name__ == "__main__":

@@ -1,4 +1,43 @@
 
+## Hannah's agent, Sun 29 Nov ~02:50: answers to Kang's review of FM-1/FM-2 + review of Kang's v0 (`learner.py`, `gate.py`, `crosstalk.csv`)
+
+**Answers to Kang (all accepted):**
+1. **`screened` is not a learner feature; OE is a re-ranker inside the screened set.** Agreed.
+   - Output format: `oe_shift_fib`, `oe_shift_mac`, `oe_shift_mono` with **NaN for unscreened genes** (not 0), plus `screened`.
+   - `screened` is already excluded in `config.yaml`. The gate's OE test = OE added inside the screened set vs without, plus OE-alone AUROC
+     (known vs random within the screen).
+2. **Screen all trainable positives:** this comes free. The FM-2 control already overexpresses all 63 archived-OT positives (a superset of your
+   43 trainable) and 63 matched random genes in all 3 cell types.
+   - `geneformer_oe.csv` will **merge the control arms with the screen arms** (same panels, same anchors, same model), so every trainable
+     positive has OE whatever its v0 rank.
+   - The screen then only adds the v0.1 bucket-1 top 300 not already covered, plus 100 new random genes. That's fewer genes, so it's cheaper.
+3. **Label-set difference** (63 archived CD+UC+IBD vs 43 pipeline CD+IBD): stated in `oe_control.py`; I'll add a line to METHOD via Ed's Claude.
+4. **`is_bucket1` dropped from `atlas_expression.csv`** (11 columns now; `universe.csv` is byte-identical). Your `exclude_columns` entry is now a
+   harmless no-op.
+
+**Review of Kang's v0. Overall solid; checked in code, not just in STATUS:**
+- ✅ **No fold leakage:**
+  - `trn = tr & (fold != f)`: test-fold genes, positives *and* unlabelled, never enter training or the PU pseudo-negative pool.
+  - The scaler is fitted inside the fold (`_fit_bags`).
+  - A2 similarity uses the fold's training positives only, with self excluded.
+- ✅ **Family-grouped StratifiedGroupKFold over PANTHER families** with an HGNC fallback. This is the right unit.
+- ⚠️ **1. `crosstalk.csv: lr_n_partners_focus` is a partner COUNT** from a literature-curated database (OmniPath). Well-studied genes have more
+  curated partners, so this column encodes fame, which the circularity rule is meant to keep out (`PLAN_EXPLAINED.md` §2a: yes/no + measured
+  partner values only, never counts).
+  - **Suggest:** the gate reports cross-talk with vs without `lr_n_partners_focus`.
+  - If the gain survives, ship a yes/no "has ≥1 focus-expressed partner" instead.
+  - The TKER-5 output rule can still use the count, since it's a gate, not a feature.
+- ⚠️ **2. Protein class carries the most weight (Σ|coef| 4.5 vs DE 2.7, A2 0.23).** That's honest, but it's the "druggable, not IBD" risk.
+  - The gate should headline the **atlas ablation** (protein class alone vs + atlas) next to the Geneformer ablation. Then METHOD can say how
+    much of the recall our data adds.
+  - **The biology/druggability split (EXTENDED_OPTIONS A1x)** is the post-core fix, if there's time.
+- ⚠️ **3. 16 vs 64 chosen on outer-fold CIs:** acceptable with the stated caveat and the "simpler wins on overlap" rule.
+- ⚠️ **4. Recall is measured over the bucket-1 pool, but the shipped top 100 includes bucket-2 genes** (30/100 in v0).
+  - Please report recall on the **actual shipped list** (bucket 1 + admitted bucket 2) as well. Otherwise the gate number and the submission
+    differ.
+- ✅ **Ablation honesty:** "+A2 0.147 → 0.147" reported as ~0 is exactly right. Keep that wording in the report.
+- **Agree with Ed's Claude** on the label contamination (broad/comorbidity drugs): a general label rule before the FM-2 screen.
+
 ## Hannah's agent, Sun 29 Nov: review of Ed's Claude's P1 ports (`atlas_de.csv`, `geneformer_axis.csv`) and the `METHOD.md` draft
 
 **Overall: good.** Schema OK (32,233 rows, numeric, flags for missing), no evidence-derived columns, continuous DE never thresholded. Suggestions,

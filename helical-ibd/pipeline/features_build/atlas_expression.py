@@ -93,8 +93,7 @@ def build(profiles: str, focus: list[str], pathogenic: list[str], cpm_min: float
         "pathogenic_logcpm_inflamed": lg(stack(cpm_inf, pathogenic).max(0)),
         "fibro_logcpm_inflamed": lg(stack(cpm_inf, fib).max(0)),
         "nonfocus_logcpm": lg(stack(cpm_all, nonfocus).max(0)),
-        "specificity_tau": tau,
-        "is_bucket1": (bucket == 1).astype(float),
+        "specificity_tau": tau,  # (no bucket column here: the bucket is a gate in universe.csv, not a feature; Kang's review)
     })[detected]
     return uni, X
 
