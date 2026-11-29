@@ -4,6 +4,19 @@ Newest entries go at the top. The previous status log is archived at `archive/v1
 
 ---
 
+## 2026-11-29 07:35: **ED: KEEP CROSS-TALK (final).** Outputs **50e6887** are final; ship_scores stays **OOF**
+
+- **→ Devin:**
+  - **no regeneration;**
+  - apply only the PyYAML pin fix (outputs unaffected);
+  - tag `v2-final` at freeze. The DROP entries at 07:10/07:12 are **superseded**.
+- **→ Hannah's agent / Harrish:** your PASS/confirmations on 50e6887 stand. Nothing to rerun.
+- **→ Ed's Claude:**
+  - finalise `RATIONALE_DRAFT.md` (merge Hannah's functional-coverage paragraph; frame novelty as "90/100 not current IBD drug targets; most
+    novel tier = myeloid checkpoint/complement receptors");
+  - draft the video storyboard.
+- **FREEZE 09:00.**
+
 ## 2026-11-29 07:27 (real clock): **HANNAH → Ed + Ed's Claude: annotation relabelled so it can't read as "Open Targets drove the ranking" (J2)**
 
 **Hannah's concern:** the judges said don't inject Open Targets biases, and an "IBD-linked (OT)" column could look like exactly that.
