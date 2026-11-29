@@ -33,16 +33,13 @@ Every number below is in the repo; the sources are listed at the end.
 - **Filters:** an expression threshold plus general public rules. A rule that hits known targets flags instead of removing. 18,701 genes
   removed, none a known target.
 
-## 4. Validation: it finds targets it was never shown (~1 min 15 s)
+## 4. Validation: it finds targets it was never shown (~1 min)
 - **Held-out recall@100:** 0.235 (8 of 34 hidden known targets), against 0.059 for the DE baseline and 0.007 for random. That's about 4× DE.
 - **Helical's own benchmark** (top 5% of Open Targets associations without RNA evidence): 30 in our top 100, against 18 for DE and 5 for
   random.
-- **Held-out diseases**, never used for training: UC 0.28, psoriasis 0.50, RA 0.15, asthma 0.18, against 0.04 for Alzheimer's and 0 for
-  schizophrenia.
-- **What it means:** the pipeline learned immune-disease target biology, not "highly expressed" or "druggable". Caveat: it is not
-  IBD-specific, but these diseases share drugs (anti-TNF, anti-IL-23).
-- **If asked about controls:** ribosomal genes sit far below known targets (percentile 0.77 vs 0.97), and 17 of the top 20 genes appear in
-  every seed's top 100.
+- **Negative control:** highly expressed ribosomal genes sit at a median percentile of 0.77, against 0.97 for known targets, so the model is
+  not just rewarding expression.
+- **Stability:** 17 of the top 20 genes are in the top 100 of every random seed.
 
 ## 5. Example target: LILRB2, a myeloid brake our rule found (~1 min)
 - **How it was chosen:** a rule in the code takes the top-ranked gene that is not a training label, has no filter flag, and has above-median
@@ -62,13 +59,12 @@ Every number below is in the repo; the sources are listed at the end.
   overexpression and context-shift tests did not pass, so they were left out.
 - **"Why so few JAK/IL-23 genes?"** They are intracellular or T-cell genes whose evidence is genetic, not myeloid expression. A gut-compartment
   layer and T-cell labels were tested; neither passed the held-out test.
-- **"Is it IBD-specific?"** It learns immune-disease target biology; psoriasis and RA targets are recovered too. Gut-specific mechanisms
-  (epithelial barrier, gut-homing integrins) are our main limitation.
+- **"What are the limitations?"** Our features are measured in myeloid and stromal cells, so gut-specific mechanisms (epithelial barrier,
+  gut-homing integrins) are under-represented. Adding epithelial cells is the natural extension.
 - **"Why not just use Open Targets?"** Open Targets only supplies labels, scores are out of fold, and the circularity check enforces it.
 
 ## Sources
 - **Held-out recall, DE baseline and controls:** `outputs/gate_report.md`
-- **Held-out diseases:** `analysis/heldout_indication/heldout_gradient.md`
 - **Helical benchmark:** `analysis/benchmark_ot/helical_style_benchmark.md`
 - **Example target:** `outputs/example_target.md`
 - **Filters:** `outputs/filter_audit.csv`
