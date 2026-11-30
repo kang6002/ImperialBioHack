@@ -1,4 +1,4 @@
-"""A5 cross-talk feature (owner: Kang) -> features/crosstalk.csv. Ported from analysis/prototypes/build_features.py.
+"""A5 cross-talk feature -> features/crosstalk.csv.
 
 Source: OmniPath `ligrecextra` ligand-receptor pairs (curated, disease-agnostic). For each gene, from the ATLAS only:
   is_ligand, is_receptor                 member of any ligand-receptor pair (as source / target)
@@ -6,7 +6,7 @@ Source: OmniPath `ligrecextra` ligand-receptor pairs (curated, disease-agnostic)
   lr_partner_focus_logcpm                max focus-cell expression (log CPM) of its partners
   lr_partner_up_ivh                      max inflamed-vs-healthy DE z of its partners in focus labels (partner switched on)
   lr_partner_up_fib / lr_partner_up_mac  same, restricted to fibroblast / macrophage-monocyte partners (stromal-myeloid circuit)
-No disease evidence is read. The bucket-2 partner rule (TKER-5) uses lr_has_focus_partner + lr_partner_up_ivh at output time.
+No disease evidence is read. The optional bucket-2 partner rule uses lr_has_focus_partner + lr_partner_up_ivh at output time.
 Download: curl -o data/external/omnipath/lr.tsv "https://omnipathdb.org/interactions?datasets=ligrecextra&genesymbols=yes&format=tsv"
 """
 from __future__ import annotations
@@ -43,7 +43,7 @@ def build(cfg: dict) -> pd.DataFrame:
     F = pd.DataFrame(index=pd.Index(U, name="ensembl_id"))
     F["is_ligand"] = U.isin(lr.s).astype(float)
     F["is_receptor"] = U.isin(lr.t).astype(float)
-    # yes/no, not a count: curated partner COUNTS encode how well studied a gene is (Hannah's review, PLAN_EXPLAINED §2a)
+    # yes/no, not a count: curated partner COUNTS encode how well studied a gene is
     F["lr_has_focus_partner"] = (g.q_b1.sum().reindex(U).fillna(0) > 0).astype(float)
     F["lr_partner_focus_logcpm"] = g.q_cpm.max().reindex(U).fillna(0)
     for c, col in [("q_up", "lr_partner_up_ivh"), ("q_up_fib", "lr_partner_up_fib"), ("q_up_mac", "lr_partner_up_mac")]:

@@ -1,4 +1,4 @@
-"""FM-3 (BUILD_PLAN §3b): disease-context gene embeddings -> features/geneformer_context_shift.csv. Owner: Hannah.
+"""FM-3: disease-context gene embeddings -> features/geneformer_context_shift.csv.
 
 Geneformer (gf-12L-40M-i2048-CZI-CellxGene, the same checkpoint as FM-1, the axis and FM-2) is run LOCALLY on our own cells. Each gene gets
 a contextual embedding inside every cell where it's among the cell's top-2048 ranked genes. Per focus cell type, we compare the gene's mean
@@ -17,7 +17,7 @@ Per gene g and cell type k (only genes seen in >= MIN_N cells in BOTH conditions
   ctx_tested_k  1 if computed
 plus ctx_excess_max. Rows = every gene in features/universe.csv.
 
-Usage (needs torch + transformers; ~/biohack-helical/.venv-fm3):
+Usage (needs torch + transformers):
   python geneformer_context_shift.py --counts <focus_69k.h5ad> [--n-cells 300]
 """
 from __future__ import annotations

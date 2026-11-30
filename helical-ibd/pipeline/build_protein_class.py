@@ -1,4 +1,4 @@
-"""A1 protein class feature (owner: Kang) -> features/protein_class.csv. Systematic (Ed TKER-2): no hand-picked classes.
+"""A1 protein class feature -> features/protein_class.csv. Systematic: no hand-picked classes.
 
 Source: PANTHER 19.0 human sequence classification (disease-agnostic protein annotation, joined to Ensembl via HGNC id).
 Columns are chosen by a SIZE RULE only, never by name:

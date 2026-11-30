@@ -1,4 +1,4 @@
-"""S5 filters (owner: Harrish). apply_filters(df) -> DataFrame[ensembl_id, keep, reason, flag]; writes outputs/filter_audit.csv.
+"""S5 filters. apply_filters(df) -> DataFrame[ensembl_id, keep, reason, flag]; writes outputs/filter_audit.csv.
 
 Every rule is general: gene sets come from named public sources (filters.yaml, downloaded on first use), matched by Ensembl ID.
 No gene is named in this file. Remove-vs-flag is decided by a rule fixed before results (filters.yaml header):

@@ -1,10 +1,10 @@
-"""Contracts + circularity check (BUILD_PLAN S0/S4, owner Kang). Fixed; changing one needs a STATUS note + owner ack.
+"""Data contracts + circularity check.
 
   feature file  features/<name>.csv : ensembl_id (unique) + numeric columns only; ids ⊆ universe.csv
   labels file   outputs/labels.csv   : ensembl_id, tier (1 approved / 2 phase 3 / 3 phase 2), weight in (0, 1]
   filters       pipeline/filters.py  : apply_filters(df) -> DataFrame[ensembl_id, keep: bool, reason: str]
 
-Circularity rule (Hannah, binding): evidence may define labels, never features. circularity_check() fails the run if
+Circularity rule: evidence may define labels, never features. circularity_check() fails the run if
   (1) a feature column name looks evidence-derived (labels.EVIDENCE_COLUMNS or evidence vocabulary),
   (2) a feature builder script reads the label outputs or queries an evidence endpoint,
   (3) any single feature column separates labelled from unlabelled genes almost perfectly (AUROC > 0.95), which is
@@ -22,7 +22,7 @@ from common import ROOT
 
 EVIDENCE_NAME = re.compile(r"(^|_)(tier|weight|stage|phase|approved|clinical|trial|drug|chembl|opentarget|ot_score|"
                            r"assoc|gwas|literature|pubmed|citation|known_target|tractab|label)(_|$)", re.I)
-# A builder may READ labels for coverage reporting (Hannah's ceiling), but must never import the label loader or query
+# A builder may READ labels for coverage reporting, but must never import the label loader or query
 # an evidence endpoint; check (3) is the data-level guard against any leak that slips past this static check.
 EVIDENCE_CODE = re.compile(r"drugAndClinicalCandidates|associatedTargets|knownDrugs|associatedDiseases|"
                            r"^\s*(from labels import|import labels)\b", re.M)

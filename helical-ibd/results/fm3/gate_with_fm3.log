@@ -18,6 +18,6 @@ PRODUCTION, train on labels: disease-area share >= 0.4 (eval on production label
 PRODUCTION, train on labels: >= 2 phase-2 trials (or approved) (eval on production labels) recall@100 0.189 [0.171,0.200] imp 0.160 auprc 0.069  (178s)
 PRODUCTION, train on labels: <= 4 targets per drug (eval on production labels) recall@100 0.217 [0.171,0.283] imp 0.222 auprc 0.072  (195s)
 FULL: + axis + A2 pca16 (in-fold similarity)            recall@100 0.200 [0.174,0.226] imp 0.189 auprc 0.079  (198s)
-/Users/hanners/Documents/ImperialBioHack/helical-ibd/pipeline/gate.py:247: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+helical-ibd/pipeline/gate.py:247: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
   E = emb16.reindex(pool).fillna(0); has = (E.abs().sum(1) > 0)
-wrote /private/tmp/claude-501/-Users-hanners/47c7a624-7163-4eef-bea2-99aff7e779b7/scratchpad/fm3eval/out_ctx/gate_report.md
+wrote <scratch>/gate_report.md

@@ -1,11 +1,11 @@
-"""S3 labels (owner: Kang). The ONLY place external disease evidence enters the pipeline, and only as training labels.
+"""S3 labels. The ONLY place external disease evidence enters the pipeline, and only as training labels.
 
 get_known_targets(disease_ids) queries Open Targets `disease.drugAndClinicalCandidates` (ChEMBL-derived drugs + mechanisms of action) for
-each configured disease ID (TKER-1: programmatic only, no hand-mapped lists). Rules (general, apply to any gene / disease):
+each configured disease ID (programmatic only, no hand-mapped lists). Rules (general, apply to any gene / disease):
   - a gene is a known target if at least one drug that acts on it reaches phase >= min_stage for the disease,
     the drug hits <= max_targets_per_drug targets ("specific"), and its action type is not agonist-like
     (we rank targets to INHIBIT; agonist-only genes are not inhibition evidence);
-  - disease INTENT (Ed's Claude review, general rules against comorbidity/symptom/pan-indication drugs):
+  - disease INTENT (general rules against comorbidity/symptom/pan-indication drugs):
       (a) the drug is approved for the disease OR reached phase >= min_stage in >= min_trials distinct trials for it
           (one-off comorbidity trials, e.g. a statin or PPI tested once in IBD patients, fail);
       (b) >= min_disease_area_share of the drug's phase >= 2 indications lie in the query disease's own therapeutic areas
@@ -15,7 +15,7 @@ each configured disease ID (TKER-1: programmatic only, no hand-mapped lists). Ru
     housekeeping enzymes (nucleotide/sterol synthesis); learning from them teaches "metabolic enzyme = target", and common-essential
     genes are poor chronic-disease targets (the same rule as the S5 essentiality filter). Used on LABELS only, never as a feature.
   - tier = 1 approved / 2 phase 3 / 3 phase 2 (max over drugs and diseases);
-  - weight = config weights per tier (graded, J5) or 1.0 for all (equal-weight sensitivity, HHYH-4).
+  - weight = config weights per tier (graded) or 1.0 for all (equal-weight sensitivity).
 
 Outputs (outputs_dir):
   labels.csv         contract: ensembl_id, tier, weight      (labels_full; trainable = ∩ trainable buckets, done by run.py)

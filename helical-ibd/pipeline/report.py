@@ -1,9 +1,9 @@
-"""S7 outputs (owner: Kang): outputs/report.md + outputs/example_target.md, generated from the run, never hand-written.
+"""S7 outputs: outputs/report.md + outputs/example_target.md, generated from the run, never hand-written.
 
-Example-target rule (BUILD_PLAN S7, written before looking at the list): the highest-ranked gene that
+Example-target rule (written before looking at the list): the highest-ranked gene that
   (a) is NOT a training positive, (b) passes all filters, is eligible and carries no filter flag, and
   (c) has above-median (over the top N) contribution from BOTH atlas-derived features (atlas_*, crosstalk) AND Geneformer features.
-Fallback (TKER-6): if none qualifies, the highest-ranked non-training eligible gene, and the report says which evidence it rests on.
+Fallback: if none qualifies, the highest-ranked non-training eligible gene, and the report says which evidence it rests on.
 Contribution of a feature block for a gene = sum over its columns of (standardised coefficient x standardised value), from the
 production model's mean coefficients; Geneformer similarity is recomputed against all training positives for this explanation only.
 """
@@ -44,7 +44,7 @@ def pick_example(R: pd.DataFrame, blocks: pd.DataFrame, N: int) -> tuple[str, st
     if len(cand):
         return cand.index[0], "rule (non-training, eligible, above-median atlas AND Geneformer contribution)"
     nt = top[(top.known_target == 0) & unflagged]
-    return nt.index[0], "fallback TKER-6 (no gene met both above-median conditions; highest-ranked non-training gene)"
+    return nt.index[0], "fallback (no gene met both above-median conditions; highest-ranked non-training gene)"
 
 
 def write(cfg, od, R, X, src, coef, emb_sim, gate_md, N, labels_detail):
@@ -65,7 +65,7 @@ def write(cfg, od, R, X, src, coef, emb_sim, gate_md, N, labels_detail):
     for f_, v in c.items():
         val = feat.get(f_, np.nan); pc = pct.get(f_, np.nan)
         lines.append(f"| {f_} | {val:.3g} | {pc:.2f} | {v:+.3f} |" if pd.notna(val) else f"| {f_} (in-fold similarity) | | | {v:+.3f} |")
-    lines.append("\n*Humans only check that this is presentable; they do not choose it (J1, J6).*")
+    lines.append("\n*Humans only check that this is presentable; they do not choose it.*")
     (od / "example_target.md").write_text("\n".join(lines) + "\n")
     top = R[R.in_top] if "in_top" in R else R[R.eligible].head(N)
     ship = cfg["output"].get("ship_scores", "oof"); cap = cfg["output"].get("module_cap")

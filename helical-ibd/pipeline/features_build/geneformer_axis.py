@@ -1,15 +1,14 @@
-"""features/geneformer_axis.csv: donor-level association of each gene with the Geneformer healthy->inflamed disease axis
-(owner: Ed's Claude; BUILD_PLAN HHYH-5).
+"""features/geneformer_axis.csv: donor-level association of each gene with the Geneformer healthy->inflamed disease axis.
 
-Ported from archive/v1/helical-ibd/results/axis_gene_assoc.csv (Hannah's axis.py: Geneformer gf-12L-40M-i2048-CZI-CellxGene embedding of the
+Built from helical-ibd/results/upstream/axis_gene_assoc.csv (made by upstream/axis.py: Geneformer gf-12L-40M-i2048-CZI-CellxGene embedding of the
 69k focus cells; per-label axis from per-donor centroids; held-out donor AUC 0.73-0.83; gene score = Spearman rho between donor pseudobulk
 expression and donor-mean axis score). Per axis label:
   axis_rho_<label>      rho over all donors
   axis_rho_cd_<label>   rho within Crohn's donors only (guards against a pure disease-vs-healthy contrast)
   axis_tested_<label>   1 if the gene was tested in that label
 plus max columns. axis_max_rho / axis_max_rho_cd use only VALIDATED labels: general rule = primary-tier label (enough healthy donors)
-whose axis separates held-out donors with LOO AUC >= 0.8 (conventional "good discrimination"), from archive axis_validation.csv. This excludes
-ITGA4+ (AUC 0.73; its axis is compositional, Hannah's review). axis_max_rho_all / axis_max_rho_cd_all keep every label, for the gate to compare. Missing -> 0 with the tested flag. Note (Kang's prototype): redundant once other features are in;
+whose axis separates held-out donors with LOO AUC >= 0.8 (conventional "good discrimination"), from axis_validation.csv. This excludes
+ITGA4+ (AUC 0.73; its axis is compositional). axis_max_rho_all / axis_max_rho_cd_all keep every label, for the gate to compare. Missing -> 0 with the tested flag. Note: redundant once other features are in;
 kept so the Geneformer ablation is complete. No evidence-derived columns. Rows = every gene in features/universe.csv.
 """
 from pathlib import Path
@@ -17,8 +16,8 @@ from pathlib import Path
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[3]
-SRC = ROOT / "archive/v1/helical-ibd/results/axis_gene_assoc.csv"
-VAL = ROOT / "archive/v1/helical-ibd/results/axis_validation.csv"
+SRC = ROOT / "helical-ibd/results/upstream/axis_gene_assoc.csv"
+VAL = ROOT / "helical-ibd/results/upstream/axis_validation.csv"
 OUT = ROOT / "helical-ibd/features/geneformer_axis.csv"
 
 

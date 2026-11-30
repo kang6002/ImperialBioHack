@@ -1,5 +1,5 @@
-"""IBD-MECHANISM feature layer (EXTENDED_OPTIONS A2x + A4x; Hannah's request 05:45). Owner: Hannah.
-All from our atlas, no evidence, no per-gene choices (J1/J2). Output is STAGED in results/mechanism/ until the gate decides (EPMF).
+"""IBD-mechanism feature layer (A2x + A4x).
+All from our atlas, no evidence, no per-gene choices. Output is staged in results/mechanism/; the gate tested it and it is not in production.
 
 Unit = one donor x condition sample (individual_id, condition), using only focus cells (focus_69k.h5ad, raw counts).
 Pseudobulk per (unit, label): summed counts -> CPM -> log1p; a unit enters a label only with >= MIN_CELLS cells of that label.

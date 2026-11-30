@@ -3,36 +3,25 @@
 # Data (never commit)
 data/
 *.h5ad
-# TSVs anywhere except helical-ibd/results/ (results are fine to commit if <50 MB)
 *.tsv
 !helical-ibd/results/**/*.tsv
 
 # Python
 __pycache__/
 .ipynb_checkpoints/
-.venv/
-
-# Files over 50 MB: .gitignore cannot match by size, so check staged files before committing
-# (see helical-ibd/README.md).
+.pytest_cache/
+.venv*/
 
 # Secrets
 .env
 
-# Amass API response cache (re-fetchable, can be large)
-helical-ibd/results/amass_cache/
-
-# Open Targets API cache (re-fetchable)
-helical-ibd/results/opentargets_cache/
-
-# Europe PMC response cache (B4)
-helical-ibd/results/epmc_cache/
-helical-ibd/results/ctgov_cache/
-
-# API caches anywhere (incl. archive/v1 after the fresh start)
+# API response caches (re-fetchable)
 **/amass_cache/
 **/opentargets_cache/
 **/epmc_cache/
 **/ctgov_cache/
 
-# prototype external downloads (OmniPath, OT cache): re-fetch with the commands in V2_PROTOTYPE_FINDINGS.md
-helical-ibd/results/prototype/ext/
+# Local agent tooling
+.agents/
+.claude/
+skills-lock.json

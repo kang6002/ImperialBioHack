@@ -19,4 +19,4 @@
 | pathogenic_logcpm_inflamed | 2.32 | 0.94 | +0.228 |
 | de_n_rep | 2 | 0.95 | -0.219 |
 
-*Humans only check that this is presentable; they do not choose it (J1, J6).*
+*Humans only check that this is presentable; they do not choose it.*

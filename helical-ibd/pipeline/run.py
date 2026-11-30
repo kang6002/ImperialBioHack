@@ -1,10 +1,10 @@
-"""v2 target-discovery pipeline, one command (BUILD_PLAN §2; owner Kang).
+"""Target-discovery pipeline, one command.
 
   python helical-ibd/pipeline/run.py --config helical-ibd/pipeline/config.yaml [--refresh-labels]
 
 S0 config -> S1 universe/buckets -> S2 features/*.csv (atlas + Geneformer + protein class + cross-talk; NO evidence)
 -> S3 labels (programmatic OT query; labels only) -> circularity check -> S4 PU-bagged learner, family-grouped CV,
-out-of-fold score for every gene -> S5 filters (Harrish's filters.py) -> bucket-2 partner rule (TKER-5)
+out-of-fold score for every gene -> S5 filters (filters.py) -> optional bucket-2 partner rule
 -> S7 outputs/top_N.csv, ranking_full.csv, report.md, example_target.md. S6 gate report: pipeline/gate.py.
 Nothing in this code names a gene: every inclusion, exclusion and ordering comes from the learned score + general rules.
 """
@@ -91,7 +91,7 @@ def score(cfg: dict, X: pd.DataFrame, emb, bucket: pd.Series, lab: pd.DataFrame,
 
 
 def gene_modules(emb: pd.DataFrame, pool: pd.Index, k: int = 20) -> pd.Series:
-    """Data-derived modules (HHYH-1): k-means on the Geneformer gene embeddings of the pool; -1 = no embedding."""
+    """Data-derived modules: k-means on the Geneformer gene embeddings of the pool; -1 = no embedding."""
     from sklearn.cluster import KMeans
     E = emb.reindex(pool).fillna(0); has = E.abs().sum(1) > 0
     mod = pd.Series(-1, index=pool)
@@ -115,9 +115,9 @@ def capped_top(s: pd.Series, mod: pd.Series, cap, k=100) -> list:
 
 
 def apply_filters(df: pd.DataFrame) -> pd.DataFrame:
-    """Harrish's S5 module if present; otherwise keep everything and say so."""
+    """The S5 filter module if present; otherwise keep everything and say so."""
     try:
-        from filters import apply_filters as f  # pipeline/filters.py (owner Harrish)
+        from filters import apply_filters as f  # pipeline/filters.py
         return validate_filters(f(df.copy()), pd.Index(df.ensembl_id))
     except ImportError:
         return pd.DataFrame({"ensembl_id": df.ensembl_id, "keep": True, "reason": "filters.py not yet provided", "flag": ""})
@@ -133,7 +133,7 @@ def main():
     od = p(cfg, "outputs_dir"); od.mkdir(parents=True, exist_ok=True)
     bucket, lab, X, src, emb = load_inputs(cfg, a.refresh_labels)
     y_all = pd.Series(1, index=lab.ensembl_id)
-    checks = circularity_check(X, src, y_all, [Path(__file__).parent, Path(__file__).parent / "features_build"])
+    checks = circularity_check(X, src, y_all, [Path(__file__).parent, Path(__file__).parent / "features_build", Path(__file__).parent / "features_build/upstream"])
     print("circularity check passed:", *checks, sep="\n  ")
     seeds = cfg["learner"]["seeds"][: a.seeds] if a.seeds else cfg["learner"]["seeds"]
     S, C, y, train = score(cfg, X, emb, bucket, lab, seeds)
@@ -141,7 +141,7 @@ def main():
     R = pd.DataFrame({"score": S.mean(axis=1), "score_sd": S.std(axis=1), "bucket": bucket.reindex(S.index)})
     R["oof_score"] = R.score                      # always kept: the validated, out-of-fold score
     ship = cfg["output"].get("ship_scores", "oof")
-    if ship == "full_fit":                        # Ed's decision: validate out of fold, rank with ONE model fit on all labels
+    if ship == "full_fit":                        # validate out of fold, rank with ONE model fit on all labels
         ln = cfg["learner"]
         C_full = float(pd.Series(cfg.get("_chosen_C", [0.01])).mode().iloc[0]) if ln["C"] == "auto" else ln["C"]
         w = lab.set_index("ensembl_id").weight
@@ -158,9 +158,9 @@ def main():
     R["keep"] = F.keep.reindex(R.index).fillna(True); R["filter_reason"] = F.reason.reindex(R.index)
     # optional `flag` column (S5 plan): a flagged gene keeps its rank, is listed in the report and cannot be the example target
     R["flag"] = (F["flag"].reindex(R.index) if "flag" in F else pd.Series("", index=R.index)).fillna("").astype(str)
-    # TKER-5 (only if output.bucket2_partner_gate): bucket 2 only via a bucket-1 ligand/receptor partner UP in inflamed focus cells
+    # Only if output.bucket2_partner_gate: bucket 2 only via a bucket-1 ligand/receptor partner UP in inflamed focus cells
     if not cfg["output"].get("bucket2_partner_gate", False):
-        partner = pd.Series(True, index=R.index)      # XXKF: every scored gene is eligible; no bucket-specific rule
+        partner = pd.Series(True, index=R.index)      # every scored gene is eligible; no bucket-specific rule
     elif {"lr_has_focus_partner", "lr_partner_up_ivh"} <= set(X.columns):
         partner = ((X.lr_has_focus_partner > 0) &
                    (X.lr_partner_up_ivh >= cfg["output"].get("bucket2_partner_min_z", 1.96))).reindex(R.index).fillna(False)
@@ -183,7 +183,7 @@ def main():
     imp.sort_values("coef", key=abs, ascending=False).to_csv(od / "feature_importance.csv")
     pool = R.index[(R.bucket == 1)]
     m = learner.metrics(R.oof_score, y, R.tier, pool, cfg["gate"]["top_k"])
-    ms = learner.metrics(R.oof_score, y, R.tier, R.index[R.eligible], cfg["gate"]["top_k"])   # the SHIPPED list (Hannah's review)
+    ms = learner.metrics(R.oof_score, y, R.tier, R.index[R.eligible], cfg["gate"]["top_k"])   # the SHIPPED list
     m.update({f"shipped_{k}": v for k, v in ms.items()})
     print(f"shipped list (all scored buckets, after filters): recall@100 {ms['recall_at_k']:.3f} ({ms['hits_at_k']}/{ms['n_pos']}), "
           f"importance-weighted {ms['imp_recall_at_k']:.3f}; nested C choices {pd.Series(cfg.get('_chosen_C', [])).value_counts().to_dict()}")

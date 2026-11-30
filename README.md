@@ -1,150 +1,156 @@
 # IBD Target Discovery from Single-Cell Data and Geneformer
 
-**Imperial BioHack 2026, Helical track.**
+A reproducible pipeline that ranks genes as candidate drug targets. It combines donor-level single-cell transcriptomics, ligand–receptor
+context and the Geneformer foundation model. This repository applies it to ileal Crohn's disease, using the IBDverse terminal-ileum atlas
+(300,000 cells, 343 donors).
 
-This repository contains a reproducible pipeline that ranks every gene in the IBDverse terminal-ileum single-cell atlas (300,000 cells,
-343 donors) as a candidate drug target for ileal Crohn's disease. It combines donor-level transcriptomics, ligand–receptor context and the
-Geneformer foundation model.
+It was built for the Helical track of Imperial BioHack 2026.
 
----
+> **Research use only.** The output is a list of hypotheses for follow-up, not validated targets or medical advice.
 
-## Executive summary
-
-**Problem.** The brief was to nominate and rank 100 drug targets for inflammatory bowel disease, focusing on fibroblasts and macrophages.
-- The ranking had to be driven by the data and a biological foundation model, not by existing target databases.
-- It also had to cover both known and novel targets.
-
-**Approach.** We built a general target-discovery pipeline rather than a hand-curated list.
-- **One command, no gene named in the code.** A single run ranks all genes, and every inclusion, exclusion and ordering comes from a learned
-  score plus general rules.
-- **Disease-agnostic.** The disease, atlas, cell types and list length are configuration, so the same code runs for another disease or
-  dataset.
-- **Evidence is used for labels only.** External clinical evidence (Open Targets) defines training labels and never enters the features.
-  An automated circularity test stops the run if it ever does.
-- **Validated out of fold.** Every gene is scored by a model that never saw its own label or its gene family.
-
-**Result.** The pipeline recovers held-out known IBD drug targets at **4× the rate of a differential-expression baseline and 34× random**.
-
-| Validation (held-out targets, 20 seeds, 95% interval) | This pipeline | DE baseline | Random |
-|---|---|---|---|
-| Recall@100 of held-out IBD drug targets | **0.235** [0.175, 0.294] | 0.059 | 0.007 |
-| Ulcerative-colitis targets never used in training (18) | **0.28** (5/18; p ≈ 10⁻⁷) | – | 0.007 |
-| KEGG "Inflammatory bowel disease" genes in the top 100 | **8/46** (FDR 3 × 10⁻⁹) | 2/46 | – |
-
-- **Disease-specific, not generic druggability.**
-  - Recovery is high for held-out immune-mediated indications: psoriasis 0.50, UC 0.28, asthma 0.18, RA 0.15.
-  - It's near random for non-immune controls: Alzheimer's 0.04, type 2 diabetes 0.09, schizophrenia 0.
-- **Known and novel.** 10 of the top 100 are current IBD drug targets (e.g. TNF, IL1B, IL6, ICAM1, CXCR1/2, S1PR1); the other 90 are not.
-- **Biology covered.** The list spans cytokine signalling, leukocyte trafficking and adhesion, chemokine recruitment, innate sensing,
-  complement, myeloid checkpoints and tissue remodelling.
-
-**Honest limits.**
-- **Geneformer's measured contribution is not significant:** recall@100 changes by +0.010 [−0.059, +0.074] when all Geneformer features
-  are removed.
-- **In-silico perturbation was excluded.** Overexpression (pretrained and fine-tuned) failed its pre-registered control, so it plays no
-  part in the ranking.
-- **The list is mostly ligands and receptors,** because the training targets are. 98 of the top 100 are secreted or membrane proteins.
-- **Some targets need activating, not blocking.** About 15 of the 100 are immune "brakes"; LILRB2, the example target, is one of them.
-- **Transcript is not protein.** All features come from RNA, and the scope is ileal Crohn's disease only.
-
----
-
-## Pipeline
+## How it works
 
 ```
- IBDverse atlas (300k cells, 343 donors)                      Open Targets: IBD drug programmes
-        │                                                                │  (labels only)
-        ▼                                                                ▼
- S1 Gene universe ── expressed in focus cells?          S3 Labels: phase ≥2, selective, non-agonist,
-        │             (≥10 CPM or ≥5% detection)            disease-focused, not common-essential
-        ▼                                                    → 48 targets, graded by clinical stage
- S2 Features (features/*.csv, data and model only)                        │
-    • donor-level pseudobulk DESeq2 (inflamed / uninflamed / healthy)     │
-    • expression level and cell-type specificity                         │
-    • ligand–receptor partner expression in focus cells (OmniPath)       │
-    • protein class / localisation (PANTHER, systematic)                 │
-    • Geneformer: per-cell-type disease-axis association                 │
-      + in-fold gene-embedding similarity                                │
-        │                                                                │
-        └──────────────► circularity test (evidence never a feature) ◄────┘
-                                        │
-                                        ▼
- S4 Positive-unlabelled bagged logistic regression, family-grouped CV, out-of-fold score for every gene
-                                        │
-                                        ▼
- S5 General filters (public sources; removed or flagged, with a stated reason) → S6 validation gate → S7 ranked list + report
+ Single-cell atlas                          Open Targets drug programmes
+        │                                              │
+        ▼                                              ▼
+ Features for every gene                         Training labels
+   • expression and specificity                  (never used as features)
+   • donor-level differential expression               │
+   • ligand–receptor partner expression                │
+   • Geneformer disease axis and embeddings            │
+        │                                              │
+        └───────────────► leakage check ◄──────────────┘
+                                │
+                                ▼
+          Positive-unlabelled model, scored out of fold
+                                │
+                                ▼
+              General filters → ranked list + report
 ```
 
-| Stage | Method | Why |
-|---|---|---|
-| **Data** | 69,005 focus cells: fibroblasts, four macrophage states and two monocyte states | Monocytes are included because recruited monocytes replace resident macrophages in inflamed ileum. |
-| | Pseudobulk per donor (≥10 cells); DESeq2 adjusted for cohort, sex, age and cell count; replication across discovery and replication cohorts | The donor, not the cell, is the unit of replication. |
-| **Foundation model** | Geneformer `gf-12L-40M-i2048-CZI-CellxGene` embeds every focus cell | — |
-| | A healthy→inflamed axis between donor centroids classifies held-out donors (AUC 0.815–0.834) | Uninflamed Crohn's donors fall between the two, so the axis captures a graded disease state. |
-| | Each gene's correlation with the axis is a feature, as is its pretrained-embedding similarity to training targets, computed in-fold | — |
-| **Labels** | Open Targets `drugAndClinicalCandidates` for Crohn's disease + IBD | Programmatic only, no hand-curated list. |
-| | Five general rules, each with a stated reason | No drug or gene is named. |
-| | Weights 1.0 / 0.8 / 0.6 for approved / phase 3 / phase 2 | The most established targets should rank highest. |
-| **Learner** | Positive-unlabelled bagging (unlabelled ≠ negative); L2 logistic regression with C chosen by nested CV; 5-fold CV grouped by PANTHER gene family | Paralogues never sit on both sides of a split. |
-| **Filters** | 13 rules from public sources (HGNC, DepMap, HPO, MGI) | — |
-| | A rule removes genes only if its hits are *not* enriched for known targets; otherwise it flags them, and they keep their rank | 18,701 genes removed, none of them a known target. |
-| **Validation** | Random and DE baselines; held-out indications; partner-shuffle and ribosomal negative controls; rank stability over seeds | Every design choice was kept only if held-out recall improved. |
+- **No hand-picked genes.** Ranking comes from a learned score and general rules.
+- **Evidence is used only for labels.** The run stops if the leakage check finds evidence in the features.
+- **Out-of-fold scores.** Each gene is scored by a model that saw neither its label nor its gene family.
+- **Config-driven scoring.** Disease IDs, label rules and list length are set in one file.
+  [Adapting it](#adapt-it-to-another-dataset) to another atlas also means rebuilding the features.
 
-**Example target, selected by rule rather than by hand: LILRB2 (rank 7).**
-- **Selection rule:** the highest-ranked gene that is not a training label, passes every filter, and has above-median support from both the
-  atlas and Geneformer.
-- **Evidence:** its partner HLA-F rises in inflamed fibroblasts (z = 6.33), and LILRB2 tracks the ITGA4⁺ macrophage disease axis
-  (ρ = 0.66).
-- **Hypothesis:** fibroblast → macrophage inhibitory signalling.
-- **Direction:** LILRB2 is an inhibitory receptor, so the therapeutic direction is agonism.
+The full method is in [`helical-ibd/docs/METHOD.md`](helical-ibd/docs/METHOD.md).
 
----
+## Results
 
-## Submission
+We hid whole gene families during training and counted how many of their known IBD targets ranked in the top 100. This check covers the
+14,262 genes expressed in focus cells, before filtering. The final list covers the whole atlas after filtering, where recall@100 is 0.194 across
+all 48 labelled targets.
 
-| File | Contents |
+| Method | Recall@100 (34 targets) |
 |---|---|
-| [`helical-ibd/outputs/top_100_ensembl.csv`](helical-ibd/outputs/top_100_ensembl.csv) | **Final submission:** `rank, ensembl_id` (100 genes) |
-| [`helical-ibd/outputs/top_100.csv`](helical-ibd/outputs/top_100.csv) | The same list with gene symbols |
-| [`helical-ibd/outputs/ranking_full.csv`](helical-ibd/outputs/ranking_full.csv) | Every scored gene: score, spread across seeds, bucket, filter reasons and flags |
-| [`helical-ibd/outputs/gate_report.md`](helical-ibd/outputs/gate_report.md) | Validation gate: all settings, ablations, controls and confidence intervals |
-| [`RATIONALE.md`](RATIONALE.md) · [`helical-ibd/RATIONALE_SHORT.md`](helical-ibd/RATIONALE_SHORT.md) | Biological rationale (full and half-page versions) |
-| [`helical-ibd/METHOD.md`](helical-ibd/METHOD.md) | Method, stage by stage |
-| [`helical-ibd/results/final_list_annotated.md`](helical-ibd/results/final_list_annotated.md) | Top 100 annotated after ranking: function, IBD status, flags. Not used in scoring |
-| [`helical-ibd/pipeline/experiments/TEAM_SUMMARY.md`](helical-ibd/pipeline/experiments/TEAM_SUMMARY.md) | Post-freeze experiments: directional cross-talk, protein-class split, partner shuffle (report only) |
+| **This pipeline** | **0.235** [0.175, 0.294] |
+| Differential-expression baseline | 0.059 |
+| Random | 0.007 |
 
-The submitted list is tagged **`v2-final`**.
+The value is the mean of 20 cross-validation seeds. The interval covers the central 95% of seeds, so it shows sensitivity to how the data is
+split, not uncertainty across patient cohorts.
 
-## Reproduce
+- **Held-out disease:** 5 of 18 focus-expressed ulcerative colitis targets that weren't training labels rank in the same top 100 (0.28,
+  p ≈ 10⁻⁷). The final list includes 4 held-out ulcerative colitis targets.
+- **Other immune diseases:** recall is 0.50 for psoriasis, 0.18 for asthma and 0.15 for rheumatoid arthritis.
+- **Non-immune controls:** recall is lower: 0.09 for type 2 diabetes, 0.04 for Alzheimer's disease and 0 for schizophrenia. Type 2 diabetes
+  is still 13 times above random, so the signal is not purely immune-specific.
+- **Pathways:** the top 100 includes 8 of 46 KEGG IBD-pathway genes (FDR 3 × 10⁻⁹), against 2 for the baseline.
+- **Known and unlabelled genes:** 10 of the top 100 are known targets under our label rules. The other 90 are unlabelled, which doesn't mean
+  they have never been studied.
 
-The committed outputs were produced with Python 3.10 and the pinned versions in `helical-ibd/pipeline/requirements.txt`. With those
-versions, `run.py` regenerates `top_100.csv` exactly. Newer library versions can change the cross-validation folds and so the exact ranking.
+### Limitations
+
+- **Geneformer gave no measurable gain.** Adding its features changed recall@100 by +0.010 [−0.059, +0.074]. Overexpression tests failed
+  their pre-set control and are not used in the score.
+- **Partner features help, but specific pairs are unproven.** Adding them raised recall@100 by 0.125, but shuffled partner networks kept most
+  of the gain. Don't read individual pairs as the reason a gene ranks highly.
+- **Few labels.** With 34 trainable targets, small differences between models can't be detected.
+- **Narrow target classes.** 99 of the top 100 genes are annotated as ligands or receptors, reflecting the training labels.
+- **No direction of effect.** About 15 of the top 100 may need activating rather than inhibiting. See the
+  [review](helical-ibd/results/review/direction_of_effect.md).
+- **RNA only, ileum only.** Protein levels and other tissues are not measured.
+
+### Example: LILRB2 (rank 7)
+
+A rule selects the example: the highest-ranked gene that isn't a training label, has no filter flag, and has above-median support from both
+the atlas and Geneformer. LILRB2 is an inhibitory receptor, so the hypothesis is **activation, not blockade**. Its partner HLA-F rises in
+inflamed fibroblasts (z = 6.33), but this doesn't show that the two proteins interact in tissue. See the
+[evidence table](helical-ibd/outputs/example_target.md).
+
+## Quick start
+
+You need **Python 3.10** and an internet connection for the first run. The feature tables are included, so you don't need the atlas. Run
+these commands from the repository root:
 
 ```bash
-python3.10 -m venv .venv310 && source .venv310/bin/activate
-pip install -r helical-ibd/pipeline/requirements.txt          # if PyYAML 5.4.1 fails to build, PyYAML 6 gives identical results
+git clone https://github.com/kang6002/ImperialBioHack.git
+cd ImperialBioHack
+python3.10 -m venv .venv
+source .venv/bin/activate
+pip install -r helical-ibd/pipeline/requirements.txt
 
-python helical-ibd/pipeline/run.py --config helical-ibd/pipeline/config.yaml   # ranking + report (~20 s)
-python helical-ibd/pipeline/gate.py                                            # validation gate, 20 seeds
-python helical-ibd/pipeline/test_circularity.py                                # leakage tests (3 × PASS)
+python helical-ibd/pipeline/run.py --config helical-ibd/pipeline/config.yaml
 ```
 
-- The feature tables in `helical-ibd/features/` are committed.
-- Public reference files (HGNC, PANTHER, OmniPath, HPO, MGI) and Open Targets queries download on first run.
-- The raw atlas (`.h5ad`, about 2.1 GB) is only needed to rebuild features; see [`helical-ibd/README.md`](helical-ibd/README.md).
+This writes the ranking and report to `helical-ibd/outputs/`, replacing the copies there. The model takes under a minute; the first run takes
+longer because it downloads public reference data.
+
+| Command | What it does |
+|---|---|
+| `python helical-ibd/pipeline/test_circularity.py` | Runs the leakage tests |
+| `bash helical-ibd/pipeline/check_reproducibility.sh` | Re-runs the pipeline in a temporary copy and compares the top 100 |
+| `python helical-ibd/pipeline/gate.py` | Runs the full validation (20 seeds; slow) and overwrites the gate report |
+| `python helical-ibd/pipeline/run.py --refresh-labels` | Rebuilds the labels from Open Targets, which can change the ranking |
+
+**Use the pinned versions.** Newer pandas and scikit-learn versions produced a different ranking in our tests. Public databases also change,
+so a run with fresh downloads may differ over time.
+
+## Outputs
+
+| File in `helical-ibd/outputs/` | Contents |
+|---|---|
+| [`top_100.csv`](helical-ibd/outputs/top_100.csv) | Top 100: rank and gene symbol |
+| [`top_100_ensembl.csv`](helical-ibd/outputs/top_100_ensembl.csv) | The same list with Ensembl IDs. This is a saved copy that `run.py` doesn't update |
+| [`ranking_full.csv`](helical-ibd/outputs/ranking_full.csv) | Every scored gene, with its score, filter decision and flags |
+| [`report.md`](helical-ibd/outputs/report.md) | Run report |
+| [`gate_report.md`](helical-ibd/outputs/gate_report.md) | Validation, ablations and controls |
+| [`filter_audit.csv`](helical-ibd/outputs/filter_audit.csv) | What each of the 11 filter rules did, and why |
+
+There is also an [annotated top 100](helical-ibd/results/final_list_annotated.md). Its annotations were added after ranking and don't affect
+the scores.
+
+## Adapt it to another dataset
+
+**Add a feature:** put a CSV in `helical-ibd/features/` with `ensembl_id` and numeric columns. The next run picks it up automatically. See the
+[feature guide](helical-ibd/features/README.md).
+
+**Use another disease or atlas:**
+1. Set the disease IDs and label rules in [`config.yaml`](helical-ibd/pipeline/config.yaml).
+2. Rebuild the feature tables. The builders in `pipeline/features_build/` contain IBDverse cell-type and condition names, so edit those first.
+3. Choose phenotype terms for the direction-of-effect filter, and rebuild the composition table, as set in
+   [`filters.yaml`](helical-ibd/pipeline/filters.yaml).
+4. Run `run.py --refresh-labels`, then validate with `gate.py`. Don't assume the IBD results carry over.
+
+Data download and feature-building steps are in [`helical-ibd/README.md`](helical-ibd/README.md).
 
 ## Repository layout
 
 ```
 helical-ibd/
-  pipeline/     run.py, config.yaml, labels.py, learner.py, filters.py, gate.py, report.py, feature builders, experiments/
-  features/     one CSV per feature module (ensembl_id + numeric columns); universe.csv = gene index and expression bucket
-  outputs/      submission files, full ranking, gate report, filter audit
-  results/      analyses supporting the rationale (foundation-model controls, functional checks, figures)
-  team/         coordination log (STATUS.md, REVIEWS.md, handoffs)
-  *.md          design documents: NORTH_STAR, BUILD_PLAN, PRINCIPLES, JUDGE_NOTES, METHOD
-archive/v1/     first submission (42.94/100), kept for reference; v2 was rebuilt from scratch in response to judge feedback
+├── pipeline/     scoring, labels, filters, validation and feature builders
+├── features/     input feature tables
+├── outputs/      ranked lists and reports
+├── analysis/     supporting analyses, including negative results
+├── results/      data and results behind the features and reports
+├── docs/         method, biological rationale and presentation
+└── team/         a note from the team
 ```
+
+Further reading: [biological rationale](helical-ibd/docs/RATIONALE.md) ([short version](helical-ibd/docs/RATIONALE_SHORT.md)) and
+[follow-up experiments](helical-ibd/pipeline/experiments/SUMMARY.md).
 
 ## Team
 
@@ -158,6 +164,6 @@ Built with Claude Code and Devin as coding agents, alongside the Helical platfor
 ## Acknowledgements
 
 Thanks to Helical and the Imperial BioHack organisers, and to the authors of the IBDverse atlas, Geneformer, Open Targets, PANTHER, OmniPath,
-HGNC, HPO and MGI.
+HGNC, HPO, MGI and DepMap. Their data and models have their own terms of use.
 
 A note from the team: [`helical-ibd/team/thanks_guys.txt`](helical-ibd/team/thanks_guys.txt).

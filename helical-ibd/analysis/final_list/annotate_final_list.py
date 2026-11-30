@@ -1,4 +1,4 @@
-"""Annotated final top 100 (descriptive, for humans; nothing feeds the pipeline). Owner: Hannah.
+"""Annotated final top 100 (descriptive, for humans; nothing feeds the pipeline).
 
 Columns: rank, gene, ensembl_id, annotation = UniProt function summary (reviewed human entry, first sentence) + IBD status:
   - "KNOWN IBD DRUG TARGET (approved | phase 3 | phase 2)": a production label (programmatic OT clinical targets);
@@ -60,7 +60,7 @@ def main():
         g = t.gene; f = full.loc[g] if g in full.index else None
         e = f.ensembl_id if f is not None else ""
         lit, gen = ot.get(e, (0.0, 0.0))
-        # post-hoc, descriptive labels only (Hannah, 07:30): the ranking never sees these; wording avoids implying OT drove the order (J2)
+        # post-hoc, descriptive labels only: the ranking never sees these; wording avoids implying OT drove the order
         if e in lab.index:
             status = f"Known IBD drug target, a training example ({TIER.get(int(lab.at[e, 'tier']), 'clinical')})"
         elif lit >= 0.3 or gen >= 0.5:
@@ -77,9 +77,9 @@ def main():
     D = pd.DataFrame(rows)
     dst = ROOT / "helical-ibd/results/final_list_annotated.csv"
     D.to_csv(dst, index=False)
-    md = ["# Final top 100 (KEEP, outputs 50e6887), annotated", "",
+    md = ["# Final top 100, annotated", "",
           "*`analysis/final_list/annotate_final_list.py`. Function = UniProt (reviewed human) summary, first sentence.*", "",
-          "> **How the order was made:** the learner's out-of-fold score from atlas + Geneformer features only, after Harrish's filters. Open Targets",
+          "> **How the order was made:** the learner's out-of-fold score from atlas + Geneformer features only, after the filters. Open Targets",
           "> is used ONLY to choose the ~34 training examples (circularity test passes). **The status labels below are a POST-HOC description",
           "> added after ranking; the model never sees them.** They are not a justification for the ranking.", "",
           "**Status labels:**",

@@ -1,11 +1,11 @@
-"""P4: figures for the demo video and rationale (BUILD_PLAN Hannah checklist). Owner: Hannah. Reads outputs only; rerun after the final run.
+"""Figures for the report. Reads outputs only; rerun after the final run.
 
   fig1_feature_importance.png   sum |standardised coef| per feature file (what drives the ranking)
   fig2_gate_ladder.png          out-of-fold recall@100 with 95% CI: random, DE baseline, atlas -> +protein class -> +cross-talk ->
                                 production, and production WITHOUT Geneformer (the model-use ablation, shown whatever it says)
   fig3_foundation_model_tests.png  the pre-registered perturbation controls (zero-shot FM-2, fine-tuned FM-4): AUROC known targets vs
                                 matched random genes per cell type, with 95% CI; plus the fine-tuned model's held-out disease-state AUROC
-  fig4_disease_axis.png         Geneformer healthy -> inflamed axis: donor-level scores by condition per focus label (v1 axis.py output)
+  fig4_disease_axis.png         Geneformer healthy -> inflamed axis: donor-level scores by condition per focus label (upstream/axis.py output)
 
 Usage: python make_figures.py [--out helical-ibd/results/figures]
 """
@@ -43,7 +43,7 @@ def fig_importance(dst: Path):
 
 def fig_ladder(dst: Path):
     g = pd.read_csv(OUT / "gate_results.csv")
-    # final (JCUA) design: protein class is not in production, so the ladder shows production and its two ablations
+    # final design: protein class is not in production, so the ladder shows production and its two ablations
     want = [("random (expected)", "Random"), ("DE baseline: pooled focus DESeq2", "DE baseline"),
             ("atlas only (expression + DE)", "Atlas only"), ("PRODUCTION minus the cross-talk file (", "Production − cross-talk"),
             ("PRODUCTION minus ALL Geneformer", "Production − Geneformer"), ("PRODUCTION (config)", "Production")]
@@ -86,7 +86,7 @@ def fig_fm_tests(dst: Path):
 
 
 def fig_axis(dst: Path):
-    d = pd.read_csv(ROOT / "archive/v1/helical-ibd/results/axis_donor_scores.csv")
+    d = pd.read_csv(ROOT / "helical-ibd/results/upstream/axis_donor_scores.csv")
     labs = [l for l in ["Fibroblasts", "Macrophages CD163-hi", "Macrophages CD163-lo"] if l in set(d.label)]
     conds = ["Healthy", "CD_uninflamed", "CD_inflamed"]
     fig, axs = plt.subplots(1, len(labs), figsize=(8.2, 3.0), sharey=True)

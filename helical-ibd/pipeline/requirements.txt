@@ -1,7 +1,8 @@
-# Versions the committed outputs/ were produced with (python 3.10). run.py is deterministic for a fixed set of versions.
+# Python 3.10. run.py is deterministic for a fixed set of versions; these reproduce the committed top_100.csv.
+# PyYAML was 5.4.1 originally. That version no longer builds, and 6.0.4 gives an identical ranking.
 numpy==2.2.6
 pandas==2.3.3
 scikit-learn==1.7.2
 scipy==1.15.3
-PyYAML==5.4.1
+PyYAML==6.0.4
 certifi

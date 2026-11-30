@@ -1,4 +1,4 @@
-"""Circularity test (BUILD_PLAN S4). Run: .venv/bin/python -m pytest helical-ibd/pipeline/test_circularity.py
+"""Circularity test. Run: .venv/bin/python -m pytest helical-ibd/pipeline/test_circularity.py
 (or plain python). Checks the real features/ directory, plus that the check actually catches a planted leak."""
 from __future__ import annotations
 
@@ -25,7 +25,7 @@ def _load():
 
 
 def _dirs():
-    return [Path(__file__).parent, Path(__file__).parent / "features_build"]
+    return [Path(__file__).parent, Path(__file__).parent / "features_build", Path(__file__).parent / "features_build/upstream"]
 
 
 def test_real_features_pass():

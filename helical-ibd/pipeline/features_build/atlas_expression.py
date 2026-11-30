@@ -1,6 +1,6 @@
-"""S1 universe + atlas expression features (BUILD_PLAN S1 / features/atlas_expression.csv). Owner: Hannah.
+"""S1 universe + atlas expression features (features/atlas_expression.csv).
 
-Input: the per (label x condition) profile cache built by archive/v1/helical-ibd/analysis/profiles.py
+Input: the per (label x condition) profile cache built by pipeline/features_build/upstream/profiles.py
        (pseudobulk CPM = 1e6 * sum(counts) / sum(library sizes); detection = cells with count > 0 / cells).
 Output:
   features/universe.csv          ensembl_id, bucket
@@ -93,7 +93,7 @@ def build(profiles: str, focus: list[str], pathogenic: list[str], cpm_min: float
         "pathogenic_logcpm_inflamed": lg(stack(cpm_inf, pathogenic).max(0)),
         "fibro_logcpm_inflamed": lg(stack(cpm_inf, fib).max(0)),
         "nonfocus_logcpm": lg(stack(cpm_all, nonfocus).max(0)),
-        "specificity_tau": tau,  # (no bucket column here: the bucket is a gate in universe.csv, not a feature; Kang's review)
+        "specificity_tau": tau,  # (no bucket column here: the bucket is a gate in universe.csv, not a feature)
     })[detected]
     return uni, X
 
@@ -101,7 +101,7 @@ def build(profiles: str, focus: list[str], pathogenic: list[str], cpm_min: float
 def ceiling(uni: pd.DataFrame, labels_csv: str):
     L = pd.read_csv(labels_csv)
     stage = L.get("max_stage_specific_inhibitory")
-    if stage is not None:  # archived OT pull (prior_clinical_ot.csv)
+    if stage is not None:  # Open Targets pull with clinical stages
         L = L[(stage >= 2) & (L.get("agonist_only", False) != True)]  # noqa: E712
     b = L[["ensembl_id"]].merge(uni, how="left").bucket.fillna(0).astype(int)
     n = len(b)

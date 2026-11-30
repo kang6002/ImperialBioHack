@@ -1,4 +1,4 @@
-"""FM-2 (BUILD_PLAN §3b): Geneformer single-gene overexpression -> features/geneformer_oe.csv. Owner: Hannah.
+"""FM-2: Geneformer single-gene overexpression -> features/geneformer_oe.csv.
 
 Inputs: per-gene shift tables written by `oe_control.py analyze` (control run, and the screen run once it exists). All runs share the same
 seeded healthy panels and anchors, so their shifts are comparable and are simply merged (a gene perturbed in both keeps the control value).
@@ -11,7 +11,7 @@ Columns (rows = every gene in features/universe.csv):
                                                  (their mean and SD), so values are comparable across cell types. NaN if not perturbed.
   oe_z_max                                       max of the three z-scores (NaN if not perturbed)
   screened                                       1 if perturbed. Selection flag, NOT a learner feature (it encodes which genes were chosen;
-                                                 excluded in config.yaml). The gate uses OE as a re-ranker inside the screened set (Kang's review).
+                                                 excluded in config.yaml). The gate uses OE as a re-ranker inside the screened set.
 No evidence-derived columns: the label status of control genes is not written here.
 """
 from __future__ import annotations

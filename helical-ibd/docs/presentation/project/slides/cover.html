@@ -1,0 +1,19 @@
+<section id="cover" class="dark" style="justify-content:center;" data-transition="fade">
+<p class="eyebrow">IMPERIALBIOHACK · HELICAL IBD TRACK · TEAM LA PRESIÓN</p>
+<h1 style="width:1600px;">Learning what an IBD drug target looks like</h1>
+<div class="steps">
+<div class="stepcard anim" style="--i:0;"><p class="sn">1</p><p class="st">Build a gene universe</p></div>
+<div class="stepcard anim" style="--i:1;"><p class="sn">2</p><p class="st">Pseudobulk counts per donor</p></div>
+<div class="stepcard anim" style="--i:2;"><p class="sn">3</p><p class="st">Compute atlas and Geneformer features</p></div>
+<div class="stepcard anim" style="--i:3;"><p class="sn">4</p><p class="st">Take known-target labels from Open Targets</p></div>
+<div class="stepcard anim" style="--i:4;"><p class="sn">5</p><p class="st">Score every gene out of fold</p></div>
+<div class="stepcard anim" style="--i:5;"><p class="sn">6</p><p class="st">Filter, then validate on held-out targets</p></div>
+</div>
+<p class="lead" style="width:1500px;">Replicable and scalable to any high-throughput single-cell transcriptomics atlas.</p>
+<aside>PIPELINE OVERVIEW (about 45 seconds)
+- Hi, this project was built for the Helical IBD track: rank the top 100 drug targets for ileal Crohn’s disease from the IBDverse atlas, using Geneformer.
+- We built a pipeline, not a hand-made ranking. It has six steps.
+- One: build a gene universe from the atlas. Two: pseudobulk counts per donor. Three: compute atlas and Geneformer features for every gene.
+- Four: take known-target labels from an Open Targets query. Five: score every gene out of fold. Six: apply general filters and validate on held-out known targets.
+- No step names an individual gene, so the same pipeline is replicable and scales to any high-throughput single-cell atlas or disease.</aside>
+</section>

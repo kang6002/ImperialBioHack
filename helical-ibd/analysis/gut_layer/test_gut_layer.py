@@ -1,4 +1,4 @@
-"""Paired gate test of the gut-compartment layer (EPMF one rule: adopt only if the paired held-out gain's 95% CI is above 0). REPORT ONLY.
+"""Paired gate test of the gut-compartment layer (decision rule: adopt only if the paired held-out gain's 95% CI is above 0). REPORT ONLY.
 
 Settings (same folds, same seeds, same bucket-1 held-out set of known targets as gate_report.md):
   A  PRODUCTION (baseline, must reproduce gate_report.md)
@@ -76,5 +76,5 @@ for g in GUT:
         sc = S.mean(axis=1).sort_values(ascending=False)
         cells.append(str(int(sc.index.get_loc(e)) + 1) if e in sc.index else "not scored")
     lines.append(f"| {g} | {int(bucket.get(e, 0))} | " + " | ".join(cells) + " |")
-lines += ["", "**Decision rule (EPMF):** a setting replaces production only if its paired Δ recall@100 95% CI is above 0."]
+lines += ["", "**Decision rule:** a setting replaces production only if its paired Δ recall@100 95% CI is above 0."]
 out = Path(__file__).parent / "gut_layer_test.md"; out.write_text("\n".join(lines) + "\n"); print("\n".join(lines))

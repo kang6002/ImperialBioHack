@@ -1,8 +1,8 @@
-"""F12 input for Harrish's S5 filters -> results/filter_inputs/composition_share.csv. Owner: Hannah. (Ed's Claude, STATUS ~04:05 / EPMF.)
+"""Input for filter F12 -> results/filter_inputs/composition_share.csv.
 
 Question per gene: when the pooled focus compartment (all 7 focus labels together) goes from Healthy to CD_inflamed, how much of the gene's change
 comes from CELL-TYPE COMPOSITION (e.g. more neutrophil-like cells in inflamed tissue) vs a change WITHIN cell types? A gene "up in
-inflammation" only because its cell type expands is a composition marker, not a regulated disease gene. v1 found the DE baseline's top 100 was
+inflammation" only because its cell type expands is a composition marker, not a regulated disease gene. Earlier analysis found the DE baseline's top 100 was
 88% neutrophil-like composition genes.
 
 Exact two-factor (Kitagawa) decomposition, per gene. For condition c in {H = Healthy, I = CD_inflamed} and focus label k:
@@ -17,7 +17,7 @@ RULE, FIXED BEFORE LOOKING AT ANY RESULT (committed before the first run):
   composition_driven = 1  if  composition_share >= 0.5  AND  |pooled_log2fc| >= 1
   - 0.5: most of the change is explained by cell mix (the majority cut-off);
   - |log2FC| >= 1: the gene actually changes (2-fold, the standard DE convention), so tiny, noisy changes aren't flagged.
-Harrish's filter decides how to use it (remove vs flag; clinical labels are flagged, never removed, per EPMF).
+filters.py decides how to use it (remove vs flag; clinical labels are flagged, never removed).
 
 Columns: ensembl_id, pooled_cpm_healthy, pooled_cpm_inflamed, pooled_log2fc, within_effect, composition_effect, composition_share,
 composition_driven, top_composition_label (the label whose abundance change contributes most). Rows = every gene in features/universe.csv.

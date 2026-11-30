@@ -1,5 +1,5 @@
-"""Input to Ed's KEEP/DROP cross-talk decision (Hannah, 06:00): what the four candidate shipped lists actually look like.
-Owner: Hannah's agent. Descriptive only, nothing feeds the pipeline. Runs Devin's run.py and Ed's Claude's functional_check.analyse READ-ONLY,
+"""Keeping vs dropping cross-talk: what the four candidate shipped lists actually look like.
+ Descriptive only, nothing feeds the pipeline. Runs run.py and functional_check.analyse read-only,
 in a scratch clone, with scratch outputs.
 
 Options: cross-talk kept / dropped  x  mechanism layer (results/mechanism) off / on.
@@ -68,9 +68,9 @@ def main():
                      "top enriched pathways": "; ".join(df[df.fdr < 0.05].name.head(6)), "run.py": " | ".join(log[:2])})
         print(name, rows[-1]["known targets in top 100"], lr, ncls, s["kegg_ibd_hits"], s["kegg_ibd_fdr"], s["n_pathways_fdr05"], flush=True)
     R = pd.DataFrame(rows)
-    out = ["# Cross-talk KEEP vs DROP: what the shipped top-100 lists look like (input to Ed's decision)", "",
-           "*`analysis/crosstalk_choice/compare_options.py`. Current committed pipeline (labels 0.4, Harrish's filters), scratch run, 5 seeds "
-           "(run.py default). KEGG test = Ed's Claude's `functional_check.analyse` (background = bucket 1). Descriptive; Devin's 20-seed gate "
+    out = ["# Cross-talk KEEP vs DROP: what the shipped top-100 lists look like", "",
+           "*`analysis/crosstalk_choice/compare_options.py`. Current committed pipeline (labels 0.4, filters on), scratch run, 5 seeds "
+           "(run.py default). KEGG test = `functional_check.analyse` (background = bucket 1). Descriptive; the 20-seed gate "
            "gives the recall numbers.*", "", "| | " + " | ".join(R.option) + " |", "|---|" + "---|" * len(R)]
     for c in [c for c in R.columns if c not in ("option", "top enriched pathways", "run.py")]:
         out.append(f"| {c} | " + " | ".join(str(v if not isinstance(v, float) else f'{v:.2g}') for v in R[c]) + " |")

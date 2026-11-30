@@ -52,9 +52,8 @@ hel = ROOT / "helical-ibd"
 labels = set(pd.read_csv(hel / "outputs/ranking_full.csv", usecols=["ensembl_id", "known_target"]).query("known_target == 1").ensembl_id)
 def ids(path, col="gene"):
     t = pd.read_csv(path); return list(t.ensembl_id) if "ensembl_id" in t else [sym2id.get(g) for g in t[col]]
-LISTS = {"v2 shipped top 100": ids(hel / "outputs/top_100.csv"),
-         "v1 submission (OT-informed)": ids(ROOT / "archive/v1/helical-ibd/submission/top100_combined.csv"),
-         "DE baseline (pooled DESeq2)": ids(hel / "results/prototype/top100_de_baseline.csv")}
+LISTS = {"this pipeline (top 100)": ids(hel / "outputs/top_100.csv"),
+         "DE baseline (pooled DESeq2)": ids(hel / "results/baselines/top100_de_baseline.csv")}
 
 lines = ["# Helical-benchmark-style evaluation (report only)", "",
          f"Ground truth = top 5% of {len(PC):,} HGNC protein-coding genes (k = {k}) by OT association score without the RNA component. "

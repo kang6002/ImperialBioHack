@@ -29,4 +29,4 @@ Same folds, 20 seeds, 20 bags, nested C; held-out set = the 34 bucket-1 known ta
 | IL1B | 1 | 18 | 25 | 33 | 45 |
 | LILRB2 | 1 | 3 | 3 | 4 | 3 |
 
-**Decision rule (EPMF):** a setting replaces production only if its paired Δ recall@100 95% CI is above 0.
+**Decision rule:** a setting replaces production only if its paired Δ recall@100 95% CI is above 0.

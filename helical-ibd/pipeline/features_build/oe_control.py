@@ -1,4 +1,4 @@
-"""FM-2 overexpression CONTROL (BUILD_PLAN §3b, HHYH-2). Owner: Hannah.
+"""FM-2 overexpression CONTROL.
 
 Question (fixed before running): when a single gene is forced to the top of a HEALTHY focus cell's rank encoding, do known IBD targets push the
 cell toward the inflamed state (on that cell type's Geneformer healthy -> inflamed axis) more than expression-matched random genes do?
@@ -9,15 +9,15 @@ Design (general rules only; genes are chosen by label status and a seeded random
   panel       N_CELLS healthy cells per cell type (seeded); every arm reuses the same cells, so each shift is paired with its own anchor
   positives   every trainable known target: label (OT, specific inhibitor, phase >= 2) AND bucket 1 AND in the Geneformer vocabulary
   random      the same number of bucket-1, in-vocabulary non-label genes, each matched to one positive by nearest log mean CPM in the pooled
-              healthy panels (without replacement, seeded); mitochondrial and ribosomal-protein genes excluded (technical, PLAN_EXPLAINED F2/F3)
-  perturb     gene count = FOLD x the cell's maximum count (as v1 oe_check.py, which passed): the gene becomes the cell's unique top gene,
+              healthy panels (without replacement, seeded); mitochondrial and ribosomal-protein genes excluded (technical, filters F2/F3)
+  perturb     gene count = FOLD x the cell's maximum count (as in a pilot, which passed): the gene becomes the cell's unique top gene,
               verified in every cell. Anchors are the unperturbed cells
   model       gf-12L-40M-i2048-CZI-CellxGene (same checkpoint as the axis and FM-1), one Helical embedding job
-  readout     per cell type: projection on the v1 axis (archive/v1/helical-ibd/analysis/axis.py; healthy centroid 0, inflamed 1);
+  readout     per cell type: projection on the disease axis (pipeline/features_build/upstream/axis.py; healthy centroid 0, inflamed 1);
               shift = perturbed - anchor, same cell; per gene: mean shift
   PASS        in >= 1 cell type, positives' per-gene mean shifts > random genes' (one-sided Mann-Whitney p < 0.05/3 = 0.0167, Bonferroni over
-              the 3 cell types; fixed before results, Ed's Claude 02:05). AUROC + stratified-bootstrap 95% CI per type; monocytes exploratory.
-  labels      the archived OT pull (CD + UC + IBD); pipeline labels.csv is CD + IBD (43 trainable, all within these 63). Not a problem for a
+              the 3 cell types; fixed before results). AUROC + stratified-bootstrap 95% CI per type; monocytes exploratory.
+  labels      an Open Targets pull (CD + UC + IBD; results/fm2/oe_control_labels.csv); pipeline labels.csv is CD + IBD (43 trainable, all within these 63). Not a problem for a
               control (it tests the model, not the labels); the difference is stated in METHOD.
 
 Usage:
@@ -46,7 +46,7 @@ OUT_SCORES = ROOT / "helical-ibd/results/fm2/oe_control_scores.csv"
 
 def load_labels(path: str) -> set[str]:
     L = pd.read_csv(path)
-    if "max_stage_specific_inhibitory" in L:  # archived OT pull; Kang's labels.csv (ensembl_id, tier, weight) is used as-is
+    if "max_stage_specific_inhibitory" in L:  # the Open Targets pull; labels.csv (ensembl_id, tier, weight) is used as-is
         L = L[(L.max_stage_specific_inhibitory >= 2) & (L.agonist_only != True)]  # noqa: E712
     return set(L.ensembl_id)
 
@@ -181,7 +181,7 @@ def analyze(a):
     if "positive" not in set(T.role):  # screen run: per-gene shifts only; geneformer_oe.py turns them into features
         print(f"wrote {OUT_SCORES}: {T.ensembl_id.nunique()} genes x {T.cell_type.nunique()} cell types")
         return
-    # Pass rule (fixed before results; Ed's Claude 02:05): Bonferroni over the 3 cell types, alpha = 0.05 / 3.
+    # Pass rule (fixed before results): Bonferroni over the 3 cell types, alpha = 0.05 / 3.
     # Monocytes S100A8/9+ count but are flagged exploratory (their axis rests on few healthy donors).
     alpha = 0.05 / len(CELL_TYPES)
     rng = np.random.default_rng(SEED)
@@ -204,7 +204,7 @@ def analyze(a):
         print(f"{ct + flag:38s} positives median {np.median(p):+.4f} | random {np.median(q):+.4f} | "
               f"AUROC {auc:.3f} [{lo:.3f}, {hi:.3f}] | one-sided MWU p {pv:.3g} | {'PASS' if pv < alpha else 'no'} at {alpha:.4f}")
     pd.DataFrame(summ).to_csv(OUT_SCORES.with_name(OUT_SCORES.name.replace("_scores", "_summary")), index=False)
-    print("VERDICT:", "PASS (>= 1 cell type, Bonferroni): run the per-gene OE screen" if any(verdict) else "FAIL: stop, propose FM-4 to Ed")
+    print("VERDICT:", "PASS (>= 1 cell type, Bonferroni): run the per-gene OE screen" if any(verdict) else "FAIL: do not run the screen")
 
 
 if __name__ == "__main__":
@@ -212,11 +212,11 @@ if __name__ == "__main__":
     ap.add_argument("step", choices=["build", "analyze"])
     ap.add_argument("--counts")
     ap.add_argument("--universe", default=str(ROOT / "helical-ibd/features/universe.csv"))
-    ap.add_argument("--labels", default=str(ROOT / "archive/v1/helical-ibd/results/prior_clinical_ot.csv"))
+    ap.add_argument("--labels", default=str(ROOT / "helical-ibd/results/fm2/oe_control_labels.csv"))
     ap.add_argument("--vocab", default=str(ROOT / "data/external/gf_czi/token_dictionary.json"))
     ap.add_argument("--npy")
     ap.add_argument("--emb")
-    ap.add_argument("--axis-module", default=str(ROOT / "archive/v1/helical-ibd/analysis"))
+    ap.add_argument("--axis-module", default=str(ROOT / "helical-ibd/pipeline/features_build/upstream"))
     ap.add_argument("--tag", default="control", help="'control' or e.g. 'screen'; sets the output file names")
     ap.add_argument("--screen-genes", help="screen mode: CSV with ensembl_id (e.g. the learner's bucket-1 top 300)")
     ap.add_argument("--exclude-done", nargs="*", help="geneset CSV(s) of genes already perturbed on the same panels")

@@ -1,4 +1,4 @@
-"""Rank stability of the shipped top 100 across learner seeds (Hannah's agent; analysis only, changes nothing in outputs/).
+"""Rank stability of the shipped top 100 across learner seeds (analysis only, changes nothing in outputs/).
 
 Re-scores with run.py's own score() (same config, same seeds), keeps the per-seed out-of-fold scores that run.py averages,
 and ranks each seed separately inside the shipped pool (ranking_full.csv: keep & eligible). Reports, per seed, how many of

@@ -1,7 +1,7 @@
-"""features/atlas_de.csv: per-gene differential expression features (owner: Ed's Claude; BUILD_PLAN HHYH-5).
+"""features/atlas_de.csv: per-gene differential expression features.
 
-Ported from the archived, cohort-fixed pseudobulk DESeq2 results (archive/v1/helical-ibd/results/de/, Hannah's de.py; donor-level, ~cohort+sex+age
-(+log n_cells except ITGA4+)). Continuous features only, never thresholded (BUILD_PLAN §3). Per focus label x contrast:
+Built from the cohort-adjusted pseudobulk DESeq2 results (helical-ibd/results/upstream/de/, made by upstream/de.py; donor-level, ~cohort+sex+age
+(+log n_cells except ITGA4+)). Continuous features only, never thresholded. Per focus label x contrast:
   lfc_<label>_<contrast>   log2 fold change (clipped to +-6)
   z_<label>_<contrast>     Wald z = log2FC / lfcSE (signed strength of evidence; clipped to +-10)
   rep_<label>              1 if replicated (same sign, p<0.1 in both cohorts) for inflamed vs healthy, else 0
@@ -17,7 +17,7 @@ import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[3]
-DE = ROOT / "archive/v1/helical-ibd/results/de"
+DE = ROOT / "helical-ibd/results/upstream/de"
 OUT = ROOT / "helical-ibd/features/atlas_de.csv"
 LABELS = {"fib": ("Fibroblasts", DE), "mac_cd163hi": ("Macrophages_CD163_hi", DE), "mac_cd163lo": ("Macrophages_CD163_lo", DE),
           "mac_itga4": ("Macrophages_ITGA4", DE), "mac_cxcl910": ("Macrophages_CCL3_4_CXCL9_10", DE / "exploratory"),

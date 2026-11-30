@@ -1,6 +1,6 @@
-# Cross-talk KEEP vs DROP: what the shipped top-100 lists look like (input to Ed's decision)
+# Cross-talk KEEP vs DROP: what the shipped top-100 lists look like
 
-*`analysis/crosstalk_choice/compare_options.py`. Current committed pipeline (labels 0.4, Harrish's filters), scratch run, 5 seeds (run.py default). KEGG test = Ed's Claude's `functional_check.analyse` (background = bucket 1). Descriptive; Devin's 20-seed gate gives the recall numbers.*
+*`analysis/crosstalk_choice/compare_options.py`. Current committed pipeline (labels 0.4, filters on), scratch run, 5 seeds (run.py default). KEGG test = `functional_check.analyse` (background = bucket 1). Descriptive; the 20-seed gate gives the recall numbers.*
 
 | | KEEP cross-talk | KEEP + mechanism | DROP cross-talk | DROP + mechanism |
 |---|---|---|---|---|

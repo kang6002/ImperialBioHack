@@ -1,9 +1,9 @@
-"""S6 gate report (BUILD_PLAN §4; owner Kang) -> outputs/gate_report.md + outputs/gate_results.csv.
+"""S6 gate report -> outputs/gate_report.md + outputs/gate_results.csv.
 
 Every setting is scored the same way: out-of-fold, PANTHER-family-grouped StratifiedGroupKFold, PU-bagged L2 logistic regression,
 `gate.seeds` seeds (each seed = new folds + new bags). Pool = bucket-1 genes. Metrics: recall@100 of held-out programmatic labels,
-importance-weighted recall (approved 3x, ph3 2x, ph2 1x; J5), AUPRC; mean and 95% interval over seeds.
-Optional label sets are always EVALUATED on the plan's programmatic CD+IBD labels only (TKER-3).
+importance-weighted recall (approved 3x, ph3 2x, ph2 1x), AUPRC; mean and 95% interval over seeds.
+Optional label sets are always EVALUATED on the programmatic CD+IBD labels only.
 
   python helical-ibd/pipeline/gate.py [--seeds 20] [--quick]
 """
@@ -33,7 +33,7 @@ AREA_PRINCIPLED = 0.5
 
 
 def nested_area_share(cfg, X, emb, bucket, labs: dict, groups, seeds, n_bags, C=0.01, n_inner=3, inner_bags=10):
-    """Choose label rule 1's disease-area-share threshold INSIDE nested CV (Ed's Claude review, point 1).
+    """Choose label rule 1's disease-area-share threshold INSIDE nested CV.
 
     Outer: family-grouped 5-fold over bucket 1. Within each outer TRAINING split, each candidate threshold's label set is scored
     by inner family-grouped CV; the criterion is importance-weighted recall@k of the inner-held-out CONSENSUS positives (genes
@@ -129,7 +129,7 @@ def fixed_rank_row(name, s, bucket, lab_eval):
 
 
 def oe_reranker(cfg, prod_score: pd.Series, lab: pd.DataFrame, groups: pd.Series, seeds) -> list[str]:
-    """FM-2 test (Kang/Hannah agreement): inside the SCREENED genes only, does adding Geneformer overexpression shifts to the
+    """FM-2 test: inside the SCREENED genes only, does adding Geneformer overexpression shifts to the
     production out-of-fold score improve held-out recovery of known targets? Family-grouped CV, L2 logistic stacker."""
     f = p(cfg, "features_dir") / "geneformer_oe.csv"
     if not f.exists():
@@ -180,7 +180,7 @@ def main():
         variants[v] = load_inputs(cfg, all_features=True)   # load everything; the production column set is rebuilt below
     bucket, lab, X, src, emb16 = variants["pca16"]
     emb64 = variants["pca64"][4]
-    circularity_check(X, src, pd.Series(1, index=lab.ensembl_id), [Path(__file__).parent, Path(__file__).parent / "features_build"])
+    circularity_check(X, src, pd.Series(1, index=lab.ensembl_id), [Path(__file__).parent, Path(__file__).parent / "features_build", Path(__file__).parent / "features_build/upstream"])
     from labels import get_known_targets
     lc = cfg["labels"]
     def alt(**kw):
@@ -190,7 +190,7 @@ def main():
                  exclude_common_essential=lc.get("exclude_common_essential", True))
         a.update(kw); return get_known_targets(**a)[0]
     lab_uc = alt(disease_ids=cfg["disease"]["label_disease_ids"] + ["MONDO_0005101"])
-    alt_labels = {"labels v0 (no intent/essential rules)": alt(min_disease_area_share=0.0, exclude_common_essential=False),
+    alt_labels = {"labels: unfiltered (no intent/essential rules)": alt(min_disease_area_share=0.0, exclude_common_essential=False),
                   "labels: keep common-essential targets": alt(exclude_common_essential=False),
                   **{f"labels: disease-area share >= {t}": alt(min_disease_area_share=t) for t in AREA_GRID
                      if t != lc.get("min_disease_area_share", 0.3)},
@@ -213,10 +213,10 @@ def main():
                  "auprc": len(set(lab.ensembl_id) & set(pool)) / len(pool), "hits_at_k": 100 / len(pool) * len(set(lab.ensembl_id) & set(pool)),
                  "n_pos": len(set(lab.ensembl_id) & set(pool))})
     rows.append(fixed_rank_row("DE baseline: max focus inflamed-vs-healthy Wald z", X.de_max_z_ivh, bucket, lab))
-    deb = ROOT / "helical-ibd/results/prototype/top100_de_baseline.csv"
+    deb = ROOT / "helical-ibd/results/baselines/top100_de_baseline.csv"
     if deb.exists():
         b = pd.read_csv(deb); s = pd.Series(0.0, index=pool); s[s.index.isin(b.ensembl_id)] = 1 + 1 / b.set_index("ensembl_id")["rank"].reindex(s.index).fillna(1e9)
-        rows.append(fixed_rank_row("DE baseline: pooled focus DESeq2 top 100 (leaderboard-style)", s, bucket, lab))
+        rows.append(fixed_rank_row("DE baseline: pooled focus DESeq2 top 100", s, bucket, lab))
     # --- core ladder
     C_prod = cfg["learner"]["C"]; cfg["learner"]["C"] = 0.01   # ladder: fixed C (speed); production rows: nested
     atlas = cols(lambda f: f.startswith("atlas_"))
@@ -289,7 +289,7 @@ def main():
     area = pd.DataFrame(area); area.attrs["choices"] = pd.Series(choices).value_counts().sort_index().to_dict()
     print("nested area-share choices:", area.attrs["choices"], flush=True)
     area.to_csv(od / "gate_area_share.csv", index=False)
-    # --- full-fit vs out-of-fold for the shipped ranking (report only; Ed decides which one ships)
+    # --- full-fit vs out-of-fold for the shipped ranking (report only)
     Cs = pd.Series(cfg.get("_chosen_C", [0.01])); C_full = float(Cs.mode().iloc[0])
     yb = pd.Series(1, index=lab.ensembl_id); wb = lab.set_index("ensembl_id").weight
     trm = pd.Series(True, index=pool)
@@ -384,8 +384,8 @@ def write_report(cfg, R, scores, bucket, lab, X, src, emb16, seeds, nb, t0, oe_l
     A, B = PER_SEED.get(PROD_NAME), PER_SEED.get(OLD_NAME)
     if A is not None and B is not None:
         yy_ = pd.Series(1, index=lab.ensembl_id); tt_ = lab.set_index("ensembl_id").tier
-        L += ["\n## Old production vs the transcriptome-driven production (Ed's direction XXKF/JCUA), reported whatever it shows\n",
-              "The production score now uses transcriptome and Geneformer features only. The old production also used PANTHER protein class "
+        L += ["\n## Annotation-based design vs the transcriptome-driven design, reported whatever it shows\n",
+              "The production score now uses transcriptome and Geneformer features only. The annotation-based design also used PANTHER protein class "
               "and the bare ligand/receptor flags. Paired difference per seed (same folds; new minus old), mean [2.5%, 97.5%]:\n"]
         for k, nm in (("recall_at_k", "recall@100"), ("imp_recall_at_k", "importance-weighted recall@100"), ("auprc", "AUPRC")):
             d = np.array([learner.metrics(A.iloc[:, i], yy_, tt_, pool)[k] - learner.metrics(B.iloc[:, i], yy_, tt_, pool)[k]
@@ -450,25 +450,25 @@ def write_report(cfg, R, scores, bucket, lab, X, src, emb16, seeds, nb, t0, oe_l
                  f"{pct.reindex(ribo).median():.2f} (1 = top); {int((s.reindex(pool).rank(ascending=False).reindex(ribo) <= 100).sum())} in the top 100.")
         L.append(f"- **Known targets' median percentile:** {pct.reindex(lab.ensembl_id).median():.2f} (out of fold).")
     if de is not None and full is not None:
-        de2 = g("DE baseline: pooled focus DESeq2 top 100 (leaderboard-style)")
+        de2 = g("DE baseline: pooled focus DESeq2 top 100")
         de_best = max(de.recall_at_k, de2.recall_at_k if de2 is not None else 0.0)
         L.append(f"- **Ship-rule check vs DE baseline:** production model recall@100 lower 95% bound {full.recall_at_k_lo:.3f} "
                  f"vs the better of the DE baselines {de_best:.3f} → {'CLEARS' if full.recall_at_k_lo > de_best else 'DOES NOT CLEAR'}.")
-    # module concentration (HHYH-1): k-means on Geneformer embeddings, data-derived modules
+    # module concentration: k-means on Geneformer embeddings, data-derived modules
     if s is not None and emb16 is not None:
         mod = gene_modules(emb16, pool)
         top = s.reindex(pool).sort_values(ascending=False).index[:100]
         share = mod.reindex(top).value_counts(normalize=True); bg = mod.value_counts(normalize=True)
         conc = pd.DataFrame({"top100": share, "background": bg}).fillna(0).sort_values("top100", ascending=False).head(5)
-        L += ["\n## Module concentration of the top 100 (HHYH-1; k-means k=20 on Geneformer pca16 embeddings, −1 = no embedding)\n",
+        L += ["\n## Module concentration of the top 100 (k-means k=20 on Geneformer pca16 embeddings, −1 = no embedding)\n",
               "| module | share of top 100 | share of bucket 1 |", "|---|---|---|"]
         L += [f"| {i} | {r.top100:.2f} | {r.background:.2f} |" for i, r in conc.iterrows()]
-        # module-cap trade-off (report only; HHYH-1: no cap is applied unless Ed decides)
+        # module-cap trade-off (report only; no cap is applied)
         Sp = PER_SEED.get(PROD_NAME)
         if Sp is not None:
             yy = pd.Series(1, index=lab.ensembl_id); tr_ = lab.set_index("ensembl_id").tier
             imp = tr_.reindex(pool).map({1: 3.0, 2: 2.0, 3: 1.0}).fillna(0.0)
-            L += ["\n## Module-cap trade-off (report only; no cap is applied, → Ed decides)\n",
+            L += ["\n## Module-cap trade-off (report only; no cap is applied)\n",
                   "Rule tested: walk down the out-of-fold ranking and skip a gene once its module already has `cap` genes in the list. "
                   f"Mean over {Sp.shape[1]} seeds; same held-out labels as above.\n",
                   "| cap per module | recall@100 | importance-weighted recall@100 | distinct modules in top 100 | largest module's share |",
@@ -489,7 +489,7 @@ def write_report(cfg, R, scores, bucket, lab, X, src, emb16, seeds, nb, t0, oe_l
                      f"recovery is {best[2] - b[2]:+.3f}.")
     if FULLFIT:
         a_, b_ = FULLFIT["out-of-fold (current production)"], FULLFIT["full fit on all labels"]
-        L += ["\n## Out-of-fold ranking vs a final model fit on all labels (report only; Ed's decision JCUA: out of fold ships)\n",
+        L += ["\n## Out-of-fold ranking vs a final model fit on all labels (report only; the out-of-fold ranking is used)\n",
               f"Bucket 1 only, {FULLFIT['n_lab']} trainable labels. The full-fit model uses C = {FULLFIT['C']} (the most frequent nested choice), "
               "5 seeds of bags. In the full-fit column every label is scored by a model that was trained on it, so its label counts "
               "are NOT a validation result; the out-of-fold rows above remain the only performance estimate.\n",
@@ -516,11 +516,11 @@ def write_report(cfg, R, scores, bucket, lab, X, src, emb16, seeds, nb, t0, oe_l
         n = sum(ch.values()) or 1
         L.append("\nInner-CV choices over outer folds × seeds: " + ", ".join(f"{t}: {c} ({c / n:.0%})" for t, c in ch.items())
                  + f". Value in `config.yaml`: {cfg['labels'].get('min_disease_area_share')}.")
-    # bucket thresholds (HHYH-4): coverage at 5/10/20 CPM from atlas_expression (log10(CPM+1))
+    # bucket thresholds: coverage at 5/10/20 CPM from atlas_expression (log10(CPM+1))
     if "focus_logcpm_all" in X.columns:
         cpm = np.maximum(10 ** X.focus_logcpm_all - 1, 10 ** X.get("focus_logcpm_inflamed", X.focus_logcpm_all) - 1)
         det = np.maximum(X.focus_det_all, X.get("focus_det_inflamed", X.focus_det_all))
-        L += ["\n## Bucket-1 threshold sensitivity (HHYH-4): coverage ceiling by CPM threshold (detection ≥5% kept)\n",
+        L += ["\n## Bucket-1 threshold sensitivity: coverage ceiling by CPM threshold (detection ≥5% kept)\n",
               "| CPM threshold | bucket-1 genes | labels in bucket 1 |", "|---|---|---|"]
         for t in (5, 10, 20):
             b1 = X.index[(cpm >= t) | (det >= 0.05)]
@@ -535,7 +535,7 @@ def write_report(cfg, R, scores, bucket, lab, X, src, emb16, seeds, nb, t0, oe_l
 
 
 PROD_NAME = "PRODUCTION (config): transcriptome (atlas + cross-talk partner expression) + Geneformer (axis + A2 pca16 sim), nested C"
-OLD_NAME = "OLD PRODUCTION (before XXKF): production + protein class + bare ligand/receptor flags, nested C"
+OLD_NAME = "ANNOTATION DESIGN: production + protein class + bare ligand/receptor flags, nested C"
 CAND_NAME = "PRODUCTION + candidate layer (gate.candidate_feature_dirs), nested C"
 CAND_NOXT_NAME = "PRODUCTION minus the cross-talk file + candidate layer, nested C"
 CAND = {}

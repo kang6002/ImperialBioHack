@@ -1,14 +1,14 @@
-"""Prototype: BROADER training labels so the learner stops learning only "extracellular signalling molecule" (Hannah's request).
-Owner: Hannah's agent. Uses Devin's pipeline code READ-ONLY (labels.get_known_targets, gate.run_setting); writes only to this folder.
+"""Prototype: BROADER training labels so the learner stops learning only "extracellular signalling molecule".
+ Uses the pipeline code read-only (labels.get_known_targets, gate.run_setting); writes only to this folder.
 
-Label sets (all programmatic, general rules; evidence enters ONLY as labels, never features; J1/J2):
-  base      production labels (CD + IBD clinical targets; Devin's rules)
+Label sets (all programmatic, general rules; evidence enters ONLY as labels, never features):
+  base      production labels (CD + IBD clinical targets)
   +multi    + CD/IBD clinical targets of drugs hitting up to 4 targets (e.g. pan-JAK tofacitinib -> JAK2, JAK3), same graded weights
-            (IBD evidence only; Hannah: no related diseases)
+            (IBD evidence only; no related diseases)
   +gen      + strong Open Targets GENETIC association with CD/IBD (datatype 'genetic_association' >= GEN_MIN), weight GEN_W
   +rel+gen  both
   x balanced  each label's weight / number of labels sharing its main protein class (so one mechanism class can't dominate)
-Evaluation (TKER-3): trained on each set, scored ONLY on held-out production CD+IBD labels, family-grouped out-of-fold, SEEDS seeds.
+Evaluation: trained on each set, scored ONLY on held-out production CD+IBD labels, family-grouped out-of-fold, SEEDS seeds.
 Also reports the top-100 composition (ligand/receptor share, protein-class spread) and flagship ranks.
 
 Usage: python broaden_labels.py build | eval [--seeds 5]

@@ -1,11 +1,11 @@
-"""Gut-compartment feature layer (candidate; staged in results/gut_layer/, NOT read by run.py). Owner: Hannah's agent.
+"""Gut-compartment feature layer (candidate; staged in results/gut_layer/, NOT read by run.py).
 
 From the SAME IBDverse atlas, the cell compartments outside our focus cells, where gut-specific IBD biology sits:
   epithelial (Enterocyte + Secretory + Stem cell labels), T cell, B/plasma cell, and non-fibroblast stromal cells (endothelium etc.).
 Per compartment: log1p CPM in healthy and inflamed tissue, log2 fold change (inflamed vs healthy, +1 pseudocount) and detection in
 inflamed tissue. Pseudobulk CPM = 1e6 * summed counts / summed library sizes (as atlas_expression.py). Expression only: no labels,
 no evidence (circularity rule). Rows = every gene in features/universe.csv.
-Usage: python helical-ibd/analysis/gut_layer/build_gut_layer.py --profiles ~/biohack-helical/data/label_profiles.npz
+Usage: python helical-ibd/analysis/gut_layer/build_gut_layer.py --profiles data/label_profiles.npz
 """
 import argparse
 from pathlib import Path

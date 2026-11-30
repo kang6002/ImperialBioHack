@@ -1,6 +1,6 @@
-"""FM-1 (BUILD_PLAN §3b, A2): Geneformer gene embeddings -> features/geneformer_gene_embedding_pca16.csv and _pca64.csv. Owner: Hannah.
+"""FM-1 (A2): Geneformer gene embeddings -> features/geneformer_gene_embedding_pca16.csv and _pca64.csv.
 
-Model: gf-12L-40M-i2048-CZI-CellxGene, the SAME checkpoint used for the disease axis (v1 axis.py) and the OE perturbations, so the pipeline
+Model: gf-12L-40M-i2048-CZI-CellxGene, the SAME checkpoint used for the disease axis (upstream/axis.py) and the OE perturbations, so the pipeline
 uses one foundation model throughout. Files come from Helical's public bucket (the URLs the `helical` package itself uses) and are cached in
 data/external/gf_czi/ (gitignored).
 
@@ -10,9 +10,9 @@ behave alike across cells end up with similar vectors.
 
 Processing (unsupervised, no labels anywhere, so no leakage):
   1. take the vectors of universe genes that are in the model vocabulary (has_embedding = 1);
-  2. PCA fitted on those genes only -> top k components (k = 16 and 64; the gate picks, TKER-7);
+  2. PCA fitted on those genes only -> top k components (k = 16 and 64; the gate compares both);
   3. genes without an embedding get 0 on every component (= the PCA mean, i.e. neutral) and has_embedding = 0.
-The learner (Kang, S4) turns these components into an in-fold similarity to the training positives.
+The learner (S4) turns these components into an in-fold similarity to the training positives.
 
 Rows = every gene in features/universe.csv. Columns = ensembl_id, gf_emb<k>_pc1..pc<k>, has_embedding. No evidence-derived columns.
 Weights are read with a minimal safetensors parser (header JSON + raw float32), so no torch is needed.

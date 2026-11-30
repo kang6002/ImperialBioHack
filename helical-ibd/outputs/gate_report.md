@@ -8,7 +8,7 @@
 |---|---|---|---|---|---|
 | random (expected) | 0 | 0.007 | 0.007 | 0.002 | 0.2/34 |
 | DE baseline: max focus inflamed-vs-healthy Wald z | 1 | 0.000 [0.000, 0.000] | 0.000 | 0.003 | 0.0/34 |
-| DE baseline: pooled focus DESeq2 top 100 (leaderboard-style) | 1 | 0.059 [0.059, 0.059] | 0.037 | 0.003 | 2.0/34 |
+| DE baseline: pooled focus DESeq2 top 100 | 1 | 0.059 [0.059, 0.059] | 0.037 | 0.003 | 2.0/34 |
 | atlas only (expression + DE) | 71 | 0.091 [0.029, 0.147] | 0.066 | 0.013 | 3.1/34 |
 | atlas only, DE summary columns | 22 | 0.082 [0.029, 0.118] | 0.058 | 0.027 | 2.8/34 |
 | atlas + A1 protein class | 147 | 0.174 [0.132, 0.206] | 0.156 | 0.038 | 5.9/34 |
@@ -16,7 +16,7 @@
 | NO GENEFORMER: atlas + A1 + A5 | 154 | 0.204 [0.132, 0.265] | 0.199 | 0.059 | 7.0/34 |
 | + Geneformer axis | 179 | 0.204 [0.132, 0.251] | 0.195 | 0.067 | 7.0/34 |
 | PRODUCTION (config): transcriptome (atlas + cross-talk partner expression) + Geneformer (axis + A2 pca16 sim), nested C | 55 | 0.235 [0.175, 0.294] | 0.225 | 0.066 | 8.0/34 |
-| OLD PRODUCTION (before XXKF): production + protein class + bare ligand/receptor flags, nested C | 133 | 0.234 [0.132, 0.310] | 0.244 | 0.081 | 8.0/34 |
+| ANNOTATION DESIGN: production + protein class + bare ligand/receptor flags, nested C | 133 | 0.234 [0.132, 0.310] | 0.244 | 0.081 | 8.0/34 |
 | PRODUCTION minus ALL Geneformer (axis, A2), nested C | 27 | 0.225 [0.161, 0.280] | 0.214 | 0.055 | 7.7/34 |
 | PRODUCTION minus specificity/ubiquity columns (nonfocus_logcpm, specificity_tau), nested C | 53 | 0.228 [0.161, 0.280] | 0.213 | 0.058 | 7.8/34 |
 | PRODUCTION minus the cross-talk file (atlas expression + DE + Geneformer only), nested C | 50 | 0.110 [0.014, 0.162] | 0.078 | 0.029 | 3.8/34 |
@@ -26,7 +26,7 @@
 | PRODUCTION, fixed C=0.003 (instead of nested) | 55 | 0.260 [0.175, 0.294] | 0.262 | 0.068 | 8.8/34 |
 | PRODUCTION, equal label weights | 55 | 0.224 [0.116, 0.280] | 0.206 | 0.060 | 7.6/34 |
 | PRODUCTION, labels + UC (eval on CD+IBD only) | 55 | 0.240 [0.147, 0.294] | 0.197 | 0.055 | 8.2/34 |
-| PRODUCTION, trained on labels v0 (no intent/essential rules), scored on the same clean held-out set | 55 | 0.215 [0.118, 0.280] | 0.223 | 0.045 | 7.3/34 |
+| PRODUCTION, trained on labels: unfiltered (no intent/essential rules), scored on the same clean held-out set | 55 | 0.215 [0.118, 0.280] | 0.223 | 0.045 | 7.3/34 |
 | PRODUCTION, trained on labels: keep common-essential targets, scored on the same clean held-out set | 55 | 0.243 [0.176, 0.324] | 0.254 | 0.049 | 8.2/34 |
 | PRODUCTION, trained on labels: disease-area share >= 0.2, scored on the same clean held-out set | 55 | 0.216 [0.147, 0.280] | 0.182 | 0.047 | 7.3/34 |
 | PRODUCTION, trained on labels: disease-area share >= 0.3, scored on the same clean held-out set | 55 | 0.216 [0.147, 0.280] | 0.182 | 0.047 | 7.3/34 |
@@ -62,9 +62,9 @@
   - Δ AUPRC = +0.011 [-0.012, +0.048]; positive in 14/20 seeds.
 - **Plain statement:** on these labels the Geneformer features (disease axis + static-embedding similarity) do not measurably change held-out recovery of known targets: every interval above includes zero. They stay in the model as features; we do not claim more than this.
 
-## Old production vs the transcriptome-driven production (Ed's direction XXKF/JCUA), reported whatever it shows
+## Annotation-based design vs the transcriptome-driven design, reported whatever it shows
 
-The production score now uses transcriptome and Geneformer features only. The old production also used PANTHER protein class and the bare ligand/receptor flags. Paired difference per seed (same folds; new minus old), mean [2.5%, 97.5%]:
+The production score now uses transcriptome and Geneformer features only. The annotation-based design also used PANTHER protein class and the bare ligand/receptor flags. Paired difference per seed (same folds; new minus old), mean [2.5%, 97.5%]:
 
 - Δ recall@100 = +0.001 [-0.074, +0.105]; positive in 8/20 seeds.
 - Δ importance-weighted recall@100 = -0.019 [-0.139, +0.123]; positive in 6/20 seeds.
@@ -117,7 +117,7 @@ Same production model, scored over every configured bucket (32,233 genes; labels
 - **Known targets' median percentile:** 0.97 (out of fold).
 - **Ship-rule check vs DE baseline:** production model recall@100 lower 95% bound 0.175 vs the better of the DE baselines 0.059 → CLEARS.
 
-## Module concentration of the top 100 (HHYH-1; k-means k=20 on Geneformer pca16 embeddings, −1 = no embedding)
+## Module concentration of the top 100 (k-means k=20 on Geneformer pca16 embeddings, −1 = no embedding)
 
 | module | share of top 100 | share of bucket 1 |
 |---|---|---|
@@ -127,7 +127,7 @@ Same production model, scored over every configured bucket (32,233 genes; labels
 | 15 | 0.08 | 0.02 |
 | 19 | 0.06 | 0.08 |
 
-## Module-cap trade-off (report only; no cap is applied, → Ed decides)
+## Module-cap trade-off (report only; no cap is applied)
 
 Rule tested: walk down the out-of-fold ranking and skip a gene once its module already has `cap` genes in the list. Mean over 20 seeds; same held-out labels as above.
 
@@ -141,7 +141,7 @@ Rule tested: walk down the out-of-fold ranking and skip a gene once its module a
 
 Without a cap the top 100 covers 14.6 of 21 modules at importance-weighted recall 0.225; the widest coverage tested (cap 5) reaches 20.8 modules at 0.123, so the cost of the cap in held-out recovery is -0.102.
 
-## Out-of-fold ranking vs a final model fit on all labels (report only; Ed's decision JCUA: out of fold ships)
+## Out-of-fold ranking vs a final model fit on all labels (report only; the out-of-fold ranking is used)
 
 Bucket 1 only, 34 trainable labels. The full-fit model uses C = 0.01 (the most frequent nested choice), 5 seeds of bags. In the full-fit column every label is scored by a model that was trained on it, so its label counts are NOT a validation result; the out-of-fold rows above remain the only performance estimate.
 
@@ -166,7 +166,7 @@ Rule: a drug counts as developed for the disease only if at least this share of 
 
 Inner-CV choices over outer folds × seeds: 0.3: 18 (18%), 0.4: 53 (53%), 0.5: 29 (29%). Value in `config.yaml`: 0.4.
 
-## Bucket-1 threshold sensitivity (HHYH-4): coverage ceiling by CPM threshold (detection ≥5% kept)
+## Bucket-1 threshold sensitivity: coverage ceiling by CPM threshold (detection ≥5% kept)
 
 | CPM threshold | bucket-1 genes | labels in bucket 1 |
 |---|---|---|

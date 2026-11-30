@@ -1,4 +1,4 @@
-"""FM-4 readout: the FM-2 overexpression control repeated with the FINE-TUNED Geneformer (healthy vs CD_inflamed). Owner: Hannah.
+"""FM-4 readout: the FM-2 overexpression control repeated with the FINE-TUNED Geneformer (healthy vs CD_inflamed).
 
 Same genes, panels, anchors and pass rule as oe_control.py (fixed before results):
   PASS = in >= 1 cell type, known targets' per-gene mean shift toward inflamed > matched random genes', one-sided Mann-Whitney
@@ -34,7 +34,7 @@ DE_Z = {"Fibroblasts": "z_fib_ivh", "Macrophages CD163-hi": "z_mac_cd163hi_ivh",
 
 
 def de_adjusted(T: pd.DataFrame, tag: str = "fine-tuned") -> pd.DataFrame:
-    """Ed's Claude's confound check (02:55; decides what the rationale may claim, NOT pass/fail): per cell type, OLS of each gene's mean
+    """Confound check (informs interpretation, NOT pass/fail): per cell type, OLS of each gene's mean
     shift on [is_target + that cell type's inflamed-vs-healthy Wald z (features/atlas_de.csv) + healthy-panel log10 CPM]. If the is_target
     coefficient survives, the model adds information beyond differential expression; if not, it mainly recovers inflammation-associated genes."""
     import statsmodels.api as sm

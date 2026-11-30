@@ -1,4 +1,4 @@
-"""S4 learner (owner: Kang). PU-bagged L2 logistic regression, gene-family-grouped CV, out-of-fold scores for EVERY gene.
+"""S4 learner. PU-bagged L2 logistic regression, gene-family-grouped CV, out-of-fold scores for EVERY gene.
 
 - Positives: trainable labels (labels ∩ trainable buckets), sample weight = label weight (graded or equal).
 - Unlabelled: every other trainable-bucket gene. Not negatives: each bag samples `unlabelled_per_positive` × n_pos of them
@@ -137,7 +137,7 @@ def full_fit_scores(X: pd.DataFrame, y: pd.Series, w: pd.Series, train_mask: pd.
 
 
 def metrics(scores: pd.Series, y: pd.Series, tier: pd.Series, pool: pd.Index, top_k=100) -> dict:
-    """recall@k of positives in the pool; importance-weighted recall (approved 3x, ph3 2x, ph2 1x; J5); AUPRC."""
+    """recall@k of positives in the pool; importance-weighted recall (approved 3x, ph3 2x, ph2 1x); AUPRC."""
     from sklearn.metrics import average_precision_score
     s = scores.reindex(pool).fillna(-np.inf)
     yy = y.reindex(pool).fillna(0).astype(int)

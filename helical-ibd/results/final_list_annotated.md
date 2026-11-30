@@ -1,8 +1,8 @@
-# Final top 100 (KEEP, outputs 50e6887), annotated
+# Final top 100, annotated
 
 *`analysis/final_list/annotate_final_list.py`. Function = UniProt (reviewed human) summary, first sentence.*
 
-> **How the order was made:** the learner's out-of-fold score from atlas + Geneformer features only, after Harrish's filters. Open Targets
+> **How the order was made:** the learner's out-of-fold score from atlas + Geneformer features only, after the filters. Open Targets
 > is used ONLY to choose the ~34 training examples (circularity test passes). **The status labels below are a POST-HOC description
 > added after ranking; the model never sees them.** They are not a justification for the ranking.
 

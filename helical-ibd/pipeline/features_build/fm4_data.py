@@ -1,4 +1,4 @@
-"""FM-4 (BUILD_PLAN §3b; runs only because the FM-2 zero-shot OE control failed). Owner: Hannah.
+"""FM-4 (run only because the FM-2 zero-shot OE control failed).
 
 Fine-tune Geneformer (gf-12L-40M-i2048-CZI-CellxGene) to tell HEALTHY from CD_INFLAMED focus cells, then repeat the SAME OE control
 (same panels, anchors and genes as oe_control.py) with the fine-tuned model. The training label is a cell's disease state, never a drug
@@ -10,7 +10,7 @@ target, so no target evidence enters the model (circularity rule).
   reference   held-out-donor cells of the 3 control cell types, Healthy + CD_inflamed, up to N_REF per type x condition: used to rebuild each
               cell type's healthy -> inflamed axis in the fine-tuned embedding space
   probe       the merged embedding file = the 38,100 control cells (unchanged order) + the reference cells + an exact copy of the 300 anchor
-              cells. The copy must embed identically to the originals, which checks row order (the v1 reference embedding can't be used:
+              cells. The copy must embed identically to the originals, which checks row order (the earlier reference embedding can't be used:
               it's a different model)
 
 Usage: python fm4_data.py --counts <focus_69k.h5ad>

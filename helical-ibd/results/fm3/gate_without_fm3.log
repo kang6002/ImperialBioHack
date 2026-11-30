@@ -1,5 +1,5 @@
 labels: 49 known targets (tier counts {1: 8, 2: 9, 3: 32})
-downloading panther -> /Users/hanners/Documents/ImperialBioHack/data/external/panther/PTHR19.0_human
+downloading panther -> data/external/panther/PTHR19.0_human
 atlas only (expression + DE)                            recall@100 0.057 [0.031,0.083] imp 0.047 auprc 0.013  (11s)
 atlas only, DE summary columns                          recall@100 0.057 [0.057,0.057] imp 0.036 auprc 0.031  (15s)
 atlas + A1 protein class                                recall@100 0.160 [0.143,0.197] imp 0.135 auprc 0.030  (19s)
@@ -19,6 +19,6 @@ PRODUCTION, train on labels: disease-area share >= 0.4 (eval on production label
 PRODUCTION, train on labels: >= 2 phase-2 trials (or approved) (eval on production labels) recall@100 0.189 [0.143,0.277] imp 0.167 auprc 0.070  (202s)
 PRODUCTION, train on labels: <= 4 targets per drug (eval on production labels) recall@100 0.223 [0.200,0.254] imp 0.240 auprc 0.067  (219s)
 FULL: + axis + A2 pca16 (in-fold similarity)            recall@100 0.206 [0.174,0.229] imp 0.200 auprc 0.070  (222s)
-/Users/hanners/Documents/ImperialBioHack/helical-ibd/pipeline/gate.py:247: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+helical-ibd/pipeline/gate.py:247: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
   E = emb16.reindex(pool).fillna(0); has = (E.abs().sum(1) > 0)
-wrote /private/tmp/claude-501/-Users-hanners/47c7a624-7163-4eef-bea2-99aff7e779b7/scratchpad/fm3eval/out_base/gate_report.md
+wrote <scratch>/gate_report.md

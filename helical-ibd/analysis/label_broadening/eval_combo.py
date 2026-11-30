@@ -1,9 +1,9 @@
-"""Combination test (Hannah's question 05:55): broader IBD training targets x with/without the cross-talk file, on the CURRENT production
-design (JCUA). Owner: Hannah's agent. Uses Devin's code read-only; writes only to this folder.
+"""Combination test: broader IBD training targets x with/without the cross-talk file, on the CURRENT production
+design. Uses the pipeline code read-only; writes only to this folder.
 
 Label sets (from label_sets.csv, IBD evidence only): base | +multi+gen(>=0.8) | +multi+gen(>=0.5)
 Feature sets: production (config) | production minus crosstalk.csv
-Scored ONLY on held-out production CD+IBD labels (TKER-3), family-grouped OOF. Breadth = top-100 (bucket-1 pool) ligand/receptor share,
+Scored ONLY on held-out production CD+IBD labels, family-grouped OOF. Breadth = top-100 (bucket-1 pool) ligand/receptor share,
 PANTHER class count, flagship ranks.
 Usage: python eval_combo.py [--seeds 5]
 """

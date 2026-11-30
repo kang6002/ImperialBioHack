@@ -1,5 +1,5 @@
-# S5 filter settings (owner: Harrish). Everything rule-specific lives here; filters.py names no gene.
-# Decision rule (Ed's Claude 04:30, decided before results): a rule with action "auto" REMOVES unless its hit rate among
+# S5 filter settings. Everything rule-specific lives here; filters.py names no gene.
+# Decision rule (decided before results): a rule with action "auto" REMOVES unless its hit rate among
 # programmatic known targets (outputs/labels.csv) is significantly higher than in the scored universe (one-sided
 # hypergeometric, p < alpha); then it is FLAG-ONLY. Within removing rules, genes that are known targets are flagged, not removed.
 # A flag keeps the gene at its rank, lists it in the report, and bars it from being the example target.
@@ -76,14 +76,14 @@ rules:
     action: auto
   F12:
     what: "composition-driven marker: the inflamed-vs-healthy rise is explained by cell-type abundance shift"
-    why: "influx markers report recruited cells, not within-cell disease biology; enriched for known targets (Ed's Claude 04:30), so flag-only"
-    source: "helical-ibd/results/filter_inputs/composition_share.csv (column composition_driven; Hannah, rule fixed before run)"
+    why: "influx markers report recruited cells, not within-cell disease biology; enriched for known targets, so flag-only"
+    source: "helical-ibd/results/filter_inputs/composition_share.csv (column composition_driven; rule fixed before run)"
     file: helical-ibd/results/filter_inputs/composition_share.csv
     action: flag
     flag_text: "composition-driven: rise explained by cell-type influx"
   F13:
     what: "expression: bucket 3 (never detected in the atlas) removed; bucket 2 (not expressed in focus cells) flagged"
-    why: "a transcriptome-driven pipeline cannot rank genes it never measured (Ed's Claude 04:55); trainable labels are bucket 1 by construction, so the enrichment test cannot arbitrate this rule"
+    why: "a transcriptome-driven pipeline cannot rank genes it never measured; trainable labels are bucket 1 by construction, so the enrichment test cannot arbitrate this rule"
     source: "features/universe.csv (bucket)"
     action: fixed
     flag_text: "not expressed in focus cells (bucket 2)"

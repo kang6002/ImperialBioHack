@@ -1,5 +1,5 @@
-"""Functional-coherence check (J3, 'Functional' 25 pts). REPORT ONLY: nothing here feeds or tunes the ranking.
-Owner: Ed's Claude. Writes helical-ibd/results/functional_check/.
+"""Functional-coherence check. REPORT ONLY: nothing here feeds or tunes the ranking.
+ Writes helical-ibd/results/functional_check/.
 
 For each ranked list (production top-N, and the DE baseline for comparison):
   1. Coverage of the predefined KEGG 'Inflammatory bowel disease' pathway (hsa05321): members in the list / members in the gene universe.
@@ -92,7 +92,7 @@ def analyse(name, genes, background, sets, pnames):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--top", default=str(ROOT / "helical-ibd/outputs/top_100.csv"))
-    ap.add_argument("--baseline", default=str(ROOT / "helical-ibd/results/prototype/top100_de_baseline.csv"))
+    ap.add_argument("--baseline", default=str(ROOT / "helical-ibd/results/baselines/top100_de_baseline.csv"))
     a = ap.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
     sets, pnames = kegg_sets()

@@ -1,4 +1,4 @@
-# v2 target-discovery pipeline: one config, one command (BUILD_PLAN S0, owner Kang).
+# Target-discovery pipeline: one config, one command.
 #   python helical-ibd/pipeline/run.py --config helical-ibd/pipeline/config.yaml
 # Everything disease- or atlas-specific lives here. Nothing in the code names a gene.
 
@@ -6,13 +6,13 @@ disease:
   name: "Crohn's disease (terminal ileum)"
   # Labels only (circularity rule): known targets are queried from these disease IDs, never used as features.
   label_disease_ids: [MONDO_0005011, MONDO_0005265]   # Crohn's disease, inflammatory bowel disease
-  # Optional L-rel label set (TKER-3: kept only if held-out IBD recall improves).
+  # Optional L-rel label set (kept only if held-out IBD recall improves).
   related_disease_ids: []
 
 atlas:
   name: IBDverse terminal ileum
   pseudobulk_dir: data/processed
-  # Focus labels (S0). Monocyte/neutrophil-like states are included for recruitment and turnover (J7).
+  # Focus labels (S0). Monocyte/neutrophil-like states are included for recruitment and turnover.
   focus_labels:
     - Fibroblasts
     - Macrophages CD163-hi
@@ -38,29 +38,29 @@ labels:
   min_disease_area_share: 0.4  # disease intent (b): at least this share of the drug's phase>=2 indications lie in the disease's own therapeutic areas.
                                # Chosen inside nested CV over 0.2/0.3/0.4/0.5 on the production feature set (gate_report.md): the most frequent inner-fold choice.
   exclude_common_essential: true   # drop DepMap common-essential targets (cytostatic housekeeping enzymes) from LABELS
-  weighting: graded            # graded | equal (HHYH-4: the gate reports both; the better one ships)
-  weights: {approved: 1.0, phase3: 0.8, phase2: 0.6}   # ordinal evidence-strength encoding (J5)
+  weighting: graded            # graded | equal (the gate reports both)
+  weights: {approved: 1.0, phase3: 0.8, phase2: 0.6}   # ordinal evidence-strength encoding
   trainable_buckets: [1]       # a training positive must be a measured row (expressed in focus cells)
 
 features:
   # The learner reads every *.csv in features_dir except these (universe = gene index + bucket, not a feature).
   exclude_files: [universe.csv, geneformer_oe.csv]   # OE has NaN for unscreened genes: used only as a re-ranker in the screened set (gate)
-  exclude_columns: [is_bucket1, screened]   # bucket-gate copy; FM-2 `screened` encodes v0 rank (selection, not biology)
-  # Ed's direction (STATUS codes XXKF / JCUA): the score is driven by the transcriptome (atlas) and Geneformer only.
+  exclude_columns: [is_bucket1, screened]   # bucket-gate copy; FM-2 `screened` encodes a previous rank (selection, not biology)
+  # The score is driven by the transcriptome (atlas) and Geneformer only.
   # Annotation-type columns are left out of the score and kept for reporting; the gate still loads them to show the comparison.
   production_exclude_files: [protein_class.csv]
   production_exclude_columns: [is_ligand, is_receptor]   # bare flags; the expression-based lr_partner_* columns stay
   # Gate (20 seeds): the 60 per-label x contrast DE columns overfit at ~43 positives (FULL 0.159 vs DE-summary 0.184 recall@100);
   # DE enters as label-agnostic summaries (max z per contrast, n replicated, tested flags). General rule, no gene named.
   exclude_column_patterns: ['^lfc_', '^z_', '^rep_']
-  # Geneformer static embeddings (FM-1 / TKER-7): which PCA variant to load; the gate compares both.
+  # Geneformer static embeddings (FM-1): which PCA variant to load; the gate compares both.
   embedding_variant: pca16               # pca16 | pca64 | none
   embedding_similarity_k: 5              # in-fold kNN similarity to training positives
 
 learner:
   n_bags: 50
   n_folds: 5
-  C: auto                       # L2 strength chosen INSIDE each outer fold by inner grouped CV (nested; Hannah + Ed's Claude)
+  C: auto                       # L2 strength chosen INSIDE each outer fold by inner grouped CV (nested)
   C_grid: [0.003, 0.01, 0.03, 0.1]
   unlabelled_per_positive: 10   # PU bag size: all training positives + 10x as many sampled unlabelled genes
   seeds: [0, 1, 2, 3, 4]        # production score = mean out-of-fold score over these seeds
@@ -74,9 +74,9 @@ gate:
 
 output:
   N: 100
-  ship_scores: oof              # oof | full_fit. oof = every gene ranked by a model that never saw its family (validated score). Ed (JCUA): oof.
+  ship_scores: oof              # oof | full_fit. oof = every gene ranked by a model that never saw its family (validated score).
                                 # full_fit = same validation, ranking by one model fit on all labels (lifts label genes; gate_report.md shows both).
-  module_cap: null              # null = no cap (HHYH-1). An integer = at most that many top-N genes per Geneformer-embedding module. Ed (EPMF): no cap.
-  scored_buckets: [1, 2, 3]     # the whole atlas universe is scored by the same model (XXKF); labels train on bucket 1 (measured rows)
-  bucket2_partner_gate: false   # TKER-5 partner admission retired (XXKF): no bucket-specific eligibility rule
-  bucket2_partner_min_z: 1.96   # TKER-5 tightened (Ed's Claude): the partner must be UP in inflamed focus cells (z >= 1.96, nominal p < 0.05)
+  module_cap: null              # null = no cap. An integer = at most that many top-N genes per Geneformer-embedding module.
+  scored_buckets: [1, 2, 3]     # the whole atlas universe is scored by the same model; labels train on bucket 1 (measured rows)
+  bucket2_partner_gate: false   # optional partner admission rule for bucket 2; off = no bucket-specific eligibility rule
+  bucket2_partner_min_z: 1.96   # if the gate is on: the partner must be UP in inflamed focus cells (z >= 1.96, nominal p < 0.05)
